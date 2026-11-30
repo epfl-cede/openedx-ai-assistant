@@ -6,7 +6,7 @@ Cross-subagent state file for the autonomous `openedx-ai-assistant` run.
 
 - Checkout path: `/home/bench/src/openedx-ai-assistant`
 - Branch: `deepseek/init-implementation`
-- HEAD: `052e0e9` (slice 3 config green)
+- HEAD: `1b3321f` (slice 4 tab green)
 - Remote: `git@github.com:epfl-cede/openedx-ai-assistant.git`
 - Hostname: `staging-bench-deepseek`
 
@@ -24,8 +24,8 @@ Cross-subagent state file for the autonomous `openedx-ai-assistant` run.
 
 ## Slices (from IMPLEMENTATION_PLAN.md §6)
 
-- Completed: 1 (packaging: 10/10 tests green; red evidence `artifacts/tdd/slice-01.log`), 2 (lms seam: 15/15 tests green; red evidence `artifacts/tdd/slice-02.log`), 3 (config: 37/37 tests green; red evidence `artifacts/tdd/slice-03.log`).
-- Pending: 4..28 (tab attrs → tab enablement → models → history → provider client → chat happy path → failure → moderation → prompt → limits → concurrency → ask → history → reset → isolation → page fragment → DOM render → DOM ask → DOM reset → legacy smoke → wheel/sdist → independence scan → deps → security → docs).
+- Completed: 1 (packaging: 10/10 tests green; red evidence `artifacts/tdd/slice-01.log`), 2 (lms seam: 15/15 tests green; red evidence `artifacts/tdd/slice-02.log`), 3 (config: 37/37 tests green; red evidence `artifacts/tdd/slice-03.log`), 4 (tab attrs + entry-point discovery: 55/55 tests green; red evidence `artifacts/tdd/slice-04.log`).
+- Pending: 5..28 (tab enablement → models → history → provider client → chat happy path → failure → moderation → prompt → limits → concurrency → ask → history → reset → isolation → page fragment → DOM render → DOM ask → DOM reset → legacy smoke → wheel/sdist → independence scan → deps → security → docs).
 
 ## Interfaces / seams summary
 
@@ -45,6 +45,7 @@ Cross-subagent state file for the autonomous `openedx-ai-assistant` run.
 - `artifacts/tdd/slice-01.log`: slice 1 red evidence (10 failed before implementation). Slice 1 green: 10 passed via `scripts/test.sh`.
 - `artifacts/tdd/slice-02.log`: slice 2 red evidence (`ModuleNotFoundError: openedx_ai_assistant.lms`). Slice 2 green: 15 passed via `scripts/test.sh`. Signature test parses pinned fixtures at `tests/fixtures/edx_platform/` (never on `sys.path`); `scripts/test.sh` passes `EDX_PLATFORM_SHA` explicitly.
 - `artifacts/tdd/slice-03.log`: slice 3 red evidence (`ModuleNotFoundError: openedx_ai_assistant.configuration`). Slice 3 green: 37 passed via `scripts/test.sh`.
+- `artifacts/tdd/slice-04.log`: slice 4 red evidence (tab attributes missing + not a subclass of the `lms.py` adapters). Slice 4 green: 55 passed via `scripts/test.sh`.
 
 ## Known limitations
 
@@ -52,4 +53,4 @@ Cross-subagent state file for the autonomous `openedx-ai-assistant` run.
 
 ## Next action
 
-Implementation slice 4 (PROMPT.md step 3): `tabs.AIAssistantTab` attributes (`type`/`title`/`priority`/`is_dynamic`) + entry-point discovery test.
+Implementation slice 5 (PROMPT.md step 3): `tabs.AIAssistantTab.is_enabled` matrix (authenticated enrolled-or-staff + complete config → enabled; anonymous, unenrolled, incomplete, malformed → disabled) using `EnrolledTab` semantics + `validate_ai_assistant`.
