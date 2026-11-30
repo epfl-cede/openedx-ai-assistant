@@ -4,7 +4,7 @@
 
 | Repository | Checkout / HEAD | State |
 | --- | --- | --- |
-| `/home/bench/src/openedx-ai-assistant` | branch `glm/init-implementation`, base `347587b0439c2102dda21ad1444bd49e8e1e2a81`; tested implementation HEAD `2718edfc1cfd3037f3e7124a91185b9868bc8f23` | Fresh full verification passed; current HEAD is the verification-evidence commit containing this handoff |
+| `/home/bench/src/openedx-ai-assistant` | branch `glm/init-implementation`, base `347587b0439c2102dda21ad1444bd49e8e1e2a81`; **fix round 1/3** implementation HEAD `256bc4b`; current HEAD is this aggregate/handoff evidence commit | Review findings fixed and affected suites green; final FRESH FULL verification remains pending |
 | `/home/bench/src/edx-platform` | fixed `EDX_PLATFORM_SHA=83d5f8ad8406100c592860326a9b41d0d1ab5933`, branch `open-release/ulmo-sms.master` | Read-only inspection with `git show`/`git grep`; clean; no checkout or pull performed |
 | `/home/bench/src/chatgpt-xblock` | `35c8aeb45c229c2c10c06c42cb1c9afabe18aa82` (`main`) | Read-only inspection; clean |
 
@@ -14,7 +14,8 @@ Target remote: `git@github.com:epfl-cede/openedx-ai-assistant.git`. Default remo
 
 - **Completed:** setup, reconnaissance, architecture, and slices 1–9. Slice 9 proves built wheel/sdist asset and metadata contents, independent isolated and fresh-container installs with `chatgptxblock` absent, source import scans, exact baseline `openai==0.28.1` conflict and successful bounded-upgrade resolution, and operational documentation. It adds the canonical public-Docker `make test` / `make test-distribution` entry points. Slice 9 HEAD is the commit containing this handoff (slice 8 HEAD `077efa3c05abcebc64aa3891e7ae3d965f9b10fc`).
 - **Fresh full verification (PROMPT step 4):** canonical `make test` exited 0 at tested HEAD `2718edfc1cfd3037f3e7124a91185b9868bc8f23`: **157 passed, 0 failed, 0 skipped pytest tests** (152 non-browser + 5 Chromium) plus **2/2 fresh-container wheel/sdist smoke checks passed**. Exact full output `artifacts/verification/final-matrix.log`; machine-readable commands/counts/environment `artifacts/verification/final-matrix.json`; report `TEST_RESULTS.md`; screenshot `artifacts/assistant.png`.
-- **Pending:** parallel PROMPT step 5 Standards and Spec adversarial reviews, any required fixes/full re-verification, then delivery documents and publication.
+- **Review-fix round 1/3 complete:** all findings in `artifacts/review/standards-round-1.md` and `artifacts/review/spec-round-1.md` are dispositioned in `REVIEW.md`. RED/GREEN evidence is `artifacts/tdd/review-round-1.log`: initial **8 failed**, final **156 passed** affected application/security/signature tests and **4 passed** complete-baseline distribution tests. No finding was waived.
+- **Pending:** final FRESH FULL canonical/browser/fresh-container verification of the final tree, then publication. Real-LMS and real-provider checks remain manual; the unavailable `code-review` and `tdd` skills were replaced by explicit regression-first TDD and item-by-item audits.
 - **Slice 1 tests:** RED `docker run --rm -v "$PWD:/workspace" -w /workspace python:3.11-slim sh -c 'python -m pip install pytest && python -m pytest -q tests/test_packaging.py::test_plugin_entry_points_and_independent_metadata'` → **1 failed** (`pyproject.toml` absent). GREEN `docker run --rm -v "$PWD:/workspace" -w /workspace python:3.11-slim sh -c 'python -m pip install -e ".[test]" && python -m pytest -q tests/test_packaging.py'` → **1 passed, 0 failed, 0 skipped**. Full commands/output: `artifacts/tdd/packaging-and-plugin-discovery.log`.
 
 ### Planned interfaces and seams
@@ -94,4 +95,15 @@ Paths and line numbers in the first subsections refer to the pinned `edx-platfor
 
 ## Exact next action
 
-Run **PROMPT step 5 parallel Standards and Spec reviews** against fixed point `BASE_SHA=347587b0439c2102dda21ad1444bd49e8e1e2a81` and `SPEC.md`, writing `artifacts/review/standards-round-1.md` and `artifacts/review/spec-round-1.md`. Fresh full verification is green (**157 passed, 0 failed, 0 skipped**, plus 2 fresh-install smokes); evidence is `TEST_RESULTS.md` and `artifacts/verification/final-matrix.{json,log}`. Keep fix round **0/3** until a review/fix cycle is required; after any acceptance-changing fix rerun the entire canonical `make test` matrix.
+Run **FRESH FULL verification** of the final tree: `make test` (credential-free Python 3.11 in public `python:3.11-slim`, credential-free Chromium in `mcr.microsoft.com/playwright/python:v1.51.0-noble`) and `make test-distribution`, using the documented separate commands in `TEST_RESULTS.md`. Require zero failures/skips and fresh-container wheel/sdist smokes, inspect both references for clean status, and preserve the result before the next review round. The previous green matrix applies to `2718edfc1cfd3037f3e7124a91185b9868bc8f23`, not these fixes.
+
+## REVIEW LOG
+
+### 2026-07-30, fix round 1/3
+
+- START: `BASE_SHA=347587b0439c2102dda21ad1444bd49e8e1e2a81`; reviewed `0c1ef1e39c2cb83d80e70d248c10fcb585b36acf`; fixed implementation `256bc4b`.
+- REVIEWED FILES: all tracked implementation files per explicit review dispatch; all findings triaged in `REVIEW.md`.
+- FINDINGS → FIXES: route capture → string-boundary test; access redirect → view-decorator boundary test; staff visibility → public-context/provider boundary tests; wrapped API signatures → production import/dispatch assertions; dependency delta → original versus one-line-edited baseline regression; configuration fakes → LMS-shaped settings boundary; license/ignore policy → packaging metadata/file and README tests.
+- ITEM-BY-ITEM CHECK: `sed -n 216,329p SPEC.md` reread against `REVIEW.md`; no unresolved finding.
+- TESTS: initial RED **8 failed**; affected application/security suite GREEN **156 passed**; distribution/full-LMS-baseline suite GREEN **4 passed**. See `artifacts/tdd/review-round-1.log` for commands and intermediate failures.
+- STAGED FILES: none before either round commit; no reference modification.
