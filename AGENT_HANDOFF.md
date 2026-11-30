@@ -3,7 +3,7 @@
 ## State
 - Checkout: `/home/bench/src/openedx-ai-assistant` (origin `git@github.com:epfl-cede/openedx-ai-assistant.git`)
 - Host: `staging-bench-claude`; branch: `claude/init-implementation` (created from BASE_SHA, no worktrees)
-- HEAD: the step-2 plan commit; check `git log --oneline -1`
+- HEAD: slice-1 commit; check `git log --oneline -1`
 - BASE_SHA: `347587b0439c2102dda21ad1444bd49e8e1e2a81` (master; PROMPT.md + SPEC.md committed, tree clean)
 - EDX_PLATFORM_SHA: `83d5f8ad8406100c592860326a9b41d0d1ab5933`, branch `open-release/ulmo-sms.master`, status_clean: true. Read via `git -C ~/src/edx-platform show <SHA>:<path>`.
 - chatgpt-xblock HEAD: `35c8aeb45c229c2c10c06c42cb1c9afabe18aa82` (branch `main`), status_clean: true
@@ -30,12 +30,13 @@
 - Single test command: `scripts/test.sh` (python:3.11-slim + mcr.microsoft.com/playwright/python:v1.58.0-noble).
 
 ## Slices
-- Completed: none
-- Pending (in order): 1 packaging-registration, 2 dependency-resolution, 3 configuration-validation, 4 lms-adapters-signature, 5 tab-enablement, 6 history-endpoint-access, 7 ask-persists-history, 8 provider-client-config, 9 provider-failures-moderation, 10 history-and-payload-bounds, 11 course-overview-context, 12 reset-isolation-concurrency, 13 assistant-markdown-rendering, 14 tab-fragment-page, 15 browser-chat-ui, 16 browser-reset-sanitize-legacy, 17 dist-install-independence, 18 operator-docs
+- Completed: 1 packaging-registration (`scripts/test.sh`: 5 passed, 0 failed, 0 skipped; red/green in `artifacts/tdd/packaging-registration.log`)
+- Pending (in order): 2 dependency-resolution, 3 configuration-validation, 4 lms-adapters-signature, 5 tab-enablement, 6 history-endpoint-access, 7 ask-persists-history, 8 provider-client-config, 9 provider-failures-moderation, 10 history-and-payload-bounds, 11 course-overview-context, 12 reset-isolation-concurrency, 13 assistant-markdown-rendering, 14 tab-fragment-page, 15 browser-chat-ui, 16 browser-reset-sanitize-legacy, 17 dist-install-independence, 18 operator-docs
 - Fix round: 0/3
 
 ## Logs / artifacts
 - `artifacts/recon.md` (step 1 reconnaissance)
+- `artifacts/tdd/<slice>.log` (red/green per slice); `artifacts/test/python.log`, `python-junit.xml` (last `scripts/test.sh` run)
 - Push: `c6a07ee` pushed to origin/claude/init-implementation; failures: 0
 - No git identity is configured on this VM; commit with `git -c user.name=cede-bench-claude -c user.email=cede-bench-claude commit ...` (do not change git config).
 
@@ -43,4 +44,4 @@
 - Real-LMS integration is not runnable here (manual post-deploy check).
 
 ## Next action
-step 3: implement slice 1 packaging-registration
+step 3: implement slice 2 dependency-resolution

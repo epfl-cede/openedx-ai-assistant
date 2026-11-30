@@ -251,6 +251,13 @@ Each slice: one fresh subagent; red output saved to `artifacts/tdd/<slice>.log`;
 | 17 | `dist-install-independence` | stage 3: wheel/sdist contents (templates, static, migrations); fresh-container install without XBlock; `import chatgptxblock` fails; config tests + entry points pass from the installed dist; forbidden-dependency scan. | `MANIFEST.in`, `tests/install/`, `scripts/test.sh` |
 | 18 | `operator-docs` | `tests/test_readme.py`: README's Advanced Settings JSON parses via `parse_assistant_settings`; README states openai upgrade, migrations, rollback, `ENABLE_OTHER_COURSE_SETTINGS`, no XBlock/MFE requirement, manual real-LMS checks; no XBlock install instruction. | `README.md` |
 
+Slice 1 implementation notes (recorded decisions):
+- `tests/settings.py` lists the app as `"openedx_ai_assistant"` (Django auto-selects the single `OpenedxAiAssistantConfig`); the LMS itself adds `openedx_ai_assistant.apps.OpenedxAiAssistantConfig` via `get_plugin_apps`, which `tests/test_packaging.py` asserts with the real `edx_django_utils`.
+- Test extra pins `edx-django-utils==8.0.1` (the `base.txt` pin) so plugin discovery is exercised with the LMS version.
+- `tests/conftest.py` is not created in slice 1 (nothing to configure yet); it lands with `fake_lms` in slice 4. `ROOT_URLCONF`/`tests/urls.py` land with the first endpoint (slice 6).
+- `scripts/test.sh` pins `python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34`, caches pip downloads in `.cache/pip` (gitignored), writes `artifacts/test/python.log` and `python-junit.xml`.
+- LICENSE = verbatim AGPL-3.0 text (taken from edx-platform `LICENSE` at `EDX_PLATFORM_SHA`).
+
 Acceptance for every slice: its new tests fail first for the stated reason, then pass; full `scripts/test.sh` stages added so far are green; no edits outside this repo.
 
 ## 11. Non-goals

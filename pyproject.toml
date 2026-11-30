@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "openedx-ai-assistant"
+version = "0.1.0"
+description = "Open edX LMS plugin adding an AI Assistant course tab with per-user, per-course chat."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+classifiers = [
+    "Framework :: Django",
+    "Framework :: Django :: 5.2",
+    "License :: OSI Approved :: GNU Affero General Public License v3",
+    "Programming Language :: Python :: 3.11",
+]
+dependencies = [
+    "Django>=5.2,<6.0",
+    "openai>=1,<3",
+    "edx-opaque-keys[django]>=2.5",
+    "web-fragments>=2.0",
+    "Markdown>=3.4",
+    "nh3>=0.2.14",
+]
+
+[project.optional-dependencies]
+test = [
+    "pytest",
+    "pytest-django",
+    "edx-django-utils==8.0.1",
+    "build",
+]
+
+[project.entry-points."openedx.course_tab"]
+ai_assistant = "openedx_ai_assistant.tabs:AiAssistantTab"
+
+[project.entry-points."lms.djangoapp"]
+openedx_ai_assistant = "openedx_ai_assistant.apps:OpenedxAiAssistantConfig"
+
+[tool.setuptools.packages.find]
+include = ["openedx_ai_assistant*"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "tests.settings"
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"

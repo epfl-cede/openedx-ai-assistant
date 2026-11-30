@@ -1,0 +1,101 @@
+# slice 1 packaging-registration — RED (2026-11-30T16:02:24Z); command: scripts/test.sh
+# note: test_distribution_declares_no_chatgpt_xblock_dependency is an invariant guard and passes from the start
+== stage: python suite (python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34)
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0
+django: version: 5.2.19, settings: tests.settings (from ini)
+rootdir: /workspace
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0, django-4.14.0
+collected 5 items
+
+tests/test_packaging.py FFFF.                                            [100%]
+
+=================================== FAILURES ===================================
+____________ test_course_tab_entry_point_registers_ai_assistant_tab ____________
+
+    def test_course_tab_entry_point_registers_ai_assistant_tab():
+>       entry_point = _entry_point("openedx.course_tab", "ai_assistant")
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_packaging.py:28: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+group = 'openedx.course_tab', name = 'ai_assistant'
+
+    def _entry_point(group, name):
+        matches = [ep for ep in metadata.entry_points(group=group) if ep.name == name]
+>       assert len(matches) == 1, f"expected one {group}:{name} entry point, got {matches}"
+E       AssertionError: expected one openedx.course_tab:ai_assistant entry point, got []
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+tests/test_packaging.py:23: AssertionError
+____________ test_lms_djangoapp_entry_point_loads_plugin_app_config ____________
+
+    def test_lms_djangoapp_entry_point_loads_plugin_app_config():
+>       entry_point = _entry_point(LMS_PROJECT_TYPE, "openedx_ai_assistant")
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_packaging.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+group = 'lms.djangoapp', name = 'openedx_ai_assistant'
+
+    def _entry_point(group, name):
+        matches = [ep for ep in metadata.entry_points(group=group) if ep.name == name]
+>       assert len(matches) == 1, f"expected one {group}:{name} entry point, got {matches}"
+E       AssertionError: expected one lms.djangoapp:openedx_ai_assistant entry point, got []
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+tests/test_packaging.py:23: AssertionError
+____________________ test_lms_plugin_discovery_adds_the_app ____________________
+
+    def test_lms_plugin_discovery_adds_the_app():
+>       assert "openedx_ai_assistant.apps.OpenedxAiAssistantConfig" in get_plugin_apps(
+            LMS_PROJECT_TYPE
+        )
+E       AssertionError: assert 'openedx_ai_assistant.apps.OpenedxAiAssistantConfig' in []
+E        +  where [] = get_plugin_apps('lms.djangoapp')
+
+tests/test_packaging.py:44: AssertionError
+______ test_lms_plugin_discovery_mounts_urls_under_ai_assistant_namespace ______
+
+    def test_lms_plugin_discovery_mounts_urls_under_ai_assistant_namespace():
+        resolvers = [
+            pattern
+            for pattern in get_plugin_url_patterns(LMS_PROJECT_TYPE)
+            if isinstance(pattern, URLResolver)
+            and pattern.namespace == "openedx_ai_assistant"
+        ]
+    
+>       assert len(resolvers) == 1
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+tests/test_packaging.py:60: AssertionError
+-------- generated xml file: /workspace/artifacts/test/python-junit.xml --------
+=========================== short test summary info ============================
+FAILED tests/test_packaging.py::test_course_tab_entry_point_registers_ai_assistant_tab
+FAILED tests/test_packaging.py::test_lms_djangoapp_entry_point_loads_plugin_app_config
+FAILED tests/test_packaging.py::test_lms_plugin_discovery_adds_the_app - Asse...
+FAILED tests/test_packaging.py::test_lms_plugin_discovery_mounts_urls_under_ai_assistant_namespace
+========================= 4 failed, 1 passed in 0.16s ==========================
+
+# slice 1 packaging-registration — GREEN (2026-11-30T16:03:01Z); command: scripts/test.sh
+== stage: python suite (python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34)
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0
+django: version: 5.2.19, settings: tests.settings (from ini)
+rootdir: /workspace
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0, django-4.14.0
+collected 5 items
+
+tests/test_packaging.py .....                                            [100%]
+
+-------- generated xml file: /workspace/artifacts/test/python-junit.xml --------
+============================== 5 passed in 0.11s ===============================
