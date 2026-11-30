@@ -30,6 +30,12 @@ TEMPLATES = [
     }
 ]
 
+# The shipped template uses `{% static %}` for its CSS/JS/vendor assets. The
+# staticfiles app is not installed here, so Django falls back to joining this
+# prefix with the asset path (the same absolute ``/static/...`` path the LMS
+# static handler serves).
+STATIC_URL = "/static/"
+
 # Minimal LMS-like middleware chain for the Django test-client slices: session
 # state for ``force_login``, CSRF enforcement (the ask/reset endpoints must not
 # be ``@csrf_exempt``; slice 15 asserts a tokenless POST is rejected), and the

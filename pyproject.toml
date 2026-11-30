@@ -22,6 +22,10 @@ test = [
     "pytest>=8",
     "pytest-django>=4.11",
 ]
+dom = [
+    "pytest>=8",
+    "playwright==1.49.1",
+]
 
 [project.entry-points."openedx.course_tab"]
 ai_assistant = "openedx_ai_assistant.tabs:AIAssistantTab"
@@ -38,6 +42,7 @@ openedx_ai_assistant = [
     "templates/**/*",
     "static/*",
     "static/**/*",
+    "static/vendor/*",
     "migrations/*",
 ]
 

@@ -1,0 +1,124 @@
+"""In-process HTTP server for the Playwright DOM suite.
+
+Serves the real shipped fragment HTML (rendered by the real Django template
+engine), the real shipped static assets from the checkout, and a mocked HTTP
+layer for the package-owned ``history`` / ``ask`` / ``reset`` JSON endpoints.
+This keeps the DOM test against the real client artifacts without requiring a
+Django live server or a real LMS (SPEC section 8 seam 4).
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+STATIC_ROOT = os.path.abspath(
+    os.path.join(REPO_ROOT, "openedx_ai_assistant", "static")
+)
+
+_CONTENT_TYPES = {
+    ".css": "text/css; charset=utf-8",
+    ".js": "application/javascript; charset=utf-8",
+    ".html": "text/html; charset=utf-8",
+    ".json": "application/json; charset=utf-8",
+    ".png": "image/png",
+    ".svg": "image/svg+xml",
+}
+
+
+class _Handler(BaseHTTPRequestHandler):
+    server: "MockLMSServer"  # type: ignore[name-defined]
+
+    def do_GET(self):
+        path = self.path.split("?", 1)[0]
+        if path == "/":
+            self._serve_html()
+        elif path.startswith("/static/"):
+            self._serve_static(path)
+        elif path.endswith("/ai_assistant/history/"):
+            self._serve_json(self.server.history_payload)
+        elif path.endswith("/ai_assistant/ask/"):
+            self._serve_json(self.server.ask_payload)
+        elif path == "/favicon.ico":
+            self.send_response(204)
+            self.end_headers()
+        else:
+            self.send_error(404, "not found")
+
+    def do_POST(self):
+        path = self.path.split("?", 1)[0]
+        if path.endswith("/ai_assistant/ask/"):
+            self._serve_json(self.server.ask_payload)
+        elif path.endswith("/ai_assistant/reset/"):
+            self._serve_json({"reset": True})
+        else:
+            self.send_error(404, "not found")
+
+    def _serve_html(self):
+        self._serve_bytes(self.server.html.encode("utf-8"), "text/html; charset=utf-8")
+
+    def _serve_static(self, path):
+        relative = path[len("/static/") :]
+        candidate = os.path.normpath(os.path.join(STATIC_ROOT, relative))
+        if candidate != STATIC_ROOT and not candidate.startswith(STATIC_ROOT + os.sep):
+            self.send_error(404, "not found")
+            return
+        if not os.path.isfile(candidate):
+            self.send_error(404, "not found")
+            return
+        ext = os.path.splitext(candidate)[1].lower()
+        content_type = _CONTENT_TYPES.get(ext, "application/octet-stream")
+        with open(candidate, "rb") as handle:
+            self._serve_bytes(handle.read(), content_type)
+
+    def _serve_json(self, payload):
+        self._serve_bytes(
+            json.dumps(payload).encode("utf-8"), "application/json; charset=utf-8"
+        )
+
+    def _serve_bytes(self, body, content_type):
+        self.send_response(200)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, format, *args):  # noqa: A002 - stdlib signature
+        # Silence per-request logging so test output stays readable.
+        pass
+
+
+class MockLMSServer:
+    """Serve one page state plus a configurable mocked history/ask payload."""
+
+    def __init__(self, html, history_payload=None, ask_payload=None):
+        self.html = html
+        self.history_payload = (
+            history_payload if history_payload is not None else {"messages": []}
+        )
+        self.ask_payload = (
+            ask_payload if ask_payload is not None else {"answer": "mocked answer"}
+        )
+
+        self._server = ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
+        self._server.html = self.html
+        self._server.history_payload = self.history_payload
+        self._server.ask_payload = self.ask_payload
+        self._thread = threading.Thread(target=self._server.serve_forever, daemon=True)
+
+    @property
+    def url(self):
+        host, port = self._server.server_address
+        return f"http://{host}:{port}/"
+
+    def start(self):
+        self._thread.start()
+        return self
+
+    def stop(self):
+        self._server.shutdown()
+        self._server.server_close()

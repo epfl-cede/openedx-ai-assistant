@@ -1,0 +1,384 @@
+Obtaining file:///workspace
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Collecting Django<5.3,>=5.2 (from openedx-ai-assistant==0.1.0)
+  Downloading django-5.2.19-py3-none-any.whl.metadata (4.1 kB)
+Collecting openai<3,>=1 (from openedx-ai-assistant==0.1.0)
+  Downloading openai-2.54.0-py3-none-any.whl.metadata (40 kB)
+Collecting edx-django-utils<9,>=8.0 (from openedx-ai-assistant==0.1.0)
+  Downloading edx_django_utils-8.2.1-py3-none-any.whl.metadata (7.2 kB)
+Collecting edx-opaque-keys<4,>=3.0 (from edx-opaque-keys[django]<4,>=3.0->openedx-ai-assistant==0.1.0)
+  Downloading edx_opaque_keys-3.1.0-py3-none-any.whl.metadata (1.8 kB)
+Collecting web-fragments<4,>=3.1 (from openedx-ai-assistant==0.1.0)
+  Downloading web_fragments-3.1.0-py2.py3-none-any.whl.metadata (4.2 kB)
+Collecting pytest>=8 (from openedx-ai-assistant==0.1.0)
+  Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+Collecting playwright==1.49.1 (from openedx-ai-assistant==0.1.0)
+  Downloading playwright-1.49.1-py3-none-manylinux1_x86_64.whl.metadata (3.5 kB)
+Collecting greenlet==3.1.1 (from playwright==1.49.1->openedx-ai-assistant==0.1.0)
+  Downloading greenlet-3.1.1-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)
+Collecting pyee==12.0.0 (from playwright==1.49.1->openedx-ai-assistant==0.1.0)
+  Downloading pyee-12.0.0-py3-none-any.whl.metadata (2.8 kB)
+Collecting typing-extensions (from pyee==12.0.0->playwright==1.49.1->openedx-ai-assistant==0.1.0)
+  Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+Collecting asgiref>=3.8.1 (from Django<5.3,>=5.2->openedx-ai-assistant==0.1.0)
+  Downloading asgiref-3.13.0-py3-none-any.whl.metadata (12 kB)
+Collecting sqlparse>=0.3.1 (from Django<5.3,>=5.2->openedx-ai-assistant==0.1.0)
+  Downloading sqlparse-0.6.1-py3-none-any.whl.metadata (6.9 kB)
+Collecting django-waffle (from edx-django-utils<9,>=8.0->openedx-ai-assistant==0.1.0)
+  Downloading django_waffle-5.0.0-py3-none-any.whl.metadata (2.4 kB)
+Collecting psutil (from edx-django-utils<9,>=8.0->openedx-ai-assistant==0.1.0)
+  Downloading psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl.metadata (22 kB)
+Collecting stevedore (from edx-django-utils<9,>=8.0->openedx-ai-assistant==0.1.0)
+  Downloading stevedore-5.10.0-py3-none-any.whl.metadata (2.3 kB)
+Collecting django-crum (from edx-django-utils<9,>=8.0->openedx-ai-assistant==0.1.0)
+  Downloading django_crum-0.7.9-py2.py3-none-any.whl.metadata (3.6 kB)
+Collecting PyNaCl (from edx-django-utils<9,>=8.0->openedx-ai-assistant==0.1.0)
+  Downloading pynacl-1.6.2-cp38-abi3-manylinux_2_34_x86_64.whl.metadata (10.0 kB)
+Collecting click (from edx-django-utils<9,>=8.0->openedx-ai-assistant==0.1.0)
+  Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+Collecting pymongo (from edx-opaque-keys<4,>=3.0->edx-opaque-keys[django]<4,>=3.0->openedx-ai-assistant==0.1.0)
+  Downloading pymongo-4.20.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (10 kB)
+Collecting anyio<5,>=3.5.0 (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+Collecting distro<2,>=1.7.0 (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading distro-1.9.0-py3-none-any.whl.metadata (6.8 kB)
+Collecting httpx<1,>=0.23.0 (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+Collecting jiter<1,>=0.10.0 (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading jiter-0.19.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (5.2 kB)
+Collecting pydantic<3,>=1.9.0 (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+Collecting sniffio (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading sniffio-1.3.1-py3-none-any.whl.metadata (3.9 kB)
+Collecting tqdm>4 (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+Collecting iniconfig>=2 (from pytest>=8->openedx-ai-assistant==0.1.0)
+  Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+Collecting packaging>=24 (from pytest>=8->openedx-ai-assistant==0.1.0)
+  Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Collecting pluggy<2,>=1.6 (from pytest>=8->openedx-ai-assistant==0.1.0)
+  Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+Collecting pygments>=2.15 (from pytest>=8->openedx-ai-assistant==0.1.0)
+  Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+Collecting idna>=2.8 (from anyio<5,>=3.5.0->openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+Collecting certifi (from httpx<1,>=0.23.0->openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+Collecting httpcore==1.* (from httpx<1,>=0.23.0->openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+Collecting h11>=0.16 (from httpcore==1.*->httpx<1,>=0.23.0->openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+Collecting annotated-types>=0.6.0 (from pydantic<3,>=1.9.0->openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+Collecting pydantic-core==2.50.5 (from pydantic<3,>=1.9.0->openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+Collecting typing-inspection>=0.4.4 (from pydantic<3,>=1.9.0->openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+Collecting dnspython<3.0.0,>=2.7.0 (from pymongo->edx-opaque-keys<4,>=3.0->edx-opaque-keys[django]<4,>=3.0->openedx-ai-assistant==0.1.0)
+  Downloading dnspython-2.9.2-py3-none-any.whl.metadata (5.8 kB)
+Collecting cffi>=2.0.0 (from PyNaCl->edx-django-utils<9,>=8.0->openedx-ai-assistant==0.1.0)
+  Downloading cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)
+Collecting pycparser (from cffi>=2.0.0->PyNaCl->edx-django-utils<9,>=8.0->openedx-ai-assistant==0.1.0)
+  Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+Downloading playwright-1.49.1-py3-none-manylinux1_x86_64.whl (44.2 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 44.2/44.2 MB 123.9 MB/s eta 0:00:00
+Downloading greenlet-3.1.1-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (613 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 613.1/613.1 kB 363.0 MB/s eta 0:00:00
+Downloading pyee-12.0.0-py3-none-any.whl (14 kB)
+Downloading django-5.2.19-py3-none-any.whl (8.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 8.3/8.3 MB 160.9 MB/s eta 0:00:00
+Downloading edx_django_utils-8.2.1-py3-none-any.whl (116 kB)
+Downloading edx_opaque_keys-3.1.0-py3-none-any.whl (77 kB)
+Downloading openai-2.54.0-py3-none-any.whl (1.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.7/1.7 MB 239.3 MB/s eta 0:00:00
+Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+Downloading web_fragments-3.1.0-py2.py3-none-any.whl (15 kB)
+Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+Downloading asgiref-3.13.0-py3-none-any.whl (27 kB)
+Downloading distro-1.9.0-py3-none-any.whl (20 kB)
+Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+Downloading jiter-0.19.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (338 kB)
+Downloading packaging-26.4-py3-none-any.whl (140 kB)
+Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+Downloading pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 244.5 MB/s eta 0:00:00
+Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 434.9 MB/s eta 0:00:00
+Downloading sqlparse-0.6.1-py3-none-any.whl (51 kB)
+Downloading stevedore-5.10.0-py3-none-any.whl (56 kB)
+Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
+Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Downloading click-8.5.1-py3-none-any.whl (126 kB)
+Downloading django_crum-0.7.9-py2.py3-none-any.whl (4.7 kB)
+Downloading django_waffle-5.0.0-py3-none-any.whl (48 kB)
+Downloading psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl (155 kB)
+Downloading pymongo-4.20.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (1.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.1/1.1 MB 423.6 MB/s eta 0:00:00
+Downloading pynacl-1.6.2-cp38-abi3-manylinux_2_34_x86_64.whl (1.4 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.4/1.4 MB 194.7 MB/s eta 0:00:00
+Downloading sniffio-1.3.1-py3-none-any.whl (10 kB)
+Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+Downloading cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (221 kB)
+Downloading dnspython-2.9.2-py3-none-any.whl (360 kB)
+Downloading idna-3.20-py3-none-any.whl (69 kB)
+Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+Building wheels for collected packages: openedx-ai-assistant
+  Building editable for openedx-ai-assistant (pyproject.toml): started
+  Building editable for openedx-ai-assistant (pyproject.toml): finished with status 'done'
+  Created wheel for openedx-ai-assistant: filename=openedx_ai_assistant-0.1.0-0.editable-py3-none-any.whl size=3866 sha256=39ae86f2f48d6c521d6ada7af41506aade9e9da1f4e307b9b3494fcbc1c37700
+  Stored in directory: /tmp/pip-ephem-wheel-cache-1o_gr3f4/wheels/b0/41/ab/4e04a8678980f3355548f1261923479fbf2a713a7393a7dea8
+Successfully built openedx-ai-assistant
+Installing collected packages: web-fragments, typing-extensions, tqdm, stevedore, sqlparse, sniffio, pygments, pycparser, psutil, pluggy, packaging, jiter, iniconfig, idna, h11, greenlet, dnspython, distro, click, certifi, asgiref, annotated-types, typing-inspection, pytest, pymongo, pyee, pydantic-core, httpcore, Django, cffi, anyio, PyNaCl, pydantic, playwright, httpx, edx-opaque-keys, django-waffle, django-crum, openai, edx-django-utils, openedx-ai-assistant
+Successfully installed Django-5.2.19 PyNaCl-1.6.2 annotated-types-0.8.0 anyio-4.16.0 asgiref-3.13.0 certifi-2026.11.20 cffi-2.1.1 click-8.5.1 distro-1.9.0 django-crum-0.7.9 django-waffle-5.0.0 dnspython-2.9.2 edx-django-utils-8.2.1 edx-opaque-keys-3.1.0 greenlet-3.1.1 h11-0.16.0 httpcore-1.0.9 httpx-0.29.0 idna-3.20 iniconfig-2.3.1 jiter-0.19.0 openai-2.54.0 openedx-ai-assistant-0.1.0 packaging-26.4 playwright-1.49.1 pluggy-1.7.0 psutil-7.2.2 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pyee-12.0.0 pygments-2.21.0 pymongo-4.20.2 pytest-9.2.0 sniffio-1.3.1 sqlparse-0.6.1 stevedore-5.10.0 tqdm-4.70.1 typing-extensions-4.16.0 typing-inspection-0.4.5 web-fragments-3.1.0
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable.It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+
+[notice] A new release of pip is available: 24.3.1 -> 26.3
+[notice] To update, run: python -m pip install --upgrade pip
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspace
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collected 4 items
+
+tests_dom/test_dom_render.py FFFF                                        [100%]
+
+=================================== FAILURES ===================================
+_____________________ test_initial_history_renders_bubbles _____________________
+
+page = <Page url='http://127.0.0.1:46535/'>
+rendered_html = '\n\n\n<div\n    id="ai-assistant-root"\n    class="ai-assistant"\n    data-state="ready"\n    data-course-key="course...   class="ai-assistant-status"\n                role="status"\n            ></div>\n        </section>\n    \n</div>\n'
+
+    def test_initial_history_renders_bubbles(page, rendered_html):
+        server = MockLMSServer(
+            rendered_html,
+            history_payload={
+                "messages": [
+                    {"role": "user", "content": "What is 2+2?"},
+                    {"role": "assistant", "content": "The answer is **4**."},
+                ]
+            },
+        ).start()
+        try:
+>           _goto_ready(page, server)
+
+tests_dom/test_dom_render.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests_dom/test_dom_render.py:29: in _goto_ready
+    page.wait_for_selector(
+/usr/local/lib/python3.12/dist-packages/playwright/sync_api/_generated.py:8169: in wait_for_selector
+    self._sync(
+/usr/local/lib/python3.12/dist-packages/playwright/_impl/_page.py:424: in wait_for_selector
+    return await self._main_frame.wait_for_selector(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/dist-packages/playwright/_impl/_frame.py:323: in wait_for_selector
+    await self._channel.send("waitForSelector", locals_to_params(locals()))
+/usr/local/lib/python3.12/dist-packages/playwright/_impl/_connection.py:61: in send
+    return await self._connection.wrap_api_call(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl._connection.Connection object at 0x7f8fffa11280>
+cb = <function Channel.send.<locals>.<lambda> at 0x7f8fff72e160>
+is_internal = False
+
+    async def wrap_api_call(
+        self, cb: Callable[[], Any], is_internal: bool = False
+    ) -> Any:
+        if self._api_zone.get():
+            return await cb()
+        task = asyncio.current_task(self._loop)
+        st: List[inspect.FrameInfo] = getattr(task, "__pw_stack__", inspect.stack())
+        parsed_st = _extract_stack_trace_information_from_stack(st, is_internal)
+        self._api_zone.set(parsed_st)
+        try:
+            return await cb()
+        except Exception as error:
+>           raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E           playwright._impl._errors.TimeoutError: Page.wait_for_selector: Timeout 5000ms exceeded.
+E           Call log:
+E             - waiting for locator(".ai-assistant-message, .ai-assistant-empty") to be visible
+
+/usr/local/lib/python3.12/dist-packages/playwright/_impl/_connection.py:528: TimeoutError
+____________________ test_empty_history_renders_empty_state ____________________
+
+page = <Page url='http://127.0.0.1:45357/'>
+rendered_html = '\n\n\n<div\n    id="ai-assistant-root"\n    class="ai-assistant"\n    data-state="ready"\n    data-course-key="course...   class="ai-assistant-status"\n                role="status"\n            ></div>\n        </section>\n    \n</div>\n'
+
+    def test_empty_history_renders_empty_state(page, rendered_html):
+        server = MockLMSServer(rendered_html, history_payload={"messages": []}).start()
+        try:
+>           _goto_ready(page, server)
+
+tests_dom/test_dom_render.py:72: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests_dom/test_dom_render.py:29: in _goto_ready
+    page.wait_for_selector(
+/usr/local/lib/python3.12/dist-packages/playwright/sync_api/_generated.py:8169: in wait_for_selector
+    self._sync(
+/usr/local/lib/python3.12/dist-packages/playwright/_impl/_page.py:424: in wait_for_selector
+    return await self._main_frame.wait_for_selector(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/dist-packages/playwright/_impl/_frame.py:323: in wait_for_selector
+    await self._channel.send("waitForSelector", locals_to_params(locals()))
+/usr/local/lib/python3.12/dist-packages/playwright/_impl/_connection.py:61: in send
+    return await self._connection.wrap_api_call(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl._connection.Connection object at 0x7f8fffa11280>
+cb = <function Channel.send.<locals>.<lambda> at 0x7f8fff56fe20>
+is_internal = False
+
+    async def wrap_api_call(
+        self, cb: Callable[[], Any], is_internal: bool = False
+    ) -> Any:
+        if self._api_zone.get():
+            return await cb()
+        task = asyncio.current_task(self._loop)
+        st: List[inspect.FrameInfo] = getattr(task, "__pw_stack__", inspect.stack())
+        parsed_st = _extract_stack_trace_information_from_stack(st, is_internal)
+        self._api_zone.set(parsed_st)
+        try:
+            return await cb()
+        except Exception as error:
+>           raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E           playwright._impl._errors.TimeoutError: Page.wait_for_selector: Timeout 5000ms exceeded.
+E           Call log:
+E             - waiting for locator(".ai-assistant-message, .ai-assistant-empty") to be visible
+
+/usr/local/lib/python3.12/dist-packages/playwright/_impl/_connection.py:528: TimeoutError
+_____________________ test_user_text_is_escaped_plain_text _____________________
+
+page = <Page url='http://127.0.0.1:36549/'>
+rendered_html = '\n\n\n<div\n    id="ai-assistant-root"\n    class="ai-assistant"\n    data-state="ready"\n    data-course-key="course...   class="ai-assistant-status"\n                role="status"\n            ></div>\n        </section>\n    \n</div>\n'
+
+    def test_user_text_is_escaped_plain_text(page, rendered_html):
+        payload = (
+            "<script>window.__pwned = true;</script>"
+            "<img src=x onerror=window.__pwned=true>"
+        )
+        server = MockLMSServer(
+            rendered_html,
+            history_payload={"messages": [{"role": "user", "content": payload}]},
+        ).start()
+        try:
+>           _goto_ready(page, server)
+
+tests_dom/test_dom_render.py:93: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests_dom/test_dom_render.py:29: in _goto_ready
+    page.wait_for_selector(
+/usr/local/lib/python3.12/dist-packages/playwright/sync_api/_generated.py:8169: in wait_for_selector
+    self._sync(
+/usr/local/lib/python3.12/dist-packages/playwright/_impl/_page.py:424: in wait_for_selector
+    return await self._main_frame.wait_for_selector(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/dist-packages/playwright/_impl/_frame.py:323: in wait_for_selector
+    await self._channel.send("waitForSelector", locals_to_params(locals()))
+/usr/local/lib/python3.12/dist-packages/playwright/_impl/_connection.py:61: in send
+    return await self._connection.wrap_api_call(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl._connection.Connection object at 0x7f8fffa11280>
+cb = <function Channel.send.<locals>.<lambda> at 0x7f8fff5cf6a0>
+is_internal = False
+
+    async def wrap_api_call(
+        self, cb: Callable[[], Any], is_internal: bool = False
+    ) -> Any:
+        if self._api_zone.get():
+            return await cb()
+        task = asyncio.current_task(self._loop)
+        st: List[inspect.FrameInfo] = getattr(task, "__pw_stack__", inspect.stack())
+        parsed_st = _extract_stack_trace_information_from_stack(st, is_internal)
+        self._api_zone.set(parsed_st)
+        try:
+            return await cb()
+        except Exception as error:
+>           raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E           playwright._impl._errors.TimeoutError: Page.wait_for_selector: Timeout 5000ms exceeded.
+E           Call log:
+E             - waiting for locator(".ai-assistant-message, .ai-assistant-empty") to be visible
+
+/usr/local/lib/python3.12/dist-packages/playwright/_impl/_connection.py:528: TimeoutError
+_____________________ test_assistant_markdown_is_sanitized _____________________
+
+page = <Page url='http://127.0.0.1:34357/'>
+rendered_html = '\n\n\n<div\n    id="ai-assistant-root"\n    class="ai-assistant"\n    data-state="ready"\n    data-course-key="course...   class="ai-assistant-status"\n                role="status"\n            ></div>\n        </section>\n    \n</div>\n'
+
+    def test_assistant_markdown_is_sanitized(page, rendered_html):
+        content = (
+            "**bold** and <script>window.__pwned = true;</script> "
+            'and <a href="javascript:alert(1)" onclick="alert(2)">bad link</a> '
+            'and <img src="x" onerror="window.__pwned = true"> '
+            "and [safe link](https://example.com/page)"
+        )
+        server = MockLMSServer(
+            rendered_html,
+            history_payload={"messages": [{"role": "assistant", "content": content}]},
+        ).start()
+        try:
+>           _goto_ready(page, server)
+
+tests_dom/test_dom_render.py:117: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests_dom/test_dom_render.py:29: in _goto_ready
+    page.wait_for_selector(
+/usr/local/lib/python3.12/dist-packages/playwright/sync_api/_generated.py:8169: in wait_for_selector
+    self._sync(
+/usr/local/lib/python3.12/dist-packages/playwright/_impl/_page.py:424: in wait_for_selector
+    return await self._main_frame.wait_for_selector(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/dist-packages/playwright/_impl/_frame.py:323: in wait_for_selector
+    await self._channel.send("waitForSelector", locals_to_params(locals()))
+/usr/local/lib/python3.12/dist-packages/playwright/_impl/_connection.py:61: in send
+    return await self._connection.wrap_api_call(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl._connection.Connection object at 0x7f8fffa11280>
+cb = <function Channel.send.<locals>.<lambda> at 0x7f8fff56d120>
+is_internal = False
+
+    async def wrap_api_call(
+        self, cb: Callable[[], Any], is_internal: bool = False
+    ) -> Any:
+        if self._api_zone.get():
+            return await cb()
+        task = asyncio.current_task(self._loop)
+        st: List[inspect.FrameInfo] = getattr(task, "__pw_stack__", inspect.stack())
+        parsed_st = _extract_stack_trace_information_from_stack(st, is_internal)
+        self._api_zone.set(parsed_st)
+        try:
+            return await cb()
+        except Exception as error:
+>           raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E           playwright._impl._errors.TimeoutError: Page.wait_for_selector: Timeout 5000ms exceeded.
+E           Call log:
+E             - waiting for locator(".ai-assistant-message, .ai-assistant-empty") to be visible
+
+/usr/local/lib/python3.12/dist-packages/playwright/_impl/_connection.py:528: TimeoutError
+=============================== warnings summary ===============================
+../usr/local/lib/python3.12/dist-packages/_pytest/config/__init__.py:1636
+  /usr/local/lib/python3.12/dist-packages/_pytest/config/__init__.py:1636: PytestConfigWarning: Unknown config option: DJANGO_SETTINGS_MODULE
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests_dom/test_dom_render.py::test_initial_history_renders_bubbles - p...
+FAILED tests_dom/test_dom_render.py::test_empty_history_renders_empty_state
+FAILED tests_dom/test_dom_render.py::test_user_text_is_escaped_plain_text - p...
+FAILED tests_dom/test_dom_render.py::test_assistant_markdown_is_sanitized - p...
+======================== 4 failed, 1 warning in 23.35s =========================

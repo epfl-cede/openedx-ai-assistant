@@ -1,6 +1,8 @@
+{% load static %}
 {# Full-page shell for the AI Assistant course tab (SPEC section 2). #}
 {# Server-rendered safe data only: the URL course key and a fixed page state. #}
 {# No API key, provider URL, model name, or settings JSON is ever rendered. #}
+<link rel="stylesheet" href="{% static 'openedx_ai_assistant/css/ai-assistant.css' %}">
 <div
     id="ai-assistant-root"
     class="ai-assistant"
@@ -24,3 +26,8 @@
         <div class="ai-assistant-status" role="status">{{ message }}</div>
     {% endif %}
 </div>
+{% if state == "ready" %}
+<script src="{% static 'openedx_ai_assistant/vendor/marked.umd.js' %}"></script>
+<script src="{% static 'openedx_ai_assistant/vendor/purify.min.js' %}"></script>
+<script src="{% static 'openedx_ai_assistant/js/ai-assistant.js' %}"></script>
+{% endif %}

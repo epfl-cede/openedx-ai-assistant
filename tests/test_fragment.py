@@ -209,7 +209,10 @@ def test_enrolled_learner_renders_shell_without_secrets(
     assert "provider-model-id" not in fragment.content
     assert "sk-course-secret" not in fragment.content
     assert "You are a helpful teaching assistant." not in fragment.content
-    assert "ai_assistant" not in fragment.content
+    # The settings JSON key `"ai_assistant"` must not leak. The static asset
+    # URLs legitimately contain the package name ``openedx_ai_assistant``, so
+    # assert the JSON spelling (with quotes) rather than the bare substring.
+    assert '"ai_assistant"' not in fragment.content
 
 
 @pytest.mark.django_db
