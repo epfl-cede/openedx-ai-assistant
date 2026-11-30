@@ -1,0 +1,72 @@
+# RED: scripts/test.sh tests/test_tab_fragment.py -q --tb=line (tests written first; no fragments.py, template, static files or fragment_view_name yet)
+/tmp/venv/lib/python3.11/site-packages/django/utils/module_loading.py:25: AttributeError: 'NoneType' object has no attribute 'rsplit'
+E   AttributeError: 'NoneType' object has no attribute 'rsplit'
+/tmp/venv/lib/python3.11/site-packages/django/utils/module_loading.py:25: AttributeError: 'NoneType' object has no attribute 'rsplit'
+E   AttributeError: 'NoneType' object has no attribute 'rsplit'
+/tmp/venv/lib/python3.11/site-packages/django/utils/module_loading.py:25: AttributeError: 'NoneType' object has no attribute 'rsplit'
+E   AttributeError: 'NoneType' object has no attribute 'rsplit'
+/tmp/venv/lib/python3.11/site-packages/django/utils/module_loading.py:25: AttributeError: 'NoneType' object has no attribute 'rsplit'
+E   AttributeError: 'NoneType' object has no attribute 'rsplit'
+/tmp/venv/lib/python3.11/site-packages/django/utils/module_loading.py:25: AttributeError: 'NoneType' object has no attribute 'rsplit'
+E   AttributeError: 'NoneType' object has no attribute 'rsplit'
+/tmp/venv/lib/python3.11/site-packages/django/utils/module_loading.py:25: AttributeError: 'NoneType' object has no attribute 'rsplit'
+E   AttributeError: 'NoneType' object has no attribute 'rsplit'
+/tmp/venv/lib/python3.11/site-packages/django/utils/module_loading.py:25: AttributeError: 'NoneType' object has no attribute 'rsplit'
+E   AttributeError: 'NoneType' object has no attribute 'rsplit'
+/tmp/venv/lib/python3.11/site-packages/django/utils/module_loading.py:25: AttributeError: 'NoneType' object has no attribute 'rsplit'
+=========================== short test summary info ============================
+FAILED tests/test_tab_fragment.py::test_tab_renders_the_assistant_page_for_an_enrolled_learner
+FAILED tests/test_tab_fragment.py::test_tab_renders_for_staff_who_are_not_enrolled[course staff]
+FAILED tests/test_tab_fragment.py::test_tab_renders_for_staff_who_are_not_enrolled[global staff]
+FAILED tests/test_tab_fragment.py::test_page_carries_a_csrf_token_accepted_by_the_chat_posts
+FAILED tests/test_tab_fragment.py::test_page_loads_the_shipped_stylesheet_and_script
+FAILED tests/test_tab_fragment.py::test_page_has_no_inline_script - Attribute...
+FAILED tests/test_tab_fragment.py::test_page_names_the_assistant_and_the_course
+FAILED tests/test_tab_fragment.py::test_course_name_is_escaped - AttributeErr...
+FAILED tests/test_tab_fragment.py::test_question_field_and_buttons_are_labelled
+FAILED tests/test_tab_fragment.py::test_reset_confirmation_is_hidden_until_requested
+FAILED tests/test_tab_fragment.py::test_transcript_status_and_errors_are_announced
+FAILED tests/test_tab_fragment.py::test_disclaimer_names_the_course_information_sent_with_questions
+FAILED tests/test_tab_fragment.py::test_disclaimer_omits_course_information_when_the_overview_is_off
+FAILED tests/test_tab_fragment.py::test_page_exposes_no_provider_settings - A...
+FAILED tests/test_tab_fragment.py::test_page_for_the_placeholder_or_empty_key_renders_without_the_key
+FAILED tests/test_tab_fragment.py::test_anonymous_user_gets_404_even_on_a_public_course
+FAILED tests/test_tab_fragment.py::test_unenrolled_user_gets_404[private] - A...
+FAILED tests/test_tab_fragment.py::test_unenrolled_user_gets_404[public] - At...
+FAILED tests/test_tab_fragment.py::test_learner_of_another_course_gets_404 - ...
+FAILED tests/test_tab_fragment.py::test_members_get_404_when_configuration_is_incomplete_or_malformed[incomplete: no section-learner]
+FAILED tests/test_tab_fragment.py::test_members_get_404_when_configuration_is_incomplete_or_malformed[incomplete: no section-course staff]
+FAILED tests/test_tab_fragment.py::test_members_get_404_when_configuration_is_incomplete_or_malformed[incomplete: blank model_name-learner]
+FAILED tests/test_tab_fragment.py::test_members_get_404_when_configuration_is_incomplete_or_malformed[incomplete: blank model_name-course staff]
+FAILED tests/test_tab_fragment.py::test_members_get_404_when_configuration_is_incomplete_or_malformed[malformed: max_tokens out of range-learner]
+FAILED tests/test_tab_fragment.py::test_members_get_404_when_configuration_is_incomplete_or_malformed[malformed: max_tokens out of range-course staff]
+FAILED tests/test_tab_fragment.py::test_members_get_404_when_configuration_is_incomplete_or_malformed[malformed: base_url scheme-learner]
+FAILED tests/test_tab_fragment.py::test_members_get_404_when_configuration_is_incomplete_or_malformed[malformed: base_url scheme-course staff]
+FAILED tests/test_tab_fragment.py::test_course_missing_from_the_modulestore_gets_404
+28 failed in 0.42s
+
+# MUTATION 1: refusal renders an empty fragment instead of Http404 -> scripts/test.sh tests/test_tab_fragment.py -q --tb=no
+FAILED tests/test_tab_fragment.py::test_anonymous_user_gets_404_even_on_a_public_course
+FAILED tests/test_tab_fragment.py::test_unenrolled_user_gets_404[private] - F...
+FAILED tests/test_tab_fragment.py::test_unenrolled_user_gets_404[public] - Fa...
+FAILED tests/test_tab_fragment.py::test_learner_of_another_course_gets_404 - ...
+FAILED tests/test_tab_fragment.py::test_members_get_404_when_configuration_is_incomplete_or_malformed[incomplete: no section-learner]
+FAILED tests/test_tab_fragment.py::test_members_get_404_when_configuration_is_incomplete_or_malformed[incomplete: no section-course staff]
+FAILED tests/test_tab_fragment.py::test_members_get_404_when_configuration_is_incomplete_or_malformed[incomplete: blank model_name-learner]
+FAILED tests/test_tab_fragment.py::test_members_get_404_when_configuration_is_incomplete_or_malformed[incomplete: blank model_name-course staff]
+FAILED tests/test_tab_fragment.py::test_members_get_404_when_configuration_is_incomplete_or_malformed[malformed: max_tokens out of range-learner]
+FAILED tests/test_tab_fragment.py::test_members_get_404_when_configuration_is_incomplete_or_malformed[malformed: max_tokens out of range-course staff]
+FAILED tests/test_tab_fragment.py::test_members_get_404_when_configuration_is_incomplete_or_malformed[malformed: base_url scheme-learner]
+FAILED tests/test_tab_fragment.py::test_members_get_404_when_configuration_is_incomplete_or_malformed[malformed: base_url scheme-course staff]
+FAILED tests/test_tab_fragment.py::test_course_missing_from_the_modulestore_gets_404
+13 failed, 15 passed in 0.46s
+
+# MUTATION 2: course name rendered with |safe -> scripts/test.sh tests/test_tab_fragment.py -q --tb=no
+FAILED tests/test_tab_fragment.py::test_course_name_is_escaped - assert '<scr...
+1 failed, 27 passed in 0.46s
+
+# GREEN: scripts/test.sh tests/test_tab_fragment.py -q
+28 passed in 0.46s
+
+# GREEN full suite: scripts/test.sh -q
+346 passed in 17.45s

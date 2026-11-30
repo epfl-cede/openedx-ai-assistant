@@ -2,7 +2,7 @@
 
 A dynamic tab: the LMS shows it for a course only when ``is_enabled`` holds.
 With no ``view_name``, ``TabFragmentViewMixin`` links it to the platform's
-generic ``course_tab_view`` route.
+generic ``course_tab_view`` route, whose page is ``fragment_view_name``.
 """
 
 from django.utils.translation import gettext_noop
@@ -20,6 +20,7 @@ class AiAssistantTab(lms.TabFragmentViewMixin, lms.EnrolledTab):
     # Never persisted into new courses by Studio; enablement follows the settings.
     is_default = False
     view_name = None
+    fragment_view_name = "openedx_ai_assistant.fragments.AiAssistantFragmentView"
 
     @classmethod
     def is_enabled(cls, course, user=None):
