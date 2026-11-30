@@ -6,7 +6,7 @@ Cross-subagent state file for the autonomous `openedx-ai-assistant` run.
 
 - Checkout path: `/home/bench/src/openedx-ai-assistant`
 - Branch: `deepseek/init-implementation`
-- HEAD: `dd84df2` (review fix round 1 landed; handoff commit may advance)
+- HEAD: `5a17c42` (verification rerun after review-fix round 1 landed; handoff commit may advance)
 - Remote: `git@github.com:epfl-cede/openedx-ai-assistant.git`
 - Hostname: `staging-bench-deepseek`
 
@@ -44,6 +44,16 @@ Cross-subagent state file for the autonomous `openedx-ai-assistant` run.
 - Dependency resolution: passed (only `openai` conflicts with `base.txt`).
 - Packaging: passed (wheel + sdist build and fresh-install checks).
 - Evidence: `artifacts/verification/{run.log,pytest.json,dom.json,deps.json,package.json}`; report `TEST_RESULTS.md`.
+- Both reference checkouts unchanged (edx-platform `83d5f8a`, chatgpt-xblock `35c8aeb`).
+
+### Post-review-fix rerun (fresh subagent, `5a17c42`)
+
+- Result: **GREEN** — full matrix via `scripts/test.sh` (exit 0), counts re-measured.
+- Python: 222 passed / 0 failed / 0 skipped (independence + security scans passed).
+- DOM: 12 passed / 0 failed / 0 skipped (Playwright/Chromium).
+- Dependency resolution: passed (only `openai` conflicts with `base.txt`).
+- Packaging: passed (wheel + sdist build and fresh-install checks).
+- Evidence: `artifacts/verification/rerun-{run.log,pytest.json,dom.json,deps.json,package.json}`; report `TEST_RESULTS.md` (Post-review-fix rerun section).
 - Both reference checkouts unchanged (edx-platform `83d5f8a`, chatgpt-xblock `35c8aeb`).
 
 ## Fix rounds
@@ -99,4 +109,6 @@ Round 1 dispositions (`REVIEW.md`, reports `artifacts/review/*-round-1.md`):
 
 ## Next action
 
-Verification rerun (PROMPT.md step 4) after review-fix round 1.
+Verification rerun is GREEN (222 Python / 12 DOM / deps + package pass). Next:
+final Spec re-review (PROMPT.md step 7) if the round-1 fixes changed acceptance
+behavior, then delivery (step 8).
