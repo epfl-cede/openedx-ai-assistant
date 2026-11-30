@@ -1,0 +1,26 @@
+{# Full-page shell for the AI Assistant course tab (SPEC section 2). #}
+{# Server-rendered safe data only: the URL course key and a fixed page state. #}
+{# No API key, provider URL, model name, or settings JSON is ever rendered. #}
+<div
+    id="ai-assistant-root"
+    class="ai-assistant"
+    data-state="{{ state }}"
+    data-course-key="{{ course_key }}"
+>
+    {% if state == "ready" %}
+        <section class="ai-assistant-panel" aria-label="AI Assistant">
+            <div
+                id="ai-assistant-messages"
+                class="ai-assistant-messages"
+                aria-live="polite"
+            ></div>
+            <div
+                id="ai-assistant-status"
+                class="ai-assistant-status"
+                role="status"
+            ></div>
+        </section>
+    {% else %}
+        <div class="ai-assistant-status" role="status">{{ message }}</div>
+    {% endif %}
+</div>

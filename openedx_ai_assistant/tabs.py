@@ -23,6 +23,7 @@ class AIAssistantTab(TabFragmentViewMixin, EnrolledTab):
     title = "AI Assistant"
     priority = 45
     is_dynamic = True
+    fragment_view_name = "openedx_ai_assistant.fragments.AIAssistantFragmentView"
 
     @classmethod
     def is_enabled(cls, course, user=None):

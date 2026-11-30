@@ -19,6 +19,17 @@ SECRET_KEY = "openedx-ai-assistant-test-secret"
 ALLOWED_HOSTS = ["testserver"]
 ROOT_URLCONF = "tests.urls"
 
+# The page-fragment slice renders the real shipped template with the Django
+# template engine; ``APP_DIRS=True`` discovers
+# ``openedx_ai_assistant/templates/``. No context processors are needed because
+# ``render_to_string`` receives an explicit context.
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "APP_DIRS": True,
+    }
+]
+
 # Minimal LMS-like middleware chain for the Django test-client slices: session
 # state for ``force_login``, CSRF enforcement (the ask/reset endpoints must not
 # be ``@csrf_exempt``; slice 15 asserts a tokenless POST is rejected), and the
