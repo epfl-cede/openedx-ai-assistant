@@ -1,0 +1,18 @@
+[notice] A new release of pip is available: 24.0 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+
+==================================== ERRORS ====================================
+___________________ ERROR collecting tests/test_providers.py ___________________
+ImportError while importing test module '/workspace/tests/test_providers.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_providers.py:21: in <module>
+    import openedx_ai_assistant.providers as providers
+E   ModuleNotFoundError: No module named 'openedx_ai_assistant.providers'
+=========================== short test summary info ============================
+ERROR tests/test_providers.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.16s
