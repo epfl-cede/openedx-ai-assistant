@@ -5,13 +5,35 @@
 # Exits non-zero if any stage fails. Logs and JUnit XML go to artifacts/test/.
 #
 # Usage: scripts/test.sh [extra pytest args]
+#
+# Environment:
+#   EDX_PLATFORM_DIR  read-only edx-platform checkout (default ~/src/edx-platform)
+#   EDX_PLATFORM_SHA  platform baseline commit (default: the run's recorded SHA)
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PYTHON_IMAGE="python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34"
 RESULTS_DIR="${REPO_DIR}/artifacts/test"
+EDX_PLATFORM_DIR="${EDX_PLATFORM_DIR:-${HOME}/src/edx-platform}"
+EDX_PLATFORM_SHA="${EDX_PLATFORM_SHA:-83d5f8ad8406100c592860326a9b41d0d1ab5933}"
+BASELINE_DIR="${REPO_DIR}/.baseline/${EDX_PLATFORM_SHA}"
+
+# edx-platform files the tests read, exported at EDX_PLATFORM_SHA (never put on sys.path).
+BASELINE_FILES=(
+    requirements/edx/base.txt
+)
 
 mkdir -p "${RESULTS_DIR}" "${REPO_DIR}/.cache/pip"
+
+export_baseline() {
+    echo "== stage: baseline export (edx-platform ${EDX_PLATFORM_SHA})"
+    rm -rf "${BASELINE_DIR}"
+    local path
+    for path in "${BASELINE_FILES[@]}"; do
+        mkdir -p "${BASELINE_DIR}/$(dirname "${path}")"
+        git -C "${EDX_PLATFORM_DIR}" show "${EDX_PLATFORM_SHA}:${path}" > "${BASELINE_DIR}/${path}"
+    done
+}
 
 run_python_suite() {
     echo "== stage: python suite (${PYTHON_IMAGE})"
@@ -21,7 +43,10 @@ run_python_suite() {
         --env PIP_CACHE_DIR=/workspace/.cache/pip \
         --env PIP_DISABLE_PIP_VERSION_CHECK=1 \
         --env PYTHONDONTWRITEBYTECODE=1 \
+        --env EDX_PLATFORM_BASELINE=/baseline \
+        --env EDX_PLATFORM_SHA="${EDX_PLATFORM_SHA}" \
         --volume "${REPO_DIR}:/workspace" \
+        --volume "${BASELINE_DIR}:/baseline:ro" \
         --workdir /workspace \
         "${PYTHON_IMAGE}" \
         bash -c '
@@ -34,4 +59,5 @@ run_python_suite() {
     return "${PIPESTATUS[0]}"
 }
 
+export_baseline
 run_python_suite "$@"

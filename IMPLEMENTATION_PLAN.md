@@ -258,6 +258,12 @@ Slice 1 implementation notes (recorded decisions):
 - `scripts/test.sh` pins `python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34`, caches pip downloads in `.cache/pip` (gitignored), writes `artifacts/test/python.log` and `python-junit.xml`.
 - LICENSE = verbatim AGPL-3.0 text (taken from edx-platform `LICENSE` at `EDX_PLATFORM_SHA`).
 
+Slice 2 implementation notes (recorded decisions):
+- `scripts/test.sh` stage 1 exports `BASELINE_FILES` (currently `requirements/edx/base.txt`; slice 4 appends signature sources) with `git show $EDX_PLATFORM_SHA:<path>` into `.baseline/<SHA>/`, mounted read-only at `/baseline` (`EDX_PLATFORM_BASELINE`, `EDX_PLATFORM_SHA` passed to the container).
+- `tests/test_dependency_resolution.py` resolves only the **runtime** dependencies of `/workspace` (the LMS install), not the `test` extra. `base.txt` is turned into a constraints file by stripping extras (pip constraints forbid them; e.g. `edx-opaque-keys[django]`, `httpx[http2]`); any line that is not `name[extras]==version [; marker]` fails the test.
+- Resolution uses the live PyPI index from the container (cached in `.cache/pip`); no network -> the test fails, never skips.
+- pip reports one conflict at a time, so "only `openai`" is proven by two runs: all pins -> conflict causes name only `openai` (`openai==0.28.1` constraint); `openai` pin removed -> success with every resolved package on its `base.txt` version (direct deps asserted against the recorded pins) and `openai` 1.x/2.x.
+
 Acceptance for every slice: its new tests fail first for the stated reason, then pass; full `scripts/test.sh` stages added so far are green; no edits outside this repo.
 
 ## 11. Non-goals

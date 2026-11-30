@@ -1,0 +1,102 @@
+# slice 2 dependency-resolution — RED (2026-11-30T16:04:55Z); command: scripts/test.sh
+# reason: scripts/test.sh has no stage-1 baseline export yet (EDX_PLATFORM_BASELINE unset, base.txt not mounted)
+== stage: python suite (python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34)
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0
+django: version: 5.2.19, settings: tests.settings (from ini)
+rootdir: /workspace
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0, django-4.14.0
+collected 8 items
+
+tests/test_dependency_resolution.py EEE                                  [ 37%]
+tests/test_packaging.py .....                                            [100%]
+
+==================================== ERRORS ====================================
+______________ ERROR at setup of test_base_txt_pins_legacy_openai ______________
+
+    @pytest.fixture(scope="module")
+    def base_txt_lines():
+>       return _base_txt_lines()
+               ^^^^^^^^^^^^^^^^^
+
+tests/test_dependency_resolution.py:96: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _base_txt_lines():
+        baseline = os.environ.get("EDX_PLATFORM_BASELINE")
+>       assert baseline, "EDX_PLATFORM_BASELINE must point at the exported edx-platform baseline"
+E       AssertionError: EDX_PLATFORM_BASELINE must point at the exported edx-platform baseline
+E       assert None
+
+tests/test_dependency_resolution.py:33: AssertionError
+_ ERROR at setup of test_resolution_with_all_base_txt_pins_conflicts_only_on_openai _
+
+    @pytest.fixture(scope="module")
+    def base_txt_lines():
+>       return _base_txt_lines()
+               ^^^^^^^^^^^^^^^^^
+
+tests/test_dependency_resolution.py:96: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _base_txt_lines():
+        baseline = os.environ.get("EDX_PLATFORM_BASELINE")
+>       assert baseline, "EDX_PLATFORM_BASELINE must point at the exported edx-platform baseline"
+E       AssertionError: EDX_PLATFORM_BASELINE must point at the exported edx-platform baseline
+E       assert None
+
+tests/test_dependency_resolution.py:33: AssertionError
+_ ERROR at setup of test_resolution_without_the_openai_pin_keeps_every_other_base_txt_pin _
+
+    @pytest.fixture(scope="module")
+    def base_txt_lines():
+>       return _base_txt_lines()
+               ^^^^^^^^^^^^^^^^^
+
+tests/test_dependency_resolution.py:96: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _base_txt_lines():
+        baseline = os.environ.get("EDX_PLATFORM_BASELINE")
+>       assert baseline, "EDX_PLATFORM_BASELINE must point at the exported edx-platform baseline"
+E       AssertionError: EDX_PLATFORM_BASELINE must point at the exported edx-platform baseline
+E       assert None
+
+tests/test_dependency_resolution.py:33: AssertionError
+-------- generated xml file: /workspace/artifacts/test/python-junit.xml --------
+=========================== short test summary info ============================
+ERROR tests/test_dependency_resolution.py::test_base_txt_pins_legacy_openai
+ERROR tests/test_dependency_resolution.py::test_resolution_with_all_base_txt_pins_conflicts_only_on_openai
+ERROR tests/test_dependency_resolution.py::test_resolution_without_the_openai_pin_keeps_every_other_base_txt_pin
+========================= 5 passed, 3 errors in 0.16s ==========================
+# exit: 1
+
+# slice 2 dependency-resolution — GREEN (2026-11-30T16:08:04Z); command: scripts/test.sh (stage-1 baseline export added; pip --quiet removed so the conflict causes are printed)
+== stage: baseline export (edx-platform 83d5f8ad8406100c592860326a9b41d0d1ab5933)
+== stage: python suite (python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34)
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0
+django: version: 5.2.19, settings: tests.settings (from ini)
+rootdir: /workspace
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0, django-4.14.0
+collected 8 items
+
+tests/test_dependency_resolution.py ...                                  [ 37%]
+tests/test_packaging.py .....                                            [100%]
+
+-------- generated xml file: /workspace/artifacts/test/python-junit.xml --------
+============================== 8 passed in 12.14s ==============================
+# exit: 0
+
+# mutation check (reverted): pyproject nh3>=0.3.2 -> scripts/test.sh -k dependency_resolution
+tests/test_dependency_resolution.py ..F                                  [100%]
+E         The conflict is caused by:
+E             openedx-ai-assistant 0.1.0 depends on nh3>=0.3.2
+E             The user requested (constraint) nh3==0.3.1
+tests/test_dependency_resolution.py:121: AssertionError
+FAILED tests/test_dependency_resolution.py::test_resolution_without_the_openai_pin_keeps_every_other_base_txt_pin
+================== 1 failed, 2 passed, 5 deselected in 8.99s ===================
