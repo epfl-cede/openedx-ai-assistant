@@ -1,0 +1,199 @@
+Unable to find image 'python:3.11-slim' locally
+3.11-slim: Pulling from library/python
+ac4f3e55c849: Pulling fs layer
+03bf319e97a9: Pulling fs layer
+40748add9f4f: Pulling fs layer
+7cb68d39cd28: Pulling fs layer
+40748add9f4f: Already exists
+ac4f3e55c849: Download complete
+7cb68d39cd28: Download complete
+03bf319e97a9: Download complete
+e4c916ade7df: Download complete
+f6984b1a9430: Download complete
+ac4f3e55c849: Pull complete
+7cb68d39cd28: Pull complete
+03bf319e97a9: Pull complete
+Digest: sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+Status: Downloaded newer image for python:3.11-slim
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+
+[notice] A new release of pip is available: 24.0 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace
+collecting ... collected 10 items
+
+tests/test_packaging.py::test_project_metadata FAILED                    [ 10%]
+tests/test_packaging.py::test_course_tab_entry_point FAILED              [ 20%]
+tests/test_packaging.py::test_lms_djangoapp_entry_point FAILED           [ 30%]
+tests/test_packaging.py::test_package_data_declared FAILED               [ 40%]
+tests/test_packaging.py::test_expected_dependencies_declared FAILED      [ 50%]
+tests/test_packaging.py::test_no_forbidden_dependency FAILED             [ 60%]
+tests/test_packaging.py::test_package_skeleton_exists FAILED             [ 70%]
+tests/test_packaging.py::test_no_forbidden_import_or_vendored_module FAILED [ 80%]
+tests/test_packaging.py::test_entry_point_targets_importable FAILED      [ 90%]
+tests/test_packaging.py::test_installed_entry_points_resolve FAILED      [100%]
+
+=================================== FAILURES ===================================
+____________________________ test_project_metadata _____________________________
+
+    def test_project_metadata():
+>       project = _load_pyproject()["project"]
+                  ^^^^^^^^^^^^^^^^^
+
+tests/test_packaging.py:37: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _load_pyproject() -> dict:
+        if not PYPROJECT.exists():
+>           raise AssertionError(
+                "pyproject.toml is missing: distribution metadata is not declared"
+            )
+E           AssertionError: pyproject.toml is missing: distribution metadata is not declared
+
+tests/test_packaging.py:30: AssertionError
+_________________________ test_course_tab_entry_point __________________________
+
+    def test_course_tab_entry_point():
+>       entry_points = _load_pyproject()["project"]["entry-points"]
+                       ^^^^^^^^^^^^^^^^^
+
+tests/test_packaging.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _load_pyproject() -> dict:
+        if not PYPROJECT.exists():
+>           raise AssertionError(
+                "pyproject.toml is missing: distribution metadata is not declared"
+            )
+E           AssertionError: pyproject.toml is missing: distribution metadata is not declared
+
+tests/test_packaging.py:30: AssertionError
+________________________ test_lms_djangoapp_entry_point ________________________
+
+    def test_lms_djangoapp_entry_point():
+>       entry_points = _load_pyproject()["project"]["entry-points"]
+                       ^^^^^^^^^^^^^^^^^
+
+tests/test_packaging.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _load_pyproject() -> dict:
+        if not PYPROJECT.exists():
+>           raise AssertionError(
+                "pyproject.toml is missing: distribution metadata is not declared"
+            )
+E           AssertionError: pyproject.toml is missing: distribution metadata is not declared
+
+tests/test_packaging.py:30: AssertionError
+__________________________ test_package_data_declared __________________________
+
+    def test_package_data_declared():
+>       data = _load_pyproject()
+               ^^^^^^^^^^^^^^^^^
+
+tests/test_packaging.py:59: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _load_pyproject() -> dict:
+        if not PYPROJECT.exists():
+>           raise AssertionError(
+                "pyproject.toml is missing: distribution metadata is not declared"
+            )
+E           AssertionError: pyproject.toml is missing: distribution metadata is not declared
+
+tests/test_packaging.py:30: AssertionError
+_____________________ test_expected_dependencies_declared ______________________
+
+    def test_expected_dependencies_declared():
+>       dependencies = " ".join(_load_pyproject()["project"]["dependencies"]).lower()
+                                ^^^^^^^^^^^^^^^^^
+
+tests/test_packaging.py:68: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _load_pyproject() -> dict:
+        if not PYPROJECT.exists():
+>           raise AssertionError(
+                "pyproject.toml is missing: distribution metadata is not declared"
+            )
+E           AssertionError: pyproject.toml is missing: distribution metadata is not declared
+
+tests/test_packaging.py:30: AssertionError
+_________________________ test_no_forbidden_dependency _________________________
+
+    def test_no_forbidden_dependency():
+>       data = _load_pyproject()
+               ^^^^^^^^^^^^^^^^^
+
+tests/test_packaging.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _load_pyproject() -> dict:
+        if not PYPROJECT.exists():
+>           raise AssertionError(
+                "pyproject.toml is missing: distribution metadata is not declared"
+            )
+E           AssertionError: pyproject.toml is missing: distribution metadata is not declared
+
+tests/test_packaging.py:30: AssertionError
+_________________________ test_package_skeleton_exists _________________________
+
+    def test_package_skeleton_exists():
+>       assert PACKAGE_DIR.is_dir(), "openedx_ai_assistant package directory is missing"
+E       AssertionError: openedx_ai_assistant package directory is missing
+E       assert False
+E        +  where False = is_dir()
+E        +    where is_dir = PosixPath('/workspace/openedx_ai_assistant').is_dir
+
+tests/test_packaging.py:85: AssertionError
+_________________ test_no_forbidden_import_or_vendored_module __________________
+
+    def test_no_forbidden_import_or_vendored_module():
+>       assert PACKAGE_DIR.is_dir(), "openedx_ai_assistant package directory is missing"
+E       AssertionError: openedx_ai_assistant package directory is missing
+E       assert False
+E        +  where False = is_dir()
+E        +    where is_dir = PosixPath('/workspace/openedx_ai_assistant').is_dir
+
+tests/test_packaging.py:91: AssertionError
+_____________________ test_entry_point_targets_importable ______________________
+
+    def test_entry_point_targets_importable():
+>       from django.apps import AppConfig
+E       ModuleNotFoundError: No module named 'django'
+
+tests/test_packaging.py:104: ModuleNotFoundError
+_____________________ test_installed_entry_points_resolve ______________________
+
+    def test_installed_entry_points_resolve():
+        entry_points = importlib.metadata.entry_points()
+        course_tab = {
+            ep.name: ep.value for ep in entry_points.select(group="openedx.course_tab")
+        }
+        lms_djangoapp = {
+            ep.name: ep.value for ep in entry_points.select(group="lms.djangoapp")
+        }
+>       assert (
+            course_tab.get("ai_assistant")
+            == "openedx_ai_assistant.tabs:AIAssistantTab"
+        )
+E       AssertionError: assert None == 'openedx_ai_assistant.tabs:AIAssistantTab'
+E        +  where None = <built-in method get of dict object at 0x7f477c7252c0>('ai_assistant')
+E        +    where <built-in method get of dict object at 0x7f477c7252c0> = {}.get
+
+tests/test_packaging.py:123: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_packaging.py::test_project_metadata - AssertionError: pypro...
+FAILED tests/test_packaging.py::test_course_tab_entry_point - AssertionError:...
+FAILED tests/test_packaging.py::test_lms_djangoapp_entry_point - AssertionErr...
+FAILED tests/test_packaging.py::test_package_data_declared - AssertionError: ...
+FAILED tests/test_packaging.py::test_expected_dependencies_declared - Asserti...
+FAILED tests/test_packaging.py::test_no_forbidden_dependency - AssertionError...
+FAILED tests/test_packaging.py::test_package_skeleton_exists - AssertionError...
+FAILED tests/test_packaging.py::test_no_forbidden_import_or_vendored_module
+FAILED tests/test_packaging.py::test_entry_point_targets_importable - ModuleN...
+FAILED tests/test_packaging.py::test_installed_entry_points_resolve - Asserti...
+============================== 10 failed in 0.07s ==============================
