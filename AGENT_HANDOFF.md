@@ -6,7 +6,7 @@ Cross-subagent state file for the autonomous `openedx-ai-assistant` run.
 
 - Checkout path: `/home/bench/src/openedx-ai-assistant`
 - Branch: `deepseek/init-implementation`
-- HEAD: `21a2cd6614651bbad52bdce2ff10d6746c45679e` (recon commit; advances when this update lands)
+- HEAD: `9d42a42` (slice 1 packaging green)
 - Remote: `git@github.com:epfl-cede/openedx-ai-assistant.git`
 - Hostname: `staging-bench-deepseek`
 
@@ -24,8 +24,8 @@ Cross-subagent state file for the autonomous `openedx-ai-assistant` run.
 
 ## Slices (from IMPLEMENTATION_PLAN.md §6)
 
-- Completed: none.
-- Pending: 1..28 (packaging → lms seam → config → tab attrs → tab enablement → models → history → provider client → chat happy path → failure → moderation → prompt → limits → concurrency → ask → history → reset → isolation → page fragment → DOM render → DOM ask → DOM reset → legacy smoke → wheel/sdist → independence scan → deps → security → docs).
+- Completed: 1 (packaging: 10/10 tests green; red evidence `artifacts/tdd/slice-01.log`).
+- Pending: 2..28 (lms seam → config → tab attrs → tab enablement → models → history → provider client → chat happy path → failure → moderation → prompt → limits → concurrency → ask → history → reset → isolation → page fragment → DOM render → DOM ask → DOM reset → legacy smoke → wheel/sdist → independence scan → deps → security → docs).
 
 ## Interfaces / seams summary
 
@@ -42,7 +42,7 @@ Cross-subagent state file for the autonomous `openedx-ai-assistant` run.
 
 ## Logs
 
-- Detailed logs: none yet (red/green evidence goes to `artifacts/tdd/<slice>.log`).
+- `artifacts/tdd/slice-01.log`: slice 1 red evidence (10 failed before implementation). Slice 1 green: 10 passed via `scripts/test.sh`.
 
 ## Known limitations
 
@@ -50,4 +50,4 @@ Cross-subagent state file for the autonomous `openedx-ai-assistant` run.
 
 ## Next action
 
-Implementation slice 1 (PROMPT.md step 3).
+Implementation slice 2 (PROMPT.md step 3): `lms.py` seam + signature-verification test against `EDX_PLATFORM_SHA`.
