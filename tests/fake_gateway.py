@@ -19,17 +19,25 @@ class RecordedRequest:
     url: str
     headers: httpx.Headers
     json: object
+    timeout: dict  # httpx per-request timeout: {"connect", "read", "write", "pool"} in seconds
 
 
 class FakeGateway:
-    """Answers ``POST .../chat/completions`` with queued replies; anything else is a 404."""
+    """A gateway with ``/moderations`` (never flags) and ``/chat/completions``; anything else is a 404.
+
+    Completions answer from a queue: a string is the assistant content, an
+    integer an HTTP error status. An empty queue answers a fixed text.
+    """
 
     def __init__(self):
         self.requests = []
-        self._answers = []
+        self._completions = []
 
     def queue_answer(self, content):
-        self._answers.append(content)
+        self._completions.append(content)
+
+    def queue_completion_status(self, status):
+        self._completions.append(status)
 
     def client_factory(self):
         http_client = httpx.Client(transport=httpx.MockTransport(self._handle))
@@ -40,11 +48,27 @@ class FakeGateway:
 
     def _handle(self, request):
         body = json.loads(request.content) if request.content else None
-        self.requests.append(RecordedRequest(request.method, str(request.url), request.headers, body))
+        self.requests.append(
+            RecordedRequest(
+                request.method, str(request.url), request.headers, body, request.extensions.get("timeout")
+            )
+        )
+        if request.method == "POST" and request.url.path.endswith("/moderations"):
+            return httpx.Response(200, json=_moderation(flagged=False))
         if request.method == "POST" and request.url.path.endswith("/chat/completions"):
-            content = self._answers.pop(0) if self._answers else "Fake gateway answer."
-            return httpx.Response(200, json=_chat_completion(body["model"], content))
+            answer = self._completions.pop(0) if self._completions else "Fake gateway answer."
+            if isinstance(answer, int):
+                return httpx.Response(answer, json={"error": {"message": "fake gateway error"}})
+            return httpx.Response(200, json=_chat_completion(body["model"], answer))
         return httpx.Response(404, json={"error": {"message": "not found"}})
+
+
+def _moderation(flagged):
+    return {
+        "id": "modr-fake",
+        "model": "omni-moderation-latest",
+        "results": [{"flagged": flagged, "categories": {}, "category_scores": {}}],
+    }
 
 
 def _chat_completion(model, content):

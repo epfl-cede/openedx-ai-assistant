@@ -1,0 +1,707 @@
+# slice 8 provider-client-config — RED (2026-11-30T16:34:11Z); command: scripts/test.sh tests/test_providers.py
+== stage: baseline export (edx-platform 83d5f8ad8406100c592860326a9b41d0d1ab5933)
+== stage: python suite (python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34)
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0
+django: version: 5.2.19, settings: tests.settings (from ini)
+rootdir: /workspace
+configfile: pyproject.toml
+plugins: anyio-4.16.0, django-4.14.0
+collected 10 items
+
+tests/test_providers.py FFFFFFFFFF                                       [100%]
+
+=================================== FAILURES ===================================
+____ test_question_is_moderated_at_the_course_gateway_before_the_completion ____
+
+gateway = <tests.fake_gateway.FakeGateway object at 0x7fe6b76dc950>
+
+    def test_question_is_moderated_at_the_course_gateway_before_the_completion(gateway):
+        providers.reply(course_config(), MESSAGES)
+    
+>       assert [(r.method, r.url) for r in gateway.requests] == [
+            ("POST", "https://llm.internal.example:8443/api/v1/moderations"),
+            ("POST", "https://llm.internal.example:8443/api/v1/chat/completions"),
+        ]
+E       AssertionError: assert [('POST', 'ht...completions')] == [('POST', 'ht...completions')]
+E         
+E         At index 0 diff: ('POST', 'https://llm.internal.example:8443/api/v1/chat/completions') != ('POST', 'https://llm.internal.example:8443/api/v1/moderations')
+E         Right contains one more item: ('POST', 'https://llm.internal.example:8443/api/v1/chat/completions')
+E         Use -v to get more diff
+
+tests/test_providers.py:37: AssertionError
+______ test_completion_sends_model_conversation_and_configured_max_tokens ______
+
+gateway = <tests.fake_gateway.FakeGateway object at 0x7fe6b6cbca10>
+
+    def test_completion_sends_model_conversation_and_configured_max_tokens(gateway):
+        gateway.queue_answer("  Water moving across a membrane.\n")
+    
+        answer = providers.reply(course_config(max_tokens=321), MESSAGES)
+    
+        assert answer == "Water moving across a membrane."
+        body = gateway.completion_requests()[0].json
+        assert body["model"] == MODEL
+        assert body["messages"] == MESSAGES
+>       assert body["max_tokens"] == 321
+               ^^^^^^^^^^^^^^^^^^
+E       KeyError: 'max_tokens'
+
+tests/test_providers.py:53: KeyError
+__________________ test_completion_max_tokens_defaults_to_500 __________________
+
+gateway = <tests.fake_gateway.FakeGateway object at 0x7fe6b6cdb810>
+
+    def test_completion_max_tokens_defaults_to_500(gateway):
+        providers.reply(course_config(), MESSAGES)
+    
+>       assert gateway.completion_requests()[0].json["max_tokens"] == 500
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'max_tokens'
+
+tests/test_providers.py:60: KeyError
+______________ test_every_gateway_request_has_a_30_second_timeout ______________
+
+gateway = <tests.fake_gateway.FakeGateway object at 0x7fe6b6b38c90>
+
+    def test_every_gateway_request_has_a_30_second_timeout(gateway):
+        providers.reply(course_config(), MESSAGES)
+    
+>       assert len(gateway.requests) == 2
+E       AssertionError: assert 1 == 2
+E        +  where 1 = len([RecordedRequest(method='POST', url='https://llm.internal.example:8443/api/v1/chat/completions', headers=Headers({'hos... what is osmosis?'}], 'model': 'provider-model-id'}, timeout={'connect': 5.0, 'read': 600, 'write': 600, 'pool': 600})])
+E        +    where [RecordedRequest(method='POST', url='https://llm.internal.example:8443/api/v1/chat/completions', headers=Headers({'hos... what is osmosis?'}], 'model': 'provider-model-id'}, timeout={'connect': 5.0, 'read': 600, 'write': 600, 'pool': 600})] = <tests.fake_gateway.FakeGateway object at 0x7fe6b6b38c90>.requests
+
+tests/test_providers.py:66: AssertionError
+____________________ test_failed_completion_is_not_retried _____________________
+
+gateway = <tests.fake_gateway.FakeGateway object at 0x7fe6b6b58fd0>
+
+    def test_failed_completion_is_not_retried(gateway):
+        gateway.queue_completion_status(500)
+    
+>       with pytest.raises(Exception):
+E       Failed: DID NOT RAISE Exception
+
+tests/test_providers.py:73: Failed
+__________ test_missing_key_is_sent_as_the_empty_sentinel[empty-key] ___________
+
+gateway = <tests.fake_gateway.FakeGateway object at 0x7fe6b6cc4b10>
+section = {'api_key': ''}
+
+    @pytest.mark.parametrize(
+        "section",
+        [
+            pytest.param({"api_key": ""}, id="empty-key"),
+            pytest.param({"api_key": "   "}, id="blank-key"),
+            pytest.param({"api_key": "your-openai-api-key-here"}, id="placeholder-key"),
+            pytest.param({"api_key": None}, id="null-key"),
+        ],
+    )
+    def test_missing_key_is_sent_as_the_empty_sentinel(gateway, section):
+>       providers.reply(course_config(**section), MESSAGES)
+
+tests/test_providers.py:89: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+openedx_ai_assistant/providers.py:12: in reply
+    client = OpenAI(api_key=config.api_key, base_url=config.base_url)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <openai.OpenAI object at 0x7fe6b6b58c90>, api_key = ''
+admin_api_key = None, workload_identity = None, organization = None
+project = None, webhook_secret = None, provider = None
+base_url = 'https://llm.internal.example:8443/api/v1', websocket_base_url = None
+timeout = NOT_GIVEN, max_retries = 2, default_headers = None
+default_query = None, http_client = <httpx.Client object at 0x7fe6b78e4350>
+_strict_response_validation = False, _enforce_credentials = True
+
+    def __init__(
+        self,
+        *,
+        api_key: str | Callable[[], str] | None = None,
+        admin_api_key: str | None = None,
+        workload_identity: WorkloadIdentity | None = None,
+        organization: str | None = None,
+        project: str | None = None,
+        webhook_secret: str | None = None,
+        provider: _Provider | None = None,
+        base_url: str | httpx.URL | None = None,
+        websocket_base_url: str | httpx.URL | None = None,
+        timeout: float | Timeout | None | NotGiven = not_given,
+        max_retries: int = DEFAULT_MAX_RETRIES,
+        default_headers: Mapping[str, str] | None = None,
+        default_query: Mapping[str, object] | None = None,
+        # Configure a custom httpx client.
+        # We provide a `DefaultHttpxClient` class that you can pass to retain the default values we use for `limits`, `timeout` & `follow_redirects`.
+        # See the [httpx documentation](https://www.python-httpx.org/api/#client) for more details.
+        http_client: httpx.Client | None = None,
+        # Enable or disable schema validation for data returned by the API.
+        # When enabled an error APIResponseValidationError is raised
+        # if the API responds with invalid data for the expected schema.
+        #
+        # This parameter may be removed or changed in the future.
+        # If you rely on this feature, please open a GitHub issue
+        # outlining your use-case to help us decide if it should be
+        # part of our public interface in the future.
+        _strict_response_validation: bool = False,
+        _enforce_credentials: bool = True,
+    ) -> None:
+        """Construct a new synchronous OpenAI client instance.
+    
+        This automatically infers the following arguments from their corresponding environment variables if they are not provided:
+        - `api_key` from `OPENAI_API_KEY`
+        - `admin_api_key` from `OPENAI_ADMIN_KEY`
+        - `organization` from `OPENAI_ORG_ID`
+        - `project` from `OPENAI_PROJECT_ID`
+        - `webhook_secret` from `OPENAI_WEBHOOK_SECRET`
+    
+        When `provider` is supplied, authentication and the base URL are configured by that provider instead.
+        """
+        provider_runtime: _ProviderRuntime | None = None
+        if provider is not None:
+            provider_name = _provider_name(provider)
+            conflicts = [
+                name
+                for name, value in (
+                    ("api_key", api_key),
+                    ("admin_api_key", admin_api_key),
+                    ("workload_identity", workload_identity),
+                    ("base_url", base_url),
+                )
+                if value is not None
+            ]
+            if conflicts:
+                formatted = ", ".join(f"`{name}`" for name in conflicts)
+                raise OpenAIError(
+                    f"`provider` cannot be combined with top-level {formatted}. "
+                    f"Move provider authentication and routing options into `{provider_name}(...)`."
+                )
+    
+            provider_runtime = _configure_provider(provider)
+    
+        self._provider = provider
+        self._provider_runtime = provider_runtime
+    
+        if api_key is not None and api_key != WORKLOAD_IDENTITY_API_KEY_PLACEHOLDER and workload_identity is not None:
+            raise OpenAIError("The `api_key` and `workload_identity` arguments are mutually exclusive")
+    
+        self.workload_identity = workload_identity if provider_runtime is None else None
+    
+        if provider_runtime is not None:
+            self.api_key = ""
+            self._api_key_provider = None
+            self._workload_identity_auth = None
+        elif workload_identity is not None:
+            self.api_key = WORKLOAD_IDENTITY_API_KEY_PLACEHOLDER
+            self._api_key_provider = None
+            self._workload_identity_auth = None
+        else:
+            if api_key is None:
+                api_key = os.environ.get("OPENAI_API_KEY")
+            if callable(api_key):
+                self.api_key = ""
+                self._api_key_provider: Callable[[], str] | None = api_key  # type: ignore[no-redef]
+            else:
+                self.api_key = api_key or ""
+                self._api_key_provider = None
+            self._workload_identity_auth = None
+    
+        if admin_api_key is None and provider_runtime is None:
+            admin_api_key = os.environ.get("OPENAI_ADMIN_KEY")
+        self.admin_api_key = admin_api_key if provider_runtime is None else None
+    
+        if (
+            provider_runtime is None
+            and _enforce_credentials
+            and not self.api_key
+            and self._api_key_provider is None
+            and workload_identity is None
+            and self.admin_api_key is None
+        ):
+>           raise OpenAIError(
+                "Missing credentials. Please pass an `api_key`, `workload_identity`, `admin_api_key`, or set the `OPENAI_API_KEY` or `OPENAI_ADMIN_KEY` environment variable."
+            )
+E           openai.OpenAIError: Missing credentials. Please pass an `api_key`, `workload_identity`, `admin_api_key`, or set the `OPENAI_API_KEY` or `OPENAI_ADMIN_KEY` environment variable.
+
+/tmp/venv/lib/python3.11/site-packages/openai/_client.py:231: OpenAIError
+__________ test_missing_key_is_sent_as_the_empty_sentinel[blank-key] ___________
+
+gateway = <tests.fake_gateway.FakeGateway object at 0x7fe6b6cc5210>
+section = {'api_key': '   '}
+
+    @pytest.mark.parametrize(
+        "section",
+        [
+            pytest.param({"api_key": ""}, id="empty-key"),
+            pytest.param({"api_key": "   "}, id="blank-key"),
+            pytest.param({"api_key": "your-openai-api-key-here"}, id="placeholder-key"),
+            pytest.param({"api_key": None}, id="null-key"),
+        ],
+    )
+    def test_missing_key_is_sent_as_the_empty_sentinel(gateway, section):
+>       providers.reply(course_config(**section), MESSAGES)
+
+tests/test_providers.py:89: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+openedx_ai_assistant/providers.py:12: in reply
+    client = OpenAI(api_key=config.api_key, base_url=config.base_url)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <openai.OpenAI object at 0x7fe6b6b59c50>, api_key = ''
+admin_api_key = None, workload_identity = None, organization = None
+project = None, webhook_secret = None, provider = None
+base_url = 'https://llm.internal.example:8443/api/v1', websocket_base_url = None
+timeout = NOT_GIVEN, max_retries = 2, default_headers = None
+default_query = None, http_client = <httpx.Client object at 0x7fe6b6b5c950>
+_strict_response_validation = False, _enforce_credentials = True
+
+    def __init__(
+        self,
+        *,
+        api_key: str | Callable[[], str] | None = None,
+        admin_api_key: str | None = None,
+        workload_identity: WorkloadIdentity | None = None,
+        organization: str | None = None,
+        project: str | None = None,
+        webhook_secret: str | None = None,
+        provider: _Provider | None = None,
+        base_url: str | httpx.URL | None = None,
+        websocket_base_url: str | httpx.URL | None = None,
+        timeout: float | Timeout | None | NotGiven = not_given,
+        max_retries: int = DEFAULT_MAX_RETRIES,
+        default_headers: Mapping[str, str] | None = None,
+        default_query: Mapping[str, object] | None = None,
+        # Configure a custom httpx client.
+        # We provide a `DefaultHttpxClient` class that you can pass to retain the default values we use for `limits`, `timeout` & `follow_redirects`.
+        # See the [httpx documentation](https://www.python-httpx.org/api/#client) for more details.
+        http_client: httpx.Client | None = None,
+        # Enable or disable schema validation for data returned by the API.
+        # When enabled an error APIResponseValidationError is raised
+        # if the API responds with invalid data for the expected schema.
+        #
+        # This parameter may be removed or changed in the future.
+        # If you rely on this feature, please open a GitHub issue
+        # outlining your use-case to help us decide if it should be
+        # part of our public interface in the future.
+        _strict_response_validation: bool = False,
+        _enforce_credentials: bool = True,
+    ) -> None:
+        """Construct a new synchronous OpenAI client instance.
+    
+        This automatically infers the following arguments from their corresponding environment variables if they are not provided:
+        - `api_key` from `OPENAI_API_KEY`
+        - `admin_api_key` from `OPENAI_ADMIN_KEY`
+        - `organization` from `OPENAI_ORG_ID`
+        - `project` from `OPENAI_PROJECT_ID`
+        - `webhook_secret` from `OPENAI_WEBHOOK_SECRET`
+    
+        When `provider` is supplied, authentication and the base URL are configured by that provider instead.
+        """
+        provider_runtime: _ProviderRuntime | None = None
+        if provider is not None:
+            provider_name = _provider_name(provider)
+            conflicts = [
+                name
+                for name, value in (
+                    ("api_key", api_key),
+                    ("admin_api_key", admin_api_key),
+                    ("workload_identity", workload_identity),
+                    ("base_url", base_url),
+                )
+                if value is not None
+            ]
+            if conflicts:
+                formatted = ", ".join(f"`{name}`" for name in conflicts)
+                raise OpenAIError(
+                    f"`provider` cannot be combined with top-level {formatted}. "
+                    f"Move provider authentication and routing options into `{provider_name}(...)`."
+                )
+    
+            provider_runtime = _configure_provider(provider)
+    
+        self._provider = provider
+        self._provider_runtime = provider_runtime
+    
+        if api_key is not None and api_key != WORKLOAD_IDENTITY_API_KEY_PLACEHOLDER and workload_identity is not None:
+            raise OpenAIError("The `api_key` and `workload_identity` arguments are mutually exclusive")
+    
+        self.workload_identity = workload_identity if provider_runtime is None else None
+    
+        if provider_runtime is not None:
+            self.api_key = ""
+            self._api_key_provider = None
+            self._workload_identity_auth = None
+        elif workload_identity is not None:
+            self.api_key = WORKLOAD_IDENTITY_API_KEY_PLACEHOLDER
+            self._api_key_provider = None
+            self._workload_identity_auth = None
+        else:
+            if api_key is None:
+                api_key = os.environ.get("OPENAI_API_KEY")
+            if callable(api_key):
+                self.api_key = ""
+                self._api_key_provider: Callable[[], str] | None = api_key  # type: ignore[no-redef]
+            else:
+                self.api_key = api_key or ""
+                self._api_key_provider = None
+            self._workload_identity_auth = None
+    
+        if admin_api_key is None and provider_runtime is None:
+            admin_api_key = os.environ.get("OPENAI_ADMIN_KEY")
+        self.admin_api_key = admin_api_key if provider_runtime is None else None
+    
+        if (
+            provider_runtime is None
+            and _enforce_credentials
+            and not self.api_key
+            and self._api_key_provider is None
+            and workload_identity is None
+            and self.admin_api_key is None
+        ):
+>           raise OpenAIError(
+                "Missing credentials. Please pass an `api_key`, `workload_identity`, `admin_api_key`, or set the `OPENAI_API_KEY` or `OPENAI_ADMIN_KEY` environment variable."
+            )
+E           openai.OpenAIError: Missing credentials. Please pass an `api_key`, `workload_identity`, `admin_api_key`, or set the `OPENAI_API_KEY` or `OPENAI_ADMIN_KEY` environment variable.
+
+/tmp/venv/lib/python3.11/site-packages/openai/_client.py:231: OpenAIError
+_______ test_missing_key_is_sent_as_the_empty_sentinel[placeholder-key] ________
+
+gateway = <tests.fake_gateway.FakeGateway object at 0x7fe6b6b39c50>
+section = {'api_key': 'your-openai-api-key-here'}
+
+    @pytest.mark.parametrize(
+        "section",
+        [
+            pytest.param({"api_key": ""}, id="empty-key"),
+            pytest.param({"api_key": "   "}, id="blank-key"),
+            pytest.param({"api_key": "your-openai-api-key-here"}, id="placeholder-key"),
+            pytest.param({"api_key": None}, id="null-key"),
+        ],
+    )
+    def test_missing_key_is_sent_as_the_empty_sentinel(gateway, section):
+>       providers.reply(course_config(**section), MESSAGES)
+
+tests/test_providers.py:89: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+openedx_ai_assistant/providers.py:12: in reply
+    client = OpenAI(api_key=config.api_key, base_url=config.base_url)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <openai.OpenAI object at 0x7fe6b6b3b710>, api_key = ''
+admin_api_key = None, workload_identity = None, organization = None
+project = None, webhook_secret = None, provider = None
+base_url = 'https://llm.internal.example:8443/api/v1', websocket_base_url = None
+timeout = NOT_GIVEN, max_retries = 2, default_headers = None
+default_query = None, http_client = <httpx.Client object at 0x7fe6b6b38b50>
+_strict_response_validation = False, _enforce_credentials = True
+
+    def __init__(
+        self,
+        *,
+        api_key: str | Callable[[], str] | None = None,
+        admin_api_key: str | None = None,
+        workload_identity: WorkloadIdentity | None = None,
+        organization: str | None = None,
+        project: str | None = None,
+        webhook_secret: str | None = None,
+        provider: _Provider | None = None,
+        base_url: str | httpx.URL | None = None,
+        websocket_base_url: str | httpx.URL | None = None,
+        timeout: float | Timeout | None | NotGiven = not_given,
+        max_retries: int = DEFAULT_MAX_RETRIES,
+        default_headers: Mapping[str, str] | None = None,
+        default_query: Mapping[str, object] | None = None,
+        # Configure a custom httpx client.
+        # We provide a `DefaultHttpxClient` class that you can pass to retain the default values we use for `limits`, `timeout` & `follow_redirects`.
+        # See the [httpx documentation](https://www.python-httpx.org/api/#client) for more details.
+        http_client: httpx.Client | None = None,
+        # Enable or disable schema validation for data returned by the API.
+        # When enabled an error APIResponseValidationError is raised
+        # if the API responds with invalid data for the expected schema.
+        #
+        # This parameter may be removed or changed in the future.
+        # If you rely on this feature, please open a GitHub issue
+        # outlining your use-case to help us decide if it should be
+        # part of our public interface in the future.
+        _strict_response_validation: bool = False,
+        _enforce_credentials: bool = True,
+    ) -> None:
+        """Construct a new synchronous OpenAI client instance.
+    
+        This automatically infers the following arguments from their corresponding environment variables if they are not provided:
+        - `api_key` from `OPENAI_API_KEY`
+        - `admin_api_key` from `OPENAI_ADMIN_KEY`
+        - `organization` from `OPENAI_ORG_ID`
+        - `project` from `OPENAI_PROJECT_ID`
+        - `webhook_secret` from `OPENAI_WEBHOOK_SECRET`
+    
+        When `provider` is supplied, authentication and the base URL are configured by that provider instead.
+        """
+        provider_runtime: _ProviderRuntime | None = None
+        if provider is not None:
+            provider_name = _provider_name(provider)
+            conflicts = [
+                name
+                for name, value in (
+                    ("api_key", api_key),
+                    ("admin_api_key", admin_api_key),
+                    ("workload_identity", workload_identity),
+                    ("base_url", base_url),
+                )
+                if value is not None
+            ]
+            if conflicts:
+                formatted = ", ".join(f"`{name}`" for name in conflicts)
+                raise OpenAIError(
+                    f"`provider` cannot be combined with top-level {formatted}. "
+                    f"Move provider authentication and routing options into `{provider_name}(...)`."
+                )
+    
+            provider_runtime = _configure_provider(provider)
+    
+        self._provider = provider
+        self._provider_runtime = provider_runtime
+    
+        if api_key is not None and api_key != WORKLOAD_IDENTITY_API_KEY_PLACEHOLDER and workload_identity is not None:
+            raise OpenAIError("The `api_key` and `workload_identity` arguments are mutually exclusive")
+    
+        self.workload_identity = workload_identity if provider_runtime is None else None
+    
+        if provider_runtime is not None:
+            self.api_key = ""
+            self._api_key_provider = None
+            self._workload_identity_auth = None
+        elif workload_identity is not None:
+            self.api_key = WORKLOAD_IDENTITY_API_KEY_PLACEHOLDER
+            self._api_key_provider = None
+            self._workload_identity_auth = None
+        else:
+            if api_key is None:
+                api_key = os.environ.get("OPENAI_API_KEY")
+            if callable(api_key):
+                self.api_key = ""
+                self._api_key_provider: Callable[[], str] | None = api_key  # type: ignore[no-redef]
+            else:
+                self.api_key = api_key or ""
+                self._api_key_provider = None
+            self._workload_identity_auth = None
+    
+        if admin_api_key is None and provider_runtime is None:
+            admin_api_key = os.environ.get("OPENAI_ADMIN_KEY")
+        self.admin_api_key = admin_api_key if provider_runtime is None else None
+    
+        if (
+            provider_runtime is None
+            and _enforce_credentials
+            and not self.api_key
+            and self._api_key_provider is None
+            and workload_identity is None
+            and self.admin_api_key is None
+        ):
+>           raise OpenAIError(
+                "Missing credentials. Please pass an `api_key`, `workload_identity`, `admin_api_key`, or set the `OPENAI_API_KEY` or `OPENAI_ADMIN_KEY` environment variable."
+            )
+E           openai.OpenAIError: Missing credentials. Please pass an `api_key`, `workload_identity`, `admin_api_key`, or set the `OPENAI_API_KEY` or `OPENAI_ADMIN_KEY` environment variable.
+
+/tmp/venv/lib/python3.11/site-packages/openai/_client.py:231: OpenAIError
+___________ test_missing_key_is_sent_as_the_empty_sentinel[null-key] ___________
+
+gateway = <tests.fake_gateway.FakeGateway object at 0x7fe6b6b29390>
+section = {'api_key': None}
+
+    @pytest.mark.parametrize(
+        "section",
+        [
+            pytest.param({"api_key": ""}, id="empty-key"),
+            pytest.param({"api_key": "   "}, id="blank-key"),
+            pytest.param({"api_key": "your-openai-api-key-here"}, id="placeholder-key"),
+            pytest.param({"api_key": None}, id="null-key"),
+        ],
+    )
+    def test_missing_key_is_sent_as_the_empty_sentinel(gateway, section):
+>       providers.reply(course_config(**section), MESSAGES)
+
+tests/test_providers.py:89: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+openedx_ai_assistant/providers.py:12: in reply
+    client = OpenAI(api_key=config.api_key, base_url=config.base_url)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <openai.OpenAI object at 0x7fe6b6b2b090>, api_key = ''
+admin_api_key = None, workload_identity = None, organization = None
+project = None, webhook_secret = None, provider = None
+base_url = 'https://llm.internal.example:8443/api/v1', websocket_base_url = None
+timeout = NOT_GIVEN, max_retries = 2, default_headers = None
+default_query = None, http_client = <httpx.Client object at 0x7fe6b6b29310>
+_strict_response_validation = False, _enforce_credentials = True
+
+    def __init__(
+        self,
+        *,
+        api_key: str | Callable[[], str] | None = None,
+        admin_api_key: str | None = None,
+        workload_identity: WorkloadIdentity | None = None,
+        organization: str | None = None,
+        project: str | None = None,
+        webhook_secret: str | None = None,
+        provider: _Provider | None = None,
+        base_url: str | httpx.URL | None = None,
+        websocket_base_url: str | httpx.URL | None = None,
+        timeout: float | Timeout | None | NotGiven = not_given,
+        max_retries: int = DEFAULT_MAX_RETRIES,
+        default_headers: Mapping[str, str] | None = None,
+        default_query: Mapping[str, object] | None = None,
+        # Configure a custom httpx client.
+        # We provide a `DefaultHttpxClient` class that you can pass to retain the default values we use for `limits`, `timeout` & `follow_redirects`.
+        # See the [httpx documentation](https://www.python-httpx.org/api/#client) for more details.
+        http_client: httpx.Client | None = None,
+        # Enable or disable schema validation for data returned by the API.
+        # When enabled an error APIResponseValidationError is raised
+        # if the API responds with invalid data for the expected schema.
+        #
+        # This parameter may be removed or changed in the future.
+        # If you rely on this feature, please open a GitHub issue
+        # outlining your use-case to help us decide if it should be
+        # part of our public interface in the future.
+        _strict_response_validation: bool = False,
+        _enforce_credentials: bool = True,
+    ) -> None:
+        """Construct a new synchronous OpenAI client instance.
+    
+        This automatically infers the following arguments from their corresponding environment variables if they are not provided:
+        - `api_key` from `OPENAI_API_KEY`
+        - `admin_api_key` from `OPENAI_ADMIN_KEY`
+        - `organization` from `OPENAI_ORG_ID`
+        - `project` from `OPENAI_PROJECT_ID`
+        - `webhook_secret` from `OPENAI_WEBHOOK_SECRET`
+    
+        When `provider` is supplied, authentication and the base URL are configured by that provider instead.
+        """
+        provider_runtime: _ProviderRuntime | None = None
+        if provider is not None:
+            provider_name = _provider_name(provider)
+            conflicts = [
+                name
+                for name, value in (
+                    ("api_key", api_key),
+                    ("admin_api_key", admin_api_key),
+                    ("workload_identity", workload_identity),
+                    ("base_url", base_url),
+                )
+                if value is not None
+            ]
+            if conflicts:
+                formatted = ", ".join(f"`{name}`" for name in conflicts)
+                raise OpenAIError(
+                    f"`provider` cannot be combined with top-level {formatted}. "
+                    f"Move provider authentication and routing options into `{provider_name}(...)`."
+                )
+    
+            provider_runtime = _configure_provider(provider)
+    
+        self._provider = provider
+        self._provider_runtime = provider_runtime
+    
+        if api_key is not None and api_key != WORKLOAD_IDENTITY_API_KEY_PLACEHOLDER and workload_identity is not None:
+            raise OpenAIError("The `api_key` and `workload_identity` arguments are mutually exclusive")
+    
+        self.workload_identity = workload_identity if provider_runtime is None else None
+    
+        if provider_runtime is not None:
+            self.api_key = ""
+            self._api_key_provider = None
+            self._workload_identity_auth = None
+        elif workload_identity is not None:
+            self.api_key = WORKLOAD_IDENTITY_API_KEY_PLACEHOLDER
+            self._api_key_provider = None
+            self._workload_identity_auth = None
+        else:
+            if api_key is None:
+                api_key = os.environ.get("OPENAI_API_KEY")
+            if callable(api_key):
+                self.api_key = ""
+                self._api_key_provider: Callable[[], str] | None = api_key  # type: ignore[no-redef]
+            else:
+                self.api_key = api_key or ""
+                self._api_key_provider = None
+            self._workload_identity_auth = None
+    
+        if admin_api_key is None and provider_runtime is None:
+            admin_api_key = os.environ.get("OPENAI_ADMIN_KEY")
+        self.admin_api_key = admin_api_key if provider_runtime is None else None
+    
+        if (
+            provider_runtime is None
+            and _enforce_credentials
+            and not self.api_key
+            and self._api_key_provider is None
+            and workload_identity is None
+            and self.admin_api_key is None
+        ):
+>           raise OpenAIError(
+                "Missing credentials. Please pass an `api_key`, `workload_identity`, `admin_api_key`, or set the `OPENAI_API_KEY` or `OPENAI_ADMIN_KEY` environment variable."
+            )
+E           openai.OpenAIError: Missing credentials. Please pass an `api_key`, `workload_identity`, `admin_api_key`, or set the `OPENAI_API_KEY` or `OPENAI_ADMIN_KEY` environment variable.
+
+/tmp/venv/lib/python3.11/site-packages/openai/_client.py:231: OpenAIError
+___________ test_course_key_is_sent_only_in_the_authorization_header ___________
+
+gateway = <tests.fake_gateway.FakeGateway object at 0x7fe6b85a9d90>
+
+    def test_course_key_is_sent_only_in_the_authorization_header(gateway):
+        providers.reply(course_config(), MESSAGES)
+    
+>       assert len(gateway.requests) == 2
+E       AssertionError: assert 1 == 2
+E        +  where 1 = len([RecordedRequest(method='POST', url='https://llm.internal.example:8443/api/v1/chat/completions', headers=Headers({'hos... what is osmosis?'}], 'model': 'provider-model-id'}, timeout={'connect': 5.0, 'read': 600, 'write': 600, 'pool': 600})])
+E        +    where [RecordedRequest(method='POST', url='https://llm.internal.example:8443/api/v1/chat/completions', headers=Headers({'hos... what is osmosis?'}], 'model': 'provider-model-id'}, timeout={'connect': 5.0, 'read': 600, 'write': 600, 'pool': 600})] = <tests.fake_gateway.FakeGateway object at 0x7fe6b85a9d90>.requests
+
+tests/test_providers.py:100: AssertionError
+-------- generated xml file: /workspace/artifacts/test/python-junit.xml --------
+=========================== short test summary info ============================
+FAILED tests/test_providers.py::test_question_is_moderated_at_the_course_gateway_before_the_completion
+FAILED tests/test_providers.py::test_completion_sends_model_conversation_and_configured_max_tokens
+FAILED tests/test_providers.py::test_completion_max_tokens_defaults_to_500 - ...
+FAILED tests/test_providers.py::test_every_gateway_request_has_a_30_second_timeout
+FAILED tests/test_providers.py::test_failed_completion_is_not_retried - Faile...
+FAILED tests/test_providers.py::test_missing_key_is_sent_as_the_empty_sentinel[empty-key]
+FAILED tests/test_providers.py::test_missing_key_is_sent_as_the_empty_sentinel[blank-key]
+FAILED tests/test_providers.py::test_missing_key_is_sent_as_the_empty_sentinel[placeholder-key]
+FAILED tests/test_providers.py::test_missing_key_is_sent_as_the_empty_sentinel[null-key]
+FAILED tests/test_providers.py::test_course_key_is_sent_only_in_the_authorization_header
+============================== 10 failed in 1.32s ==============================
+# exit: 1
+
+# MUTATION (2026-11-30T16:35:39Z): providers.reply without timeout=30.0 and max_retries=0; command: scripts/test.sh tests/test_providers.py -> 2 failed (test_every_gateway_request_has_a_30_second_timeout, test_failed_completion_is_not_retried), 8 passed; reverted
+
+# slice 8 provider-client-config — GREEN (2026-11-30T16:35:39Z); command: scripts/test.sh (full suite)
+== stage: baseline export (edx-platform 83d5f8ad8406100c592860326a9b41d0d1ab5933)
+== stage: python suite (python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34)
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0
+django: version: 5.2.19, settings: tests.settings (from ini)
+rootdir: /workspace
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0, django-4.14.0
+collected 186 items
+
+tests/test_http_access.py ..................                             [  9%]
+tests/test_http_ask.py .................................                 [ 27%]
+tests/test_migrations.py .                                               [ 27%]
+tests/test_tab.py ....................                                   [ 38%]
+tests/test_configuration.py ............................................ [ 62%]
+........................                                                 [ 75%]
+tests/test_dependency_resolution.py ...                                  [ 76%]
+tests/test_lms_signatures.py ......................                      [ 88%]
+tests/test_packaging.py .....                                            [ 91%]
+tests/test_providers.py ..........                                       [ 96%]
+tests/test_tab.py ......                                                 [100%]
+
+-------- generated xml file: /workspace/artifacts/test/python-junit.xml --------
+============================= 186 passed in 14.13s =============================
+# exit: 0

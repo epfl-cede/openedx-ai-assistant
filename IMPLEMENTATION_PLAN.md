@@ -300,6 +300,12 @@ Slice 7 implementation notes (recorded decisions):
 - `tests/fake_gateway.FakeGateway`: records every request; answers `POST .../chat/completions` from a queue, anything else 404 (slice 8 adds `/moderations`). `tests/conftest.py` `gateway` fixture monkeypatches `providers.OpenAI` with `functools.partial(openai.OpenAI, http_client=<httpx.Client over MockTransport>)`.
 - CSRF: `Client(enforce_csrf_checks=True)` without a token -> 403 and nothing stored; with `csrftoken` cookie + `X-CSRFToken` header -> 200.
 
+Slice 8 implementation notes (recorded decisions):
+- `providers.reply` builds `OpenAI(api_key=config.api_key or "EMPTY", base_url=config.base_url, timeout=30.0, max_retries=0)`, calls `moderations.create(input=<last message content>)` (no `model`, like the reference), then `chat.completions.create(model, messages, max_tokens=config.max_tokens, temperature=0.5)`. The installed `openai` 2.x refuses an empty `api_key` ("Missing credentials"), so the `EMPTY` sentinel is required, not cosmetic.
+- The moderation result is not yet acted on: `flagged` -> `content_flagged`, the 403/404/405/501 fail-open and all error mapping land in slice 9 (test-first there).
+- Timeout is observed per request via httpx `request.extensions["timeout"]` (`{"connect","read","write","pool"}` all 30.0), recorded as `RecordedRequest.timeout`; no-retry is observed as exactly one completion request after a 500 (the SDK default would retry and succeed on the fallback answer).
+- `tests/fake_gateway.FakeGateway` answers `POST .../moderations` (never flagged) and takes `queue_completion_status(status)` for HTTP error replies alongside `queue_answer(content)`.
+
 Acceptance for every slice: its new tests fail first for the stated reason, then pass; full `scripts/test.sh` stages added so far are green; no edits outside this repo.
 
 ## 11. Non-goals
