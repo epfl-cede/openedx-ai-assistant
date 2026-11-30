@@ -16,6 +16,7 @@ after the provider has returned.
 from django.db import IntegrityError, transaction
 
 from openedx_ai_assistant.models import Conversation, ConversationMessage
+from openedx_ai_assistant.providers import to_provider_error
 
 
 def history(user, course_key):
@@ -42,12 +43,18 @@ def chat(user, course_key, question, provider=None):
     moderation first and completion second, both **outside** any database
     transaction. Only after a successful provider call do we enter the short
     commit phase that assigns the next sequence numbers under the
-    per-conversation head lock (plan section 4.3). On provider failure the
-    exception propagates before the commit phase, so nothing is persisted.
+    per-conversation head lock (plan section 4.3). On any provider failure we
+    collapse it to the package-owned stable :class:`ProviderError` and persist
+    nothing, so the question remains repeatable.
     """
     # Provider phase (no transaction open): moderation before completion.
-    provider.moderate(question)
-    assistant_text = provider.complete([{"role": "user", "content": question}])
+    try:
+        provider.moderate(question)
+        assistant_text = provider.complete(
+            [{"role": "user", "content": question}]
+        )
+    except Exception as exc:  # noqa: BLE001 - provider boundary, persist nothing
+        raise to_provider_error(exc) from None
 
     # Commit phase: short atomic block that locks the head and appends two
     # strictly-increasing rows. Never spans the provider call.

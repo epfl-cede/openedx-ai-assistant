@@ -14,8 +14,9 @@ Client construction is observable and performs no network I/O:
   ``get_openai_client`` behavior (the OpenAI 1.x/2.x SDK refuses a literal
   empty ``api_key`` — SPEC section 3).
 
-``moderate``/``complete`` are thin stubs here: moderation ordering and stable
-error mapping arrive in later slices.
+Every provider/SDK failure crosses a single stable boundary:
+:class:`ProviderError` with a fixed learner-safe message. Raw exception
+classes, messages, response bodies, endpoints, and keys never escape.
 """
 
 from openai import OpenAI
@@ -25,6 +26,37 @@ PROVIDER_MAX_RETRIES = 0
 # Conventional sentinel for network-authenticated gateways (reference XBlock:
 # ``api_key or "EMPTY"``).
 EMPTY_API_KEY = "EMPTY"
+# Fixed learner-safe error text: intentionally free of exception classes,
+# provider bodies, endpoints, keys, and stack traces (SPEC section 10).
+PROVIDER_ERROR_MESSAGE = (
+    "The AI assistant is temporarily unavailable. Please try again later."
+)
+
+
+class ProviderError(Exception):
+    """Stable learner-safe error for every provider/SDK failure.
+
+    The message is fixed so callers and views can surface it verbatim without
+    leaking provider internals.
+    """
+
+    def __init__(self, message=PROVIDER_ERROR_MESSAGE):
+        super().__init__(message)
+        self.message = message
+
+
+def to_provider_error(exc):
+    """Collapse any provider/SDK failure into :class:`ProviderError`.
+
+    The full auth/timeout/connection/rate-limit/malformed-response
+    classification arrives in slice 11; until then every failure maps to the
+    same safe, fixed message so raw exceptions never escape the provider
+    boundary.
+    """
+    if isinstance(exc, ProviderError):
+        return exc
+    return ProviderError()
+
 
 
 class AssistantProvider:
@@ -63,12 +95,15 @@ class AssistantProvider:
 
         Forwards the configured model and ``max_tokens``. The SDK response is
         mapped to the assistant content here so ``conversations`` never sees
-        the provider response shape. Stable error mapping arrives in a later
-        slice.
+        the provider response shape. Any provider/SDK failure is collapsed to
+        the stable :class:`ProviderError` boundary.
         """
-        response = self._client.chat.completions.create(
-            model=self._configuration.model_name,
-            messages=messages,
-            max_tokens=self._configuration.max_tokens,
-        )
+        try:
+            response = self._client.chat.completions.create(
+                model=self._configuration.model_name,
+                messages=messages,
+                max_tokens=self._configuration.max_tokens,
+            )
+        except Exception as exc:  # noqa: BLE001 - stable boundary; classify in slice 11
+            raise to_provider_error(exc) from None
         return response.choices[0].message.content

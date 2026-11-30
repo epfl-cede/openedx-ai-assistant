@@ -1,0 +1,199 @@
+Obtaining file:///workspace
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Collecting Django<5.3,>=5.2 (from openedx-ai-assistant==0.1.0)
+  Downloading django-5.2.19-py3-none-any.whl.metadata (4.1 kB)
+Collecting openai<3,>=1 (from openedx-ai-assistant==0.1.0)
+  Downloading openai-2.54.0-py3-none-any.whl.metadata (40 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 40.9/40.9 kB 4.0 MB/s eta 0:00:00
+Collecting edx-django-utils<9,>=8.0 (from openedx-ai-assistant==0.1.0)
+  Downloading edx_django_utils-8.1.0-py2.py3-none-any.whl.metadata (25 kB)
+Collecting edx-opaque-keys<4,>=3.0 (from edx-opaque-keys[django]<4,>=3.0->openedx-ai-assistant==0.1.0)
+  Downloading edx_opaque_keys-3.1.0-py3-none-any.whl.metadata (1.8 kB)
+Collecting web-fragments<4,>=3.1 (from openedx-ai-assistant==0.1.0)
+  Downloading web_fragments-3.1.0-py2.py3-none-any.whl.metadata (4.2 kB)
+Collecting pytest>=8 (from openedx-ai-assistant==0.1.0)
+  Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+Collecting pytest-django>=4.11 (from openedx-ai-assistant==0.1.0)
+  Downloading pytest_django-4.14.0-py3-none-any.whl.metadata (8.1 kB)
+Collecting asgiref>=3.8.1 (from Django<5.3,>=5.2->openedx-ai-assistant==0.1.0)
+  Downloading asgiref-3.13.0-py3-none-any.whl.metadata (12 kB)
+Collecting sqlparse>=0.3.1 (from Django<5.3,>=5.2->openedx-ai-assistant==0.1.0)
+  Downloading sqlparse-0.6.1-py3-none-any.whl.metadata (6.9 kB)
+Collecting PyNaCl (from edx-django-utils<9,>=8.0->openedx-ai-assistant==0.1.0)
+  Downloading pynacl-1.6.2-cp38-abi3-manylinux_2_34_x86_64.whl.metadata (10.0 kB)
+Collecting click (from edx-django-utils<9,>=8.0->openedx-ai-assistant==0.1.0)
+  Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+Collecting django-crum (from edx-django-utils<9,>=8.0->openedx-ai-assistant==0.1.0)
+  Downloading django_crum-0.7.9-py2.py3-none-any.whl.metadata (3.6 kB)
+Collecting django-waffle (from edx-django-utils<9,>=8.0->openedx-ai-assistant==0.1.0)
+  Downloading django_waffle-5.0.0-py3-none-any.whl.metadata (2.4 kB)
+Collecting psutil (from edx-django-utils<9,>=8.0->openedx-ai-assistant==0.1.0)
+  Downloading psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl.metadata (22 kB)
+Collecting stevedore (from edx-django-utils<9,>=8.0->openedx-ai-assistant==0.1.0)
+  Downloading stevedore-5.10.0-py3-none-any.whl.metadata (2.3 kB)
+Collecting pymongo (from edx-opaque-keys<4,>=3.0->edx-opaque-keys[django]<4,>=3.0->openedx-ai-assistant==0.1.0)
+  Downloading pymongo-4.20.2-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (10 kB)
+Collecting typing-extensions (from edx-opaque-keys<4,>=3.0->edx-opaque-keys[django]<4,>=3.0->openedx-ai-assistant==0.1.0)
+  Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+Collecting anyio<5,>=3.5.0 (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+Collecting distro<2,>=1.7.0 (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading distro-1.9.0-py3-none-any.whl.metadata (6.8 kB)
+Collecting httpx<1,>=0.23.0 (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+Collecting jiter<1,>=0.10.0 (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading jiter-0.19.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (5.2 kB)
+Collecting pydantic<3,>=1.9.0 (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 144.0/144.0 kB 8.9 MB/s eta 0:00:00
+Collecting sniffio (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading sniffio-1.3.1-py3-none-any.whl.metadata (3.9 kB)
+Collecting tqdm>4 (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 57.4/57.4 kB 214.5 MB/s eta 0:00:00
+Collecting iniconfig>=2 (from pytest>=8->openedx-ai-assistant==0.1.0)
+  Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+Requirement already satisfied: packaging>=24 in /usr/local/lib/python3.11/site-packages (from pytest>=8->openedx-ai-assistant==0.1.0) (26.4)
+Collecting pluggy<2,>=1.6 (from pytest>=8->openedx-ai-assistant==0.1.0)
+  Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+Collecting pygments>=2.15 (from pytest>=8->openedx-ai-assistant==0.1.0)
+  Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+Collecting idna>=2.8 (from anyio<5,>=3.5.0->openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+Collecting certifi (from httpx<1,>=0.23.0->openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+Collecting httpcore==1.* (from httpx<1,>=0.23.0->openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+Collecting h11>=0.16 (from httpcore==1.*->httpx<1,>=0.23.0->openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+Collecting annotated-types>=0.6.0 (from pydantic<3,>=1.9.0->openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+Collecting pydantic-core==2.50.5 (from pydantic<3,>=1.9.0->openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+Collecting typing-inspection>=0.4.4 (from pydantic<3,>=1.9.0->openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+Collecting dnspython<3.0.0,>=2.7.0 (from pymongo->edx-opaque-keys<4,>=3.0->edx-opaque-keys[django]<4,>=3.0->openedx-ai-assistant==0.1.0)
+  Downloading dnspython-2.9.2-py3-none-any.whl.metadata (5.8 kB)
+Collecting cffi>=2.0.0 (from PyNaCl->edx-django-utils<9,>=8.0->openedx-ai-assistant==0.1.0)
+  Downloading cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)
+Collecting pycparser (from cffi>=2.0.0->PyNaCl->edx-django-utils<9,>=8.0->openedx-ai-assistant==0.1.0)
+  Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+Downloading django-5.2.19-py3-none-any.whl (8.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 8.3/8.3 MB 85.6 MB/s eta 0:00:00
+Downloading edx_django_utils-8.1.0-py2.py3-none-any.whl (122 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 122.5/122.5 kB 193.4 MB/s eta 0:00:00
+Downloading edx_opaque_keys-3.1.0-py3-none-any.whl (77 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 77.7/77.7 kB 209.6 MB/s eta 0:00:00
+Downloading openai-2.54.0-py3-none-any.whl (1.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.7/1.7 MB 196.8 MB/s eta 0:00:00
+Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 411.8/411.8 kB 320.8 MB/s eta 0:00:00
+Downloading pytest_django-4.14.0-py3-none-any.whl (27 kB)
+Downloading web_fragments-3.1.0-py2.py3-none-any.whl (15 kB)
+Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 134.5/134.5 kB 282.6 MB/s eta 0:00:00
+Downloading asgiref-3.13.0-py3-none-any.whl (27 kB)
+Downloading distro-1.9.0-py3-none-any.whl (20 kB)
+Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 73.5/73.5 kB 239.0 MB/s eta 0:00:00
+Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 78.8/78.8 kB 275.7 MB/s eta 0:00:00
+Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+Downloading jiter-0.19.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (337 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 337.1/337.1 kB 216.3 MB/s eta 0:00:00
+Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 494.9/494.9 kB 328.5 MB/s eta 0:00:00
+Downloading pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 142.6 MB/s eta 0:00:00
+Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 160.7 MB/s eta 0:00:00
+Downloading sqlparse-0.6.1-py3-none-any.whl (51 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 51.2/51.2 kB 228.9 MB/s eta 0:00:00
+Downloading stevedore-5.10.0-py3-none-any.whl (56 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 56.8/56.8 kB 260.0 MB/s eta 0:00:00
+Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 80.2/80.2 kB 290.8 MB/s eta 0:00:00
+Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 45.6/45.6 kB 236.3 MB/s eta 0:00:00
+Downloading click-8.5.1-py3-none-any.whl (126 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 126.2/126.2 kB 314.1 MB/s eta 0:00:00
+Downloading django_crum-0.7.9-py2.py3-none-any.whl (4.7 kB)
+Downloading django_waffle-5.0.0-py3-none-any.whl (48 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 48.1/48.1 kB 212.3 MB/s eta 0:00:00
+Downloading psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl (155 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 155.6/155.6 kB 296.9 MB/s eta 0:00:00
+Downloading pymongo-4.20.2-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (1.0 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.0/1.0 MB 39.7 MB/s eta 0:00:00
+Downloading pynacl-1.6.2-cp38-abi3-manylinux_2_34_x86_64.whl (1.4 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.4/1.4 MB 152.2 MB/s eta 0:00:00
+Downloading sniffio-1.3.1-py3-none-any.whl (10 kB)
+Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+Downloading cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (217 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 217.8/217.8 kB 320.6 MB/s eta 0:00:00
+Downloading dnspython-2.9.2-py3-none-any.whl (360 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 360.5/360.5 kB 294.6 MB/s eta 0:00:00
+Downloading idna-3.20-py3-none-any.whl (69 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 69.6/69.6 kB 285.5 MB/s eta 0:00:00
+Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 127.9/127.9 kB 237.6 MB/s eta 0:00:00
+Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 62.6/62.6 kB 227.9 MB/s eta 0:00:00
+Checking if build backend supports build_editable: started
+Checking if build backend supports build_editable: finished with status 'done'
+Building wheels for collected packages: openedx-ai-assistant
+  Building editable for openedx-ai-assistant (pyproject.toml): started
+  Building editable for openedx-ai-assistant (pyproject.toml): finished with status 'done'
+  Created wheel for openedx-ai-assistant: filename=openedx_ai_assistant-0.1.0-0.editable-py3-none-any.whl size=3752 sha256=3944d7a5e848f81d355002aca06bf643d1e607314ea5324794e7e2c956d7ef83
+  Stored in directory: /tmp/pip-ephem-wheel-cache-lga98w7_/wheels/e2/2c/68/4c4a53c0aec7bc75cfaa7bb42a2542d1390caa1e3199ccef70
+Successfully built openedx-ai-assistant
+Installing collected packages: web-fragments, typing-extensions, tqdm, stevedore, sqlparse, sniffio, pygments, pycparser, psutil, pluggy, jiter, iniconfig, idna, h11, dnspython, distro, click, certifi, asgiref, annotated-types, typing-inspection, pytest, pymongo, pydantic-core, httpcore, Django, cffi, anyio, pytest-django, PyNaCl, pydantic, httpx, edx-opaque-keys, django-waffle, django-crum, openai, edx-django-utils, openedx-ai-assistant
+Successfully installed Django-5.2.19 PyNaCl-1.6.2 annotated-types-0.8.0 anyio-4.16.0 asgiref-3.13.0 certifi-2026.11.20 cffi-2.1.1 click-8.5.1 distro-1.9.0 django-crum-0.7.9 django-waffle-5.0.0 dnspython-2.9.2 edx-django-utils-8.1.0 edx-opaque-keys-3.1.0 h11-0.16.0 httpcore-1.0.9 httpx-0.29.0 idna-3.20 iniconfig-2.3.1 jiter-0.19.0 openai-2.54.0 openedx-ai-assistant-0.1.0 pluggy-1.7.0 psutil-7.2.2 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pygments-2.21.0 pymongo-4.20.2 pytest-9.2.0 pytest-django-4.14.0 sniffio-1.3.1 sqlparse-0.6.1 stevedore-5.10.0 tqdm-4.70.1 typing-extensions-4.16.0 typing-inspection-0.4.5 web-fragments-3.1.0
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+
+[notice] A new release of pip is available: 24.0 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0
+django: version: 5.2.19, settings: tests.settings (from ini)
+rootdir: /workspace
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0, django-4.14.0
+collected 83 items / 2 errors
+
+==================================== ERRORS ====================================
+__________ ERROR collecting tests/test_conversations_chat_failure.py ___________
+ImportError while importing test module '/workspace/tests/test_conversations_chat_failure.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_conversations_chat_failure.py:20: in <module>
+    from openedx_ai_assistant.providers import (
+E   ImportError: cannot import name 'PROVIDER_ERROR_MESSAGE' from 'openedx_ai_assistant.providers' (/workspace/openedx_ai_assistant/providers.py)
+___________________ ERROR collecting tests/test_providers.py ___________________
+ImportError while importing test module '/workspace/tests/test_providers.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_providers.py:25: in <module>
+    from openedx_ai_assistant.providers import (
+E   ImportError: cannot import name 'PROVIDER_ERROR_MESSAGE' from 'openedx_ai_assistant.providers' (/workspace/openedx_ai_assistant/providers.py)
+=========================== short test summary info ============================
+ERROR tests/test_conversations_chat_failure.py
+ERROR tests/test_providers.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 2 errors during collection !!!!!!!!!!!!!!!!!!!!
+============================== 2 errors in 0.89s ===============================

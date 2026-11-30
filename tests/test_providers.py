@@ -22,7 +22,12 @@ import pytest
 
 import openedx_ai_assistant.providers as providers
 from openedx_ai_assistant.configuration import Configuration, validate_ai_assistant
-from openedx_ai_assistant.providers import EMPTY_API_KEY, AssistantProvider
+from openedx_ai_assistant.providers import (
+    EMPTY_API_KEY,
+    PROVIDER_ERROR_MESSAGE,
+    AssistantProvider,
+    ProviderError,
+)
 
 PLACEHOLDER_API_KEY = "your-openai-api-key-here"
 BASE_URL = "https://gateway.example.com/v1"
@@ -152,6 +157,30 @@ def test_moderate_is_a_later_slice_stub(recording_openai):
 
     with pytest.raises(NotImplementedError):
         provider.moderate("hello")
+
+
+def test_complete_maps_provider_failure_to_stable_error(monkeypatch):
+    class RaisingCompletions:
+        def create(self, **kwargs):
+            raise RuntimeError("raw provider body: <html>timeout</html>")
+
+    class RaisingChat:
+        def __init__(self):
+            self.completions = RaisingCompletions()
+
+    class RaisingOpenAI:
+        def __init__(self, **kwargs):
+            self.chat = RaisingChat()
+
+    monkeypatch.setattr(providers, "OpenAI", RaisingOpenAI)
+    provider = AssistantProvider(_config())
+
+    with pytest.raises(ProviderError) as exc_info:
+        provider.complete([{"role": "user", "content": "hi"}])
+
+    assert str(exc_info.value) == PROVIDER_ERROR_MESSAGE
+    assert "raw provider body" not in str(exc_info.value)
+    assert exc_info.value.__cause__ is None
 
 
 def test_real_sdk_client_construction_is_observable_without_network():
