@@ -20,6 +20,7 @@ dependencies = [
 [project.optional-dependencies]
 test = [
     "pytest>=8",
+    "pytest-django>=4.11",
 ]
 
 [project.entry-points."openedx.course_tab"]
@@ -41,4 +42,5 @@ openedx_ai_assistant = [
 ]
 
 [tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "tests.settings"
 testpaths = ["tests"]

@@ -1,6 +1,7 @@
 """Lightweight Django settings for the ``openedx-ai-assistant`` test suite.
 
-SQLite in-memory, only this app installed, and the edx-platform import paths
+SQLite in-memory, this app plus Django's auth/contenttypes (for the user FK),
+and the edx-platform import paths
 referenced by ``openedx_ai_assistant.lms`` replaced with source-verified fakes
 *before* any package import (SPEC section 8 / plan section 7.2).
 """
@@ -21,7 +22,11 @@ DATABASES = {
     }
 }
 
-INSTALLED_APPS = ["openedx_ai_assistant"]
+INSTALLED_APPS = [
+    "django.contrib.contenttypes",
+    "django.contrib.auth",
+    "openedx_ai_assistant",
+]
 
 DEFAULT_AUTO_FIELD = "django.db.models.AutoField"
 USE_TZ = True
