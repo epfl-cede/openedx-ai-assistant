@@ -1,0 +1,367 @@
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+
+[notice] A new release of pip is available: 24.0 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+..FFFFFFFFFFFFFF                                                         [100%]
+=================================== FAILURES ===================================
+_______________________ test_anonymous_complete_disabled _______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fba4f768050>
+
+    def test_anonymous_complete_disabled(monkeypatch):
+        _set_access(monkeypatch, enrolled=True, staff=True)
+        course = FakeCourse(ai_assistant=COMPLETE_CONFIG)
+>       assert AIAssistantTab.is_enabled(course, None) is False
+E       assert True is False
+E        +  where True = is_enabled(<tests.test_tab_enablement.FakeCourse object at 0x7fba4f768110>, None)
+E        +    where is_enabled = AIAssistantTab.is_enabled
+
+tests/test_tab_enablement.py:76: AssertionError
+____________________ test_unauthenticated_complete_disabled ____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fba4f7e18d0>
+
+    def test_unauthenticated_complete_disabled(monkeypatch):
+        _set_access(monkeypatch, enrolled=True, staff=True)
+        course = FakeCourse(ai_assistant=COMPLETE_CONFIG)
+>       assert AIAssistantTab.is_enabled(course, FakeUser(authenticated=False)) is False
+E       assert True is False
+E        +  where True = is_enabled(<tests.test_tab_enablement.FakeCourse object at 0x7fba4f809050>, <tests.test_tab_enablement.FakeUser object at 0x7fba4f80be10>)
+E        +    where is_enabled = AIAssistantTab.is_enabled
+E        +    and   <tests.test_tab_enablement.FakeUser object at 0x7fba4f80be10> = FakeUser(authenticated=False)
+
+tests/test_tab_enablement.py:82: AssertionError
+__________________ test_unenrolled_nonstaff_complete_disabled __________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fba5072a410>
+
+    def test_unenrolled_nonstaff_complete_disabled(monkeypatch):
+        _set_access(monkeypatch, enrolled=False, staff=False)
+        course = FakeCourse(ai_assistant=COMPLETE_CONFIG)
+>       assert AIAssistantTab.is_enabled(course, FakeUser()) is False
+E       assert True is False
+E        +  where True = is_enabled(<tests.test_tab_enablement.FakeCourse object at 0x7fba4f7a6550>, <tests.test_tab_enablement.FakeUser object at 0x7fba4f954ed0>)
+E        +    where is_enabled = AIAssistantTab.is_enabled
+E        +    and   <tests.test_tab_enablement.FakeUser object at 0x7fba4f954ed0> = FakeUser()
+
+tests/test_tab_enablement.py:88: AssertionError
+__________________ test_incomplete_config_disabled[settings0] __________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fba4f7bad50>
+settings = {'model_name': 'provider-model-id'}
+
+    @pytest.mark.parametrize(
+        "settings",
+        [
+            {"model_name": "provider-model-id"},  # missing base_url
+            {"base_url": "https://gateway.example.com/v1"},  # missing model_name
+            {"base_url": "   ", "model_name": "provider-model-id"},  # blank base_url
+            {"base_url": "https://gateway.example.com/v1", "model_name": "  "},  # blank model_name
+            None,  # section missing
+        ],
+    )
+    def test_incomplete_config_disabled(monkeypatch, settings):
+        _set_access(monkeypatch, enrolled=True, staff=False)
+        course = FakeCourse(ai_assistant=settings)
+>       assert AIAssistantTab.is_enabled(course, FakeUser()) is False
+E       assert True is False
+E        +  where True = is_enabled(<tests.test_tab_enablement.FakeCourse object at 0x7fba4f809f50>, <tests.test_tab_enablement.FakeUser object at 0x7fba4f809850>)
+E        +    where is_enabled = AIAssistantTab.is_enabled
+E        +    and   <tests.test_tab_enablement.FakeUser object at 0x7fba4f809850> = FakeUser()
+
+tests/test_tab_enablement.py:104: AssertionError
+__________________ test_incomplete_config_disabled[settings1] __________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fba4f7edb10>
+settings = {'base_url': 'https://gateway.example.com/v1'}
+
+    @pytest.mark.parametrize(
+        "settings",
+        [
+            {"model_name": "provider-model-id"},  # missing base_url
+            {"base_url": "https://gateway.example.com/v1"},  # missing model_name
+            {"base_url": "   ", "model_name": "provider-model-id"},  # blank base_url
+            {"base_url": "https://gateway.example.com/v1", "model_name": "  "},  # blank model_name
+            None,  # section missing
+        ],
+    )
+    def test_incomplete_config_disabled(monkeypatch, settings):
+        _set_access(monkeypatch, enrolled=True, staff=False)
+        course = FakeCourse(ai_assistant=settings)
+>       assert AIAssistantTab.is_enabled(course, FakeUser()) is False
+E       assert True is False
+E        +  where True = is_enabled(<tests.test_tab_enablement.FakeCourse object at 0x7fba4f7ed850>, <tests.test_tab_enablement.FakeUser object at 0x7fba4f7ec950>)
+E        +    where is_enabled = AIAssistantTab.is_enabled
+E        +    and   <tests.test_tab_enablement.FakeUser object at 0x7fba4f7ec950> = FakeUser()
+
+tests/test_tab_enablement.py:104: AssertionError
+__________________ test_incomplete_config_disabled[settings2] __________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fba4f9520d0>
+settings = {'base_url': '   ', 'model_name': 'provider-model-id'}
+
+    @pytest.mark.parametrize(
+        "settings",
+        [
+            {"model_name": "provider-model-id"},  # missing base_url
+            {"base_url": "https://gateway.example.com/v1"},  # missing model_name
+            {"base_url": "   ", "model_name": "provider-model-id"},  # blank base_url
+            {"base_url": "https://gateway.example.com/v1", "model_name": "  "},  # blank model_name
+            None,  # section missing
+        ],
+    )
+    def test_incomplete_config_disabled(monkeypatch, settings):
+        _set_access(monkeypatch, enrolled=True, staff=False)
+        course = FakeCourse(ai_assistant=settings)
+>       assert AIAssistantTab.is_enabled(course, FakeUser()) is False
+E       assert True is False
+E        +  where True = is_enabled(<tests.test_tab_enablement.FakeCourse object at 0x7fba4f951350>, <tests.test_tab_enablement.FakeUser object at 0x7fba4f952250>)
+E        +    where is_enabled = AIAssistantTab.is_enabled
+E        +    and   <tests.test_tab_enablement.FakeUser object at 0x7fba4f952250> = FakeUser()
+
+tests/test_tab_enablement.py:104: AssertionError
+__________________ test_incomplete_config_disabled[settings3] __________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fba4f955050>
+settings = {'base_url': 'https://gateway.example.com/v1', 'model_name': '  '}
+
+    @pytest.mark.parametrize(
+        "settings",
+        [
+            {"model_name": "provider-model-id"},  # missing base_url
+            {"base_url": "https://gateway.example.com/v1"},  # missing model_name
+            {"base_url": "   ", "model_name": "provider-model-id"},  # blank base_url
+            {"base_url": "https://gateway.example.com/v1", "model_name": "  "},  # blank model_name
+            None,  # section missing
+        ],
+    )
+    def test_incomplete_config_disabled(monkeypatch, settings):
+        _set_access(monkeypatch, enrolled=True, staff=False)
+        course = FakeCourse(ai_assistant=settings)
+>       assert AIAssistantTab.is_enabled(course, FakeUser()) is False
+E       assert True is False
+E        +  where True = is_enabled(<tests.test_tab_enablement.FakeCourse object at 0x7fba4f7f4a50>, <tests.test_tab_enablement.FakeUser object at 0x7fba4f7f5250>)
+E        +    where is_enabled = AIAssistantTab.is_enabled
+E        +    and   <tests.test_tab_enablement.FakeUser object at 0x7fba4f7f5250> = FakeUser()
+
+tests/test_tab_enablement.py:104: AssertionError
+____________________ test_incomplete_config_disabled[None] _____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fba4f82d850>
+settings = None
+
+    @pytest.mark.parametrize(
+        "settings",
+        [
+            {"model_name": "provider-model-id"},  # missing base_url
+            {"base_url": "https://gateway.example.com/v1"},  # missing model_name
+            {"base_url": "   ", "model_name": "provider-model-id"},  # blank base_url
+            {"base_url": "https://gateway.example.com/v1", "model_name": "  "},  # blank model_name
+            None,  # section missing
+        ],
+    )
+    def test_incomplete_config_disabled(monkeypatch, settings):
+        _set_access(monkeypatch, enrolled=True, staff=False)
+        course = FakeCourse(ai_assistant=settings)
+>       assert AIAssistantTab.is_enabled(course, FakeUser()) is False
+E       assert True is False
+E        +  where True = is_enabled(<tests.test_tab_enablement.FakeCourse object at 0x7fba4f82f550>, <tests.test_tab_enablement.FakeUser object at 0x7fba4f82d090>)
+E        +    where is_enabled = AIAssistantTab.is_enabled
+E        +    and   <tests.test_tab_enablement.FakeUser object at 0x7fba4f82d090> = FakeUser()
+
+tests/test_tab_enablement.py:104: AssertionError
+______________________ test_missing_section_key_disabled _______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fba4f828cd0>
+
+    def test_missing_section_key_disabled(monkeypatch):
+        _set_access(monkeypatch, enrolled=True, staff=False)
+        course = FakeCourse(other_course_settings={})
+>       assert AIAssistantTab.is_enabled(course, FakeUser()) is False
+E       assert True is False
+E        +  where True = is_enabled(<tests.test_tab_enablement.FakeCourse object at 0x7fba4f828850>, <tests.test_tab_enablement.FakeUser object at 0x7fba4f828ad0>)
+E        +    where is_enabled = AIAssistantTab.is_enabled
+E        +    and   <tests.test_tab_enablement.FakeUser object at 0x7fba4f828ad0> = FakeUser()
+
+tests/test_tab_enablement.py:110: AssertionError
+__________________ test_malformed_config_disabled[settings0] ___________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fba4f8372d0>
+settings = {'base_url': 123, 'model_name': 'provider-model-id'}
+
+    @pytest.mark.parametrize(
+        "settings",
+        [
+            {"base_url": 123, "model_name": "provider-model-id"},  # wrong type
+            {"base_url": "https://gateway.example.com/v1", "model_name": 123},  # wrong type
+            {"base_url": "ftp://gateway.example.com/v1", "model_name": "provider-model-id"},  # non-http(s)
+            {
+                "base_url": "https://gateway.example.com/v1",
+                "model_name": "provider-model-id",
+                "max_tokens": 0,
+            },  # out of range
+            {
+                "base_url": "https://gateway.example.com/v1",
+                "model_name": "provider-model-id",
+                "include_course_overview": 1,
+            },  # wrong type
+        ],
+    )
+    def test_malformed_config_disabled(monkeypatch, settings):
+        _set_access(monkeypatch, enrolled=True, staff=False)
+        course = FakeCourse(ai_assistant=settings)
+>       assert AIAssistantTab.is_enabled(course, FakeUser()) is False
+E       assert True is False
+E        +  where True = is_enabled(<tests.test_tab_enablement.FakeCourse object at 0x7fba4f836290>, <tests.test_tab_enablement.FakeUser object at 0x7fba4f837490>)
+E        +    where is_enabled = AIAssistantTab.is_enabled
+E        +    and   <tests.test_tab_enablement.FakeUser object at 0x7fba4f837490> = FakeUser()
+
+tests/test_tab_enablement.py:134: AssertionError
+__________________ test_malformed_config_disabled[settings1] ___________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fba4f7f4d10>
+settings = {'base_url': 'https://gateway.example.com/v1', 'model_name': 123}
+
+    @pytest.mark.parametrize(
+        "settings",
+        [
+            {"base_url": 123, "model_name": "provider-model-id"},  # wrong type
+            {"base_url": "https://gateway.example.com/v1", "model_name": 123},  # wrong type
+            {"base_url": "ftp://gateway.example.com/v1", "model_name": "provider-model-id"},  # non-http(s)
+            {
+                "base_url": "https://gateway.example.com/v1",
+                "model_name": "provider-model-id",
+                "max_tokens": 0,
+            },  # out of range
+            {
+                "base_url": "https://gateway.example.com/v1",
+                "model_name": "provider-model-id",
+                "include_course_overview": 1,
+            },  # wrong type
+        ],
+    )
+    def test_malformed_config_disabled(monkeypatch, settings):
+        _set_access(monkeypatch, enrolled=True, staff=False)
+        course = FakeCourse(ai_assistant=settings)
+>       assert AIAssistantTab.is_enabled(course, FakeUser()) is False
+E       assert True is False
+E        +  where True = is_enabled(<tests.test_tab_enablement.FakeCourse object at 0x7fba4f7f4bd0>, <tests.test_tab_enablement.FakeUser object at 0x7fba4f7f4950>)
+E        +    where is_enabled = AIAssistantTab.is_enabled
+E        +    and   <tests.test_tab_enablement.FakeUser object at 0x7fba4f7f4950> = FakeUser()
+
+tests/test_tab_enablement.py:134: AssertionError
+__________________ test_malformed_config_disabled[settings2] ___________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fba4f76b4d0>
+settings = {'base_url': 'ftp://gateway.example.com/v1', 'model_name': 'provider-model-id'}
+
+    @pytest.mark.parametrize(
+        "settings",
+        [
+            {"base_url": 123, "model_name": "provider-model-id"},  # wrong type
+            {"base_url": "https://gateway.example.com/v1", "model_name": 123},  # wrong type
+            {"base_url": "ftp://gateway.example.com/v1", "model_name": "provider-model-id"},  # non-http(s)
+            {
+                "base_url": "https://gateway.example.com/v1",
+                "model_name": "provider-model-id",
+                "max_tokens": 0,
+            },  # out of range
+            {
+                "base_url": "https://gateway.example.com/v1",
+                "model_name": "provider-model-id",
+                "include_course_overview": 1,
+            },  # wrong type
+        ],
+    )
+    def test_malformed_config_disabled(monkeypatch, settings):
+        _set_access(monkeypatch, enrolled=True, staff=False)
+        course = FakeCourse(ai_assistant=settings)
+>       assert AIAssistantTab.is_enabled(course, FakeUser()) is False
+E       assert True is False
+E        +  where True = is_enabled(<tests.test_tab_enablement.FakeCourse object at 0x7fba4f937b10>, <tests.test_tab_enablement.FakeUser object at 0x7fba4f76b650>)
+E        +    where is_enabled = AIAssistantTab.is_enabled
+E        +    and   <tests.test_tab_enablement.FakeUser object at 0x7fba4f76b650> = FakeUser()
+
+tests/test_tab_enablement.py:134: AssertionError
+__________________ test_malformed_config_disabled[settings3] ___________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fba4f830490>
+settings = {'base_url': 'https://gateway.example.com/v1', 'model_name': 'provider-model-id', 'max_tokens': 0}
+
+    @pytest.mark.parametrize(
+        "settings",
+        [
+            {"base_url": 123, "model_name": "provider-model-id"},  # wrong type
+            {"base_url": "https://gateway.example.com/v1", "model_name": 123},  # wrong type
+            {"base_url": "ftp://gateway.example.com/v1", "model_name": "provider-model-id"},  # non-http(s)
+            {
+                "base_url": "https://gateway.example.com/v1",
+                "model_name": "provider-model-id",
+                "max_tokens": 0,
+            },  # out of range
+            {
+                "base_url": "https://gateway.example.com/v1",
+                "model_name": "provider-model-id",
+                "include_course_overview": 1,
+            },  # wrong type
+        ],
+    )
+    def test_malformed_config_disabled(monkeypatch, settings):
+        _set_access(monkeypatch, enrolled=True, staff=False)
+        course = FakeCourse(ai_assistant=settings)
+>       assert AIAssistantTab.is_enabled(course, FakeUser()) is False
+E       assert True is False
+E        +  where True = is_enabled(<tests.test_tab_enablement.FakeCourse object at 0x7fba4f8311d0>, <tests.test_tab_enablement.FakeUser object at 0x7fba4f832250>)
+E        +    where is_enabled = AIAssistantTab.is_enabled
+E        +    and   <tests.test_tab_enablement.FakeUser object at 0x7fba4f832250> = FakeUser()
+
+tests/test_tab_enablement.py:134: AssertionError
+__________________ test_malformed_config_disabled[settings4] ___________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fba4f8348d0>
+settings = {'base_url': 'https://gateway.example.com/v1', 'model_name': 'provider-model-id', 'include_course_overview': 1}
+
+    @pytest.mark.parametrize(
+        "settings",
+        [
+            {"base_url": 123, "model_name": "provider-model-id"},  # wrong type
+            {"base_url": "https://gateway.example.com/v1", "model_name": 123},  # wrong type
+            {"base_url": "ftp://gateway.example.com/v1", "model_name": "provider-model-id"},  # non-http(s)
+            {
+                "base_url": "https://gateway.example.com/v1",
+                "model_name": "provider-model-id",
+                "max_tokens": 0,
+            },  # out of range
+            {
+                "base_url": "https://gateway.example.com/v1",
+                "model_name": "provider-model-id",
+                "include_course_overview": 1,
+            },  # wrong type
+        ],
+    )
+    def test_malformed_config_disabled(monkeypatch, settings):
+        _set_access(monkeypatch, enrolled=True, staff=False)
+        course = FakeCourse(ai_assistant=settings)
+>       assert AIAssistantTab.is_enabled(course, FakeUser()) is False
+E       assert True is False
+E        +  where True = is_enabled(<tests.test_tab_enablement.FakeCourse object at 0x7fba4f7eef50>, <tests.test_tab_enablement.FakeUser object at 0x7fba4f76a450>)
+E        +    where is_enabled = AIAssistantTab.is_enabled
+E        +    and   <tests.test_tab_enablement.FakeUser object at 0x7fba4f76a450> = FakeUser()
+
+tests/test_tab_enablement.py:134: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_tab_enablement.py::test_anonymous_complete_disabled - asser...
+FAILED tests/test_tab_enablement.py::test_unauthenticated_complete_disabled
+FAILED tests/test_tab_enablement.py::test_unenrolled_nonstaff_complete_disabled
+FAILED tests/test_tab_enablement.py::test_incomplete_config_disabled[settings0]
+FAILED tests/test_tab_enablement.py::test_incomplete_config_disabled[settings1]
+FAILED tests/test_tab_enablement.py::test_incomplete_config_disabled[settings2]
+FAILED tests/test_tab_enablement.py::test_incomplete_config_disabled[settings3]
+FAILED tests/test_tab_enablement.py::test_incomplete_config_disabled[None] - ...
+FAILED tests/test_tab_enablement.py::test_missing_section_key_disabled - asse...
+FAILED tests/test_tab_enablement.py::test_malformed_config_disabled[settings0]
+FAILED tests/test_tab_enablement.py::test_malformed_config_disabled[settings1]
+FAILED tests/test_tab_enablement.py::test_malformed_config_disabled[settings2]
+FAILED tests/test_tab_enablement.py::test_malformed_config_disabled[settings3]
+FAILED tests/test_tab_enablement.py::test_malformed_config_disabled[settings4]
+14 failed, 2 passed in 0.11s
