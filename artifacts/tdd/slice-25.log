@@ -1,0 +1,73 @@
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+___________________________ test_scan_script_exists ____________________________
+
+    def test_scan_script_exists():
+>       assert SCAN.is_file(), "scripts/independence_scan.py is missing"
+E       AssertionError: scripts/independence_scan.py is missing
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/workspace/scripts/independence_scan.py').is_file
+
+tests/test_independence.py:36: AssertionError
+______________________ test_documented_command_wires_scan ______________________
+
+    def test_documented_command_wires_scan():
+        text = TEST_SH.read_text(encoding="utf-8")
+>       assert "independence_scan.py" in text, (
+            "scripts/test.sh must run the independence scan"
+        )
+E       AssertionError: scripts/test.sh must run the independence scan
+E       assert 'independence_scan.py' in '#!/usr/bin/env bash\n# Single documented test command: reproduces the whole suite from a clean\n# checkout using publ...im)"\n./scripts/test-package.sh\n\necho "==> DOM suite (mcr.microsoft.com/playwright/python)"\n./scripts/test-dom.sh\n'
+
+tests/test_independence.py:41: AssertionError
+____________ test_scan_covers_shipped_and_test_source_and_metadata _____________
+
+    def test_scan_covers_shipped_and_test_source_and_metadata():
+>       text = SCAN.read_text(encoding="utf-8")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_independence.py:47: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.11/pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/workspace/scripts/independence_scan.py'), mode = 'r'
+buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/workspace/scripts/independence_scan.py'
+
+/usr/local/lib/python3.11/pathlib.py:1044: FileNotFoundError
+______________________ test_scan_passes_on_this_checkout _______________________
+
+    def test_scan_passes_on_this_checkout():
+        result = _run_scan()
+>       assert result.returncode == 0, (
+            f"independence scan failed:\n{result.stderr}\n{result.stdout}"
+        )
+E       AssertionError: independence scan failed:
+E         /usr/local/bin/python: can't open file '/workspace/scripts/independence_scan.py': [Errno 2] No such file or directory
+E         
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/usr/local/bin/python', '/workspace/scripts/independence_scan.py'], returncode=2, stdout='', s...sr/local/bin/python: can't open file '/workspace/scripts/independence_scan.py': [Errno 2] No such file or directory\n").returncode
+
+tests/test_independence.py:59: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_independence.py::test_scan_script_exists - AssertionError: ...
+FAILED tests/test_independence.py::test_documented_command_wires_scan - Asser...
+FAILED tests/test_independence.py::test_scan_covers_shipped_and_test_source_and_metadata
+FAILED tests/test_independence.py::test_scan_passes_on_this_checkout - Assert...
+4 failed in 0.16s

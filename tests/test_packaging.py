@@ -6,9 +6,11 @@ edx-platform:
 - distribution name and Python requirement;
 - the ``openedx.course_tab`` entry point ``ai_assistant``;
 - the ``lms.djangoapp`` entry point ``openedx_ai_assistant``;
-- package data for templates / static / migrations;
-- no ``chatgpt-xblock`` / ``chatgptxblock`` dependency, import, or vendored
-  ``ai_endpoint`` module.
+- package data for templates / static / migrations.
+
+The independence/forbidden-dependency scan lives in slice 25
+(``scripts/independence_scan.py`` + ``tests/test_independence.py``); it
+supersedes the earlier inline forbidden-string checks that used to live here.
 """
 
 from __future__ import annotations
@@ -20,9 +22,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE_DIR = ROOT / "openedx_ai_assistant"
 PYPROJECT = ROOT / "pyproject.toml"
-
-FORBIDDEN_DEP_SUBSTRINGS = ("chatgpt-xblock", "chatgptxblock")
-FORBIDDEN_SOURCE_SUBSTRINGS = ("chatgptxblock", "ai_endpoint")
 
 
 def _load_pyproject() -> dict:
@@ -70,34 +69,10 @@ def test_expected_dependencies_declared():
     assert "openai" in dependencies
 
 
-def test_no_forbidden_dependency():
-    data = _load_pyproject()
-    dependencies = list(data["project"].get("dependencies", []))
-    for group in data["project"].get("optional-dependencies", {}).values():
-        dependencies.extend(group)
-    for dependency in dependencies:
-        lowered = dependency.lower()
-        for forbidden in FORBIDDEN_DEP_SUBSTRINGS:
-            assert forbidden not in lowered, f"forbidden dependency: {dependency}"
-
-
 def test_package_skeleton_exists():
     assert PACKAGE_DIR.is_dir(), "openedx_ai_assistant package directory is missing"
     for module in ("__init__.py", "apps.py", "tabs.py"):
         assert (PACKAGE_DIR / module).is_file(), f"missing package module {module}"
-
-
-def test_no_forbidden_import_or_vendored_module():
-    assert PACKAGE_DIR.is_dir(), "openedx_ai_assistant package directory is missing"
-    python_files = sorted(PACKAGE_DIR.rglob("*.py"))
-    assert python_files, "no Python modules found in openedx_ai_assistant/"
-    for path in python_files:
-        source = path.read_text(encoding="utf-8").lower()
-        for forbidden in FORBIDDEN_SOURCE_SUBSTRINGS:
-            assert forbidden not in source, f"{forbidden!r} found in {path}"
-    assert not (PACKAGE_DIR / "ai_endpoint.py").exists(), (
-        "vendored ai_endpoint.py must not exist"
-    )
 
 
 def test_entry_point_targets_importable():

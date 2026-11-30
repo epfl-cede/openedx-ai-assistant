@@ -6,9 +6,9 @@ Observable behavior under test (SPEC section 2/9, plan section 6 row 11):
   input=text)`` before completion and blocks flagged input with a specific
   learner-safe error;
 - a gateway with its ``/moderations`` endpoint disabled fails open exactly as
-  the reference does (chatgptxblock.py moderation block: the gateway rejects
-  the request with HTTP 403 / "passthrough disabled", which the OpenAI SDK
-  raises as ``PermissionDeniedError``) and completion still runs;
+  the behavioral reference does (its moderation guardrail: the gateway
+  rejects the request with HTTP 403 / "passthrough disabled", which the
+  OpenAI SDK raises as ``PermissionDeniedError``) and completion still runs;
 - every other moderation failure (authentication, timeout, connection,
   rate-limit, malformed response) becomes the stable ``ProviderError``;
 - ``conversations.chat`` runs moderation before completion and, on flagged

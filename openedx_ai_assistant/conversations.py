@@ -29,8 +29,9 @@ from openedx_ai_assistant import lms
 from openedx_ai_assistant.models import Conversation, ConversationMessage
 from openedx_ai_assistant.providers import to_provider_error
 
-# Public course-overview bounds (SPEC section 4 / plan section 4.2). The
-# reference constants are ported, not imported, from chatgpt-xblock.
+# Public course-overview bounds (SPEC section 4 / plan section 4.2). These
+# constants are owned by this package and ported from the behavioral
+# reference, never imported from an upstream dependency.
 COURSE_OVERVIEW_MAX_CHARS = 2500
 COURSE_OVERVIEW_MAX_CHAPTERS = 30
 COURSE_OVERVIEW_MAX_SUBSECTIONS = 12

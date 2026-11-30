@@ -19,7 +19,7 @@ docker run --rm \
   -v "$(pwd)":/workspace \
   -w /workspace \
   python:3.11-slim \
-  bash -c 'python -m pip install --no-cache-dir -e ".[test]" && python -m pytest'
+  bash -c 'python -m pip install --no-cache-dir -e ".[test]" && python scripts/independence_scan.py && python -m pytest'
 
 echo "==> Packaging build + fresh install (python:3.11-slim)"
 ./scripts/test-package.sh

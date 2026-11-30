@@ -10,7 +10,7 @@ Client construction is observable and performs no network I/O:
 - ``timeout=30`` and ``max_retries=0`` are fixed (SPEC section 4);
 - a missing/placeholder API key is already normalized to ``""`` by
   ``configuration.validate_ai_assistant``; it is passed to the SDK as the
-  conventional ``"EMPTY"`` sentinel, matching the reference XBlock's
+  conventional ``"EMPTY"`` sentinel, matching the behavioral reference's
   ``get_openai_client`` behavior (the OpenAI 1.x/2.x SDK refuses a literal
   empty ``api_key`` — SPEC section 3).
 
@@ -23,8 +23,8 @@ from openai import PermissionDeniedError, OpenAI
 
 PROVIDER_TIMEOUT_SECONDS = 30
 PROVIDER_MAX_RETRIES = 0
-# Conventional sentinel for network-authenticated gateways (reference XBlock:
-# ``api_key or "EMPTY"``).
+# Conventional sentinel for network-authenticated gateways (behavioral
+# reference: ``api_key or "EMPTY"``).
 EMPTY_API_KEY = "EMPTY"
 # Fixed learner-safe error text: intentionally free of exception classes,
 # provider bodies, endpoints, keys, and stack traces (SPEC section 10).
@@ -32,7 +32,7 @@ PROVIDER_ERROR_MESSAGE = (
     "The AI assistant is temporarily unavailable. Please try again later."
 )
 # Fixed learner-safe blocked-input message for moderation-flagged input
-# (reference XBlock moderation block).
+# (matching the behavioral reference moderation guardrail).
 FLAGGED_INPUT_MESSAGE = (
     "Your question may contain disallowed content. Please revise your question."
 )

@@ -6,7 +6,7 @@ row 8): ``AssistantProvider`` builds the OpenAI 1.x client from the validated
 30 s timeout, ``max_retries=0``, and ``max_tokens`` — all observable through
 the constructed SDK client / completion request, never a real network call.
 
-The empty-key case follows the reference XBlock's ``get_openai_client``
+The empty-key case follows the behavioral reference's ``get_openai_client``
 behavior: a missing/placeholder key (already normalized to ``""`` by
 ``configuration.validate_ai_assistant``) is passed to the SDK as the
 conventional ``"EMPTY"`` sentinel, because the OpenAI 1.x/2.x SDK refuses
