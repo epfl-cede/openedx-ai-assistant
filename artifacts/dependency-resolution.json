@@ -1,0 +1,21 @@
+{
+  "schema": "openedx-ai-assistant.dependency-resolution",
+  "edx_platform_sha": "83d5f8ad8406100c592860326a9b41d0d1ab5933",
+  "base_requirements_path": "requirements/edx/base.txt",
+  "openai_declared": "openai>=1,<3",
+  "openai_base_pin": "openai==0.28.1",
+  "plugin_dependencies": [
+    "Django>=5.2,<5.3",
+    "openai>=1,<3",
+    "edx-django-utils>=8.0,<9",
+    "edx-opaque-keys[django]>=3.0,<4",
+    "web-fragments>=3.1,<4"
+  ],
+  "proof": {
+    "other_dependencies_resolve_with_base_pins": true,
+    "openai_conflict_detected": true,
+    "conflicts": [
+      "openai"
+    ]
+  }
+}

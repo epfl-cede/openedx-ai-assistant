@@ -21,6 +21,9 @@ docker run --rm \
   python:3.11-slim \
   bash -c 'python -m pip install --no-cache-dir -e ".[test]" && python scripts/independence_scan.py && python -m pytest'
 
+echo "==> Dependency resolution vs requirements/edx/base.txt (python:3.11-slim)"
+./scripts/test-deps.sh
+
 echo "==> Packaging build + fresh install (python:3.11-slim)"
 ./scripts/test-package.sh
 

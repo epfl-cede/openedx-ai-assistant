@@ -1,0 +1,78 @@
+FFF.FF                                                                   [100%]
+=================================== FAILURES ===================================
+_________________________ test_resolver_script_exists __________________________
+
+    def test_resolver_script_exists():
+>       assert RESOLVER.is_file(), "scripts/dependency_resolver.py is missing"
+E       AssertionError: scripts/dependency_resolver.py is missing
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/workspace/scripts/dependency_resolver.py').is_file
+
+tests/test_dependency_resolution.py:29: AssertionError
+_______________ test_deps_stage_script_exists_and_is_executable ________________
+
+    def test_deps_stage_script_exists_and_is_executable():
+>       assert DEPS_SH.is_file(), "scripts/test-deps.sh is missing"
+E       AssertionError: scripts/test-deps.sh is missing
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/workspace/scripts/test-deps.sh').is_file
+
+tests/test_dependency_resolution.py:33: AssertionError
+___________________ test_documented_command_wires_deps_stage ___________________
+
+    def test_documented_command_wires_deps_stage():
+>       assert "test-deps.sh" in TEST_SH.read_text(encoding="utf-8"), (
+            "scripts/test.sh must run the dependency-resolution stage"
+        )
+E       AssertionError: scripts/test.sh must run the dependency-resolution stage
+E       assert 'test-deps.sh' in '#!/usr/bin/env bash\n# Single documented test command: reproduces the whole suite from a clean\n# checkout using publ...im)"\n./scripts/test-package.sh\n\necho "==> DOM suite (mcr.microsoft.com/playwright/python)"\n./scripts/test-dom.sh\n'
+E        +  where '#!/usr/bin/env bash\n# Single documented test command: reproduces the whole suite from a clean\n# checkout using publ...im)"\n./scripts/test-package.sh\n\necho "==> DOM suite (mcr.microsoft.com/playwright/python)"\n./scripts/test-dom.sh\n' = read_text(encoding='utf-8')
+E        +    where read_text = PosixPath('/workspace/scripts/test.sh').read_text
+
+tests/test_dependency_resolution.py:40: AssertionError
+______________ test_resolver_encodes_single_openai_conflict_check ______________
+
+    def test_resolver_encodes_single_openai_conflict_check():
+>       text = RESOLVER.read_text(encoding="utf-8")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_dependency_resolution.py:53: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.11/pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/workspace/scripts/dependency_resolver.py'), mode = 'r'
+buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/workspace/scripts/dependency_resolver.py'
+
+/usr/local/lib/python3.11/pathlib.py:1044: FileNotFoundError
+_________ test_resolver_base_pin_parser_keeps_openai_and_drops_extras __________
+
+    def test_resolver_base_pin_parser_keeps_openai_and_drops_extras():
+        sys.path.insert(0, str(ROOT / "scripts"))
+>       from dependency_resolver import parse_base_pins
+E       ModuleNotFoundError: No module named 'dependency_resolver'
+
+tests/test_dependency_resolution.py:60: ModuleNotFoundError
+=========================== short test summary info ============================
+FAILED tests/test_dependency_resolution.py::test_resolver_script_exists - Ass...
+FAILED tests/test_dependency_resolution.py::test_deps_stage_script_exists_and_is_executable
+FAILED tests/test_dependency_resolution.py::test_documented_command_wires_deps_stage
+FAILED tests/test_dependency_resolution.py::test_resolver_encodes_single_openai_conflict_check
+FAILED tests/test_dependency_resolution.py::test_resolver_base_pin_parser_keeps_openai_and_drops_extras
+5 failed, 1 passed in 0.15s
