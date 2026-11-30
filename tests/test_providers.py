@@ -16,6 +16,8 @@ behavior shown by the reference").
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import pytest
 
 import openedx_ai_assistant.providers as providers
@@ -48,7 +50,9 @@ class RecordingCompletions:
 
     def create(self, **kwargs):
         self.calls.append(kwargs)
-        return {"choices": [{"message": {"content": "fake"}}]}
+        return SimpleNamespace(
+            choices=[SimpleNamespace(message=SimpleNamespace(content="fake"))]
+        )
 
 
 class RecordingChat:
@@ -125,12 +129,14 @@ def test_complete_forwards_model_messages_and_max_tokens(recording_openai):
     provider = AssistantProvider(_config(max_tokens=500))
     messages = [{"role": "user", "content": "hello"}]
 
-    provider.complete(messages)
+    result = provider.complete(messages)
 
     create_kwargs = _last_client().chat.completions.calls[0]
     assert create_kwargs["model"] == MODEL_NAME
     assert create_kwargs["messages"] == messages
     assert create_kwargs["max_tokens"] == 500
+    # The adapter maps the SDK response back to plain assistant text.
+    assert result == "fake"
 
 
 def test_complete_uses_configured_max_tokens(recording_openai):

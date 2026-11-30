@@ -4,12 +4,18 @@ The package-owned HTTP views call into this module; it owns persistence,
 limits, prompt construction, and provider orchestration. It reads only from
 the package's own models (server truth) and never imports edx-platform.
 
-This slice establishes ``history``: the stored messages for ``(user,
-course_key)`` returned in ascending ``seq`` order as plain dicts. Later slices
-add ``chat``/``reset`` and the bounded-history cap.
+``history`` returns the stored messages for ``(user, course_key)`` in
+ascending ``seq`` order as plain dicts. ``chat`` runs one assistant turn
+(moderation before completion) and, on success, persists exactly the new user
+and assistant messages via the two-phase commit strategy (plan section 4.3).
+The provider call always happens outside any database transaction; the
+per-conversation head lock is acquired only inside the short commit phase
+after the provider has returned.
 """
 
-from openedx_ai_assistant.models import ConversationMessage
+from django.db import IntegrityError, transaction
+
+from openedx_ai_assistant.models import Conversation, ConversationMessage
 
 
 def history(user, course_key):
@@ -27,3 +33,64 @@ def history(user, course_key):
         {"role": message.role, "content": message.content}
         for message in messages
     ]
+
+
+def chat(user, course_key, question, provider=None):
+    """Run one assistant turn and persist exactly the user+assistant messages.
+
+    The provider (injected by the HTTP view, faked in tests) is called with
+    moderation first and completion second, both **outside** any database
+    transaction. Only after a successful provider call do we enter the short
+    commit phase that assigns the next sequence numbers under the
+    per-conversation head lock (plan section 4.3). On provider failure the
+    exception propagates before the commit phase, so nothing is persisted.
+    """
+    # Provider phase (no transaction open): moderation before completion.
+    provider.moderate(question)
+    assistant_text = provider.complete([{"role": "user", "content": question}])
+
+    # Commit phase: short atomic block that locks the head and appends two
+    # strictly-increasing rows. Never spans the provider call.
+    _append_turn(user, course_key, question, assistant_text)
+    return assistant_text
+
+
+def _append_turn(user, course_key, question, assistant_text):
+    """Append one user+assistant turn under the commit-phase head lock.
+
+    ``get_or_create`` resolves the first-write race on the unique
+    ``(user, course_key)`` head row; a single ``IntegrityError`` retry re-runs
+    the ``select_for_update`` acquisition once the row exists. Sequence
+    assignment happens only here, inside the locked atomic block, so the
+    ``(user, course_key, seq)`` unique index is the lost-update invariant.
+    """
+    for _attempt in range(2):
+        try:
+            with transaction.atomic():
+                conversation, _created = (
+                    Conversation.objects.select_for_update().get_or_create(
+                        user=user, course_key=course_key
+                    )
+                )
+                seq = conversation.next_seq
+                ConversationMessage.objects.create(
+                    user=user,
+                    course_key=course_key,
+                    seq=seq,
+                    role=ConversationMessage.ROLE_USER,
+                    content=question,
+                )
+                ConversationMessage.objects.create(
+                    user=user,
+                    course_key=course_key,
+                    seq=seq + 1,
+                    role=ConversationMessage.ROLE_ASSISTANT,
+                    content=assistant_text,
+                )
+                conversation.next_seq = seq + 2
+                conversation.save(update_fields=["next_seq"])
+            return
+        except IntegrityError:
+            # Unique head-row race on first write; retry once.
+            continue
+    raise RuntimeError("could not persist the conversation turn")

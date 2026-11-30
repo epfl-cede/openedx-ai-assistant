@@ -59,13 +59,16 @@ class AssistantProvider:
         raise NotImplementedError
 
     def complete(self, messages):
-        """Run a chat completion for ``messages``.
+        """Run a chat completion for ``messages`` and return the reply text.
 
-        Forwards the configured model and ``max_tokens``. Stable error mapping
-        arrives in a later slice.
+        Forwards the configured model and ``max_tokens``. The SDK response is
+        mapped to the assistant content here so ``conversations`` never sees
+        the provider response shape. Stable error mapping arrives in a later
+        slice.
         """
-        return self._client.chat.completions.create(
+        response = self._client.chat.completions.create(
             model=self._configuration.model_name,
             messages=messages,
             max_tokens=self._configuration.max_tokens,
         )
+        return response.choices[0].message.content
