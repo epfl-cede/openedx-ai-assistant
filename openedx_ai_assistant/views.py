@@ -1,0 +1,108 @@
+"""Thin, authorized, course-scoped JSON views.
+
+The ``ask`` view owns HTTP concerns only (SPEC section 6 / plan section 5):
+
+- parse the course key from the URL with ``CourseKey.from_string`` (never from
+  the request body);
+- authorize with ``access.authorize`` (anonymous/unenrolled/cross-course/non-
+  staff -> 404);
+- parse and validate the JSON ``{question}`` body (malformed JSON and blank /
+  oversized / non-string questions -> 400 with a fixed safe message);
+- resolve the validated course ``Configuration`` and build the real
+  ``AssistantProvider``, then delegate to ``conversations.chat``;
+- return ``{"answer": ...}`` on success or a stable learner-safe error on
+  provider failure.
+
+The provider SDK itself never appears here beyond constructing the package-
+owned provider (SPEC section 6: provider SDK stays out of views and JS). CSRF
+is enforced by Django's ``CsrfViewMiddleware``; there is deliberately no
+``@csrf_exempt`` on these endpoints.
+"""
+
+from __future__ import annotations
+
+import json
+
+from django.http import Http404, JsonResponse
+from django.views.decorators.http import require_POST
+from opaque_keys.edx.keys import CourseKey
+
+from openedx_ai_assistant import access
+from openedx_ai_assistant.configuration import (
+    IncompleteConfiguration,
+    MalformedConfiguration,
+    resolve,
+)
+from openedx_ai_assistant.conversations import (
+    INVALID_QUESTION_MESSAGE,
+    InvalidQuestionError,
+    chat,
+    validate_question,
+)
+from openedx_ai_assistant.providers import (
+    FLAGGED_INPUT_MESSAGE,
+    PROVIDER_ERROR_MESSAGE,
+    AssistantProvider,
+    FlaggedInputError,
+    ProviderError,
+)
+
+# Fixed, learner-safe error text. These never contain exception classes,
+# provider bodies, endpoints, keys, or stack traces (SPEC section 10).
+NOT_CONFIGURED_MESSAGE = "The AI assistant is not configured for this course."
+CONFIGURATION_ERROR_MESSAGE = "The AI assistant is not available for this course."
+INVALID_JSON_MESSAGE = "Invalid JSON body."
+
+__all__ = ["ask"]
+
+
+def _course_key_or_404(course_key_string):
+    """Parse the URL course key; malformed keys are indistinguishable from 404."""
+    try:
+        return CourseKey.from_string(course_key_string)
+    except Exception:  # noqa: BLE001 - invalid URL key is simply not found
+        raise Http404() from None
+
+
+@require_POST
+def ask(request, course_key_string):
+    """Handle one ``ask`` request for the URL course key."""
+    course_key = _course_key_or_404(course_key_string)
+    access.authorize(request.user, course_key)
+
+    try:
+        body = json.loads(request.body.decode("utf-8") or "{}")
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse({"error": INVALID_JSON_MESSAGE}, status=400)
+
+    if not isinstance(body, dict):
+        return JsonResponse({"error": INVALID_JSON_MESSAGE}, status=400)
+
+    try:
+        question = validate_question(body.get("question"))
+    except InvalidQuestionError:
+        return JsonResponse({"error": INVALID_QUESTION_MESSAGE}, status=400)
+
+    try:
+        configuration = resolve(course_key)
+    except IncompleteConfiguration:
+        return JsonResponse({"error": NOT_CONFIGURED_MESSAGE}, status=404)
+    except MalformedConfiguration:
+        return JsonResponse({"error": CONFIGURATION_ERROR_MESSAGE}, status=400)
+
+    provider = AssistantProvider(configuration)
+
+    try:
+        answer = chat(
+            request.user,
+            course_key,
+            question,
+            provider=provider,
+            configuration=configuration,
+        )
+    except FlaggedInputError:
+        return JsonResponse({"error": FLAGGED_INPUT_MESSAGE}, status=400)
+    except ProviderError:
+        return JsonResponse({"error": PROVIDER_ERROR_MESSAGE}, status=502)
+
+    return JsonResponse({"answer": answer})

@@ -17,6 +17,17 @@ fake_lms.install()
 DEBUG = False
 SECRET_KEY = "openedx-ai-assistant-test-secret"
 ALLOWED_HOSTS = ["testserver"]
+ROOT_URLCONF = "tests.urls"
+
+# Minimal LMS-like middleware chain for the Django test-client slices: session
+# state for ``force_login``, CSRF enforcement (the ask/reset endpoints must not
+# be ``@csrf_exempt``; slice 15 asserts a tokenless POST is rejected), and the
+# auth middleware that populates ``request.user``.
+MIDDLEWARE = [
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+]
 
 # A real temp-file SQLite database (not ``:memory:``) so concurrent test
 # threads share one database file. ``transaction_mode="IMMEDIATE"`` makes
@@ -45,6 +56,7 @@ DATABASES = {
 INSTALLED_APPS = [
     "django.contrib.contenttypes",
     "django.contrib.auth",
+    "django.contrib.sessions",
     "openedx_ai_assistant",
 ]
 

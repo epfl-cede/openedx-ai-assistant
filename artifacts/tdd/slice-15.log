@@ -1,0 +1,20 @@
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+
+[notice] A new release of pip is available: 24.0 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+
+==================================== ERRORS ====================================
+______________________ ERROR collecting tests/test_ask.py ______________________
+ImportError while importing test module '/workspace/tests/test_ask.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_ask.py:39: in <module>
+    from openedx_ai_assistant.apps import AIAssistantConfig, COURSE_KEY_PATTERN
+E   ImportError: cannot import name 'COURSE_KEY_PATTERN' from 'openedx_ai_assistant.apps' (/workspace/openedx_ai_assistant/apps.py)
+=========================== short test summary info ============================
+ERROR tests/test_ask.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.88s

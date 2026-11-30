@@ -1,9 +1,10 @@
-"""Course Advanced Settings validation.
+"""Course Advanced Settings validation and resolution.
 
 The tab reads only ``other_course_settings["ai_assistant"]`` (SPEC section 3).
-This module owns the pure validation of that section: no LMS I/O, no
-SiteConfiguration / Django-settings / environment-variable / public-OpenAI
-fallback. ``resolve()`` (the course-block fetch) is a later slice.
+``validate_ai_assistant`` is the pure validation of that section: no LMS I/O,
+no SiteConfiguration / Django-settings / environment-variable / public-OpenAI
+fallback. ``resolve`` fetches the course block through the ``lms.py`` adapter
+and delegates to ``validate_ai_assistant`` for the HTTP views.
 
 Rules (SPEC section 3 / plan section 3), enforced exactly:
 
@@ -28,6 +29,8 @@ from dataclasses import dataclass
 from typing import Any
 from urllib.parse import urlsplit
 
+import openedx_ai_assistant.lms as lms
+
 PLACEHOLDER_API_KEY = "your-openai-api-key-here"
 DEFAULT_API_KEY = ""
 DEFAULT_MAX_TOKENS = 500
@@ -43,6 +46,7 @@ __all__ = [
     "Configuration",
     "IncompleteConfiguration",
     "MalformedConfiguration",
+    "resolve",
     "validate_ai_assistant",
 ]
 
@@ -146,6 +150,29 @@ def _include_course_overview(raw: dict[str, Any]) -> bool:
             "'include_course_overview' must be a boolean"
         )
     return value
+
+
+def resolve(course_key):
+    """Fetch the course block and validate its ``ai_assistant`` section.
+
+    Used by the HTTP views to build the provider configuration for one
+    URL-parsed course key. The course key is never read from a request body
+    (SPEC section 5). A missing course or an unusable ``other_course_settings``
+    is an incomplete configuration (learner-safe "not configured" outcome).
+    """
+    try:
+        course = lms.get_course(course_key)
+    except Exception as exc:  # noqa: BLE001 - resolve to a safe config error
+        raise IncompleteConfiguration("the course could not be loaded") from exc
+    if course is None:
+        raise IncompleteConfiguration("the course could not be loaded")
+
+    raw_settings = getattr(course, "other_course_settings", None) or {}
+    if not isinstance(raw_settings, dict):
+        raise IncompleteConfiguration(
+            "the 'other_course_settings' must be a JSON object"
+        )
+    return validate_ai_assistant(raw_settings.get("ai_assistant"))
 
 
 def validate_ai_assistant(raw: Any) -> Configuration:
