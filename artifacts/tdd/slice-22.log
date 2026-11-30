@@ -1,0 +1,135 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /usr/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 3 items
+
+tests_dom/test_dom_reset.py::test_new_conversation_control_exposes_accessible_confirmation FAILED [ 33%]
+tests_dom/test_dom_reset.py::test_cancel_keeps_history_and_sends_no_reset FAILED [ 66%]
+tests_dom/test_dom_reset.py::test_confirm_posts_reset_with_csrf_and_clears_to_empty FAILED [100%]
+
+=================================== FAILURES ===================================
+________ test_new_conversation_control_exposes_accessible_confirmation _________
+
+page = <Page url='http://127.0.0.1:36517/'>
+rendered_html = '\n\n\n\n<link rel="stylesheet" href="/static/openedx_ai_assistant/css/ai-assistant.css">\n<div\n    id="ai-assistant-...assistant/vendor/purify.min.js"></script>\n<script src="/static/openedx_ai_assistant/js/ai-assistant.js"></script>\n\n'
+
+    def test_new_conversation_control_exposes_accessible_confirmation(
+        page, rendered_html
+    ):
+        server = MockLMSServer(rendered_html, history_payload=HISTORY).start()
+        try:
+            _goto_ready(page, server)
+    
+            new_button = page.get_by_role("button", name="New conversation")
+>           assert new_button.count() == 1
+E           assert 0 == 1
+E            +  where 0 = count()
+E            +    where count = <Locator frame=<Frame name= url='http://127.0.0.1:36517/'> selector='internal:role=button[name="New conversation"i]'>.count
+
+tests_dom/test_dom_reset.py:45: AssertionError
+_________________ test_cancel_keeps_history_and_sends_no_reset _________________
+
+page = <Page url='http://127.0.0.1:35491/'>
+rendered_html = '\n\n\n\n<link rel="stylesheet" href="/static/openedx_ai_assistant/css/ai-assistant.css">\n<div\n    id="ai-assistant-...assistant/vendor/purify.min.js"></script>\n<script src="/static/openedx_ai_assistant/js/ai-assistant.js"></script>\n\n'
+
+    def test_cancel_keeps_history_and_sends_no_reset(page, rendered_html):
+        server = MockLMSServer(rendered_html, history_payload=HISTORY).start()
+        try:
+            _goto_ready(page, server)
+    
+>           page.get_by_role("button", name="New conversation").click()
+
+tests_dom/test_dom_reset.py:69: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/dist-packages/playwright/sync_api/_generated.py:15450: in click
+    self._sync(
+/usr/local/lib/python3.12/dist-packages/playwright/_impl/_locator.py:156: in click
+    return await self._frame.click(self._selector, strict=True, **params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/dist-packages/playwright/_impl/_frame.py:488: in click
+    await self._channel.send("click", locals_to_params(locals()))
+/usr/local/lib/python3.12/dist-packages/playwright/_impl/_connection.py:61: in send
+    return await self._connection.wrap_api_call(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl._connection.Connection object at 0x7f6a31b21160>
+cb = <function Channel.send.<locals>.<lambda> at 0x7f6a32037920>
+is_internal = False
+
+    async def wrap_api_call(
+        self, cb: Callable[[], Any], is_internal: bool = False
+    ) -> Any:
+        if self._api_zone.get():
+            return await cb()
+        task = asyncio.current_task(self._loop)
+        st: List[inspect.FrameInfo] = getattr(task, "__pw_stack__", inspect.stack())
+        parsed_st = _extract_stack_trace_information_from_stack(st, is_internal)
+        self._api_zone.set(parsed_st)
+        try:
+            return await cb()
+        except Exception as error:
+>           raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E           playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.
+E           Call log:
+E             - waiting for get_by_role("button", name="New conversation")
+
+/usr/local/lib/python3.12/dist-packages/playwright/_impl/_connection.py:528: TimeoutError
+____________ test_confirm_posts_reset_with_csrf_and_clears_to_empty ____________
+
+page = <Page url='http://127.0.0.1:41047/'>
+rendered_html = '\n\n\n\n<link rel="stylesheet" href="/static/openedx_ai_assistant/css/ai-assistant.css">\n<div\n    id="ai-assistant-...assistant/vendor/purify.min.js"></script>\n<script src="/static/openedx_ai_assistant/js/ai-assistant.js"></script>\n\n'
+
+    def test_confirm_posts_reset_with_csrf_and_clears_to_empty(page, rendered_html):
+        server = MockLMSServer(
+            rendered_html,
+            history_payload=HISTORY,
+            csrf_token="slice-22-csrf-token",
+        ).start()
+        try:
+            _goto_ready(page, server)
+    
+>           page.get_by_role("button", name="New conversation").click()
+
+tests_dom/test_dom_reset.py:91: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/dist-packages/playwright/sync_api/_generated.py:15450: in click
+    self._sync(
+/usr/local/lib/python3.12/dist-packages/playwright/_impl/_locator.py:156: in click
+    return await self._frame.click(self._selector, strict=True, **params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/dist-packages/playwright/_impl/_frame.py:488: in click
+    await self._channel.send("click", locals_to_params(locals()))
+/usr/local/lib/python3.12/dist-packages/playwright/_impl/_connection.py:61: in send
+    return await self._connection.wrap_api_call(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl._connection.Connection object at 0x7f6a31b21160>
+cb = <function Channel.send.<locals>.<lambda> at 0x7f6a32034900>
+is_internal = False
+
+    async def wrap_api_call(
+        self, cb: Callable[[], Any], is_internal: bool = False
+    ) -> Any:
+        if self._api_zone.get():
+            return await cb()
+        task = asyncio.current_task(self._loop)
+        st: List[inspect.FrameInfo] = getattr(task, "__pw_stack__", inspect.stack())
+        parsed_st = _extract_stack_trace_information_from_stack(st, is_internal)
+        self._api_zone.set(parsed_st)
+        try:
+            return await cb()
+        except Exception as error:
+>           raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E           playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.
+E           Call log:
+E             - waiting for get_by_role("button", name="New conversation")
+
+/usr/local/lib/python3.12/dist-packages/playwright/_impl/_connection.py:528: TimeoutError
+=========================== short test summary info ============================
+FAILED tests_dom/test_dom_reset.py::test_new_conversation_control_exposes_accessible_confirmation
+FAILED tests_dom/test_dom_reset.py::test_cancel_keeps_history_and_sends_no_reset
+FAILED tests_dom/test_dom_reset.py::test_confirm_posts_reset_with_csrf_and_clears_to_empty
+========================= 3 failed in 62.61s (0:01:02) =========================

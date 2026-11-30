@@ -66,6 +66,17 @@ class _Handler(BaseHTTPRequestHandler):
                 time.sleep(self.server.ask_delay)
             self._serve_json(self.server.ask_payload, status=self.server.ask_status)
         elif path.endswith("/ai_assistant/reset/"):
+            length = int(self.headers.get("Content-Length") or 0)
+            body = self.rfile.read(length) if length else b""
+            self.server.reset_records.append(
+                {
+                    "path": path,
+                    "content_type": self.headers.get("Content-Type"),
+                    "x_csrftoken": self.headers.get("X-CSRFToken"),
+                    "body": body.decode("utf-8"),
+                }
+            )
+            self.server.history_payload = {"messages": []}
             self._serve_json({"reset": True})
         else:
             self.send_error(404, "not found")
@@ -130,7 +141,7 @@ class MockLMSServer:
         ask_delay=0.0,
     ):
         self.html = html
-        self.history_payload = (
+        initial_history = (
             history_payload if history_payload is not None else {"messages": []}
         )
         self.ask_payload = (
@@ -140,16 +151,23 @@ class MockLMSServer:
         self.ask_status = ask_status
         self.ask_delay = ask_delay
         self.ask_records = []
+        self.reset_records = []
 
         self._server = ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
         self._server.html = self.html
-        self._server.history_payload = self.history_payload
+        self._server.history_payload = initial_history
         self._server.ask_payload = self.ask_payload
         self._server.csrf_token = self.csrf_token
         self._server.ask_status = self.ask_status
         self._server.ask_delay = self.ask_delay
         self._server.ask_records = self.ask_records
+        self._server.reset_records = self.reset_records
         self._thread = threading.Thread(target=self._server.serve_forever, daemon=True)
+
+    @property
+    def history_payload(self):
+        """Current server-side history payload (mutated by ``reset/``)."""
+        return self._server.history_payload
 
     @property
     def url(self):

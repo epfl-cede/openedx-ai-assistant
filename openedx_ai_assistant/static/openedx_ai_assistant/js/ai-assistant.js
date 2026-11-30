@@ -25,6 +25,10 @@
     var COMPOSER_ID = "ai-assistant-composer";
     var INPUT_ID = "ai-assistant-input";
     var SEND_ID = "ai-assistant-send";
+    var NEW_ID = "ai-assistant-new";
+    var RESET_DIALOG_ID = "ai-assistant-reset-dialog";
+    var RESET_CONFIRM_ID = "ai-assistant-reset-confirm";
+    var RESET_CANCEL_ID = "ai-assistant-reset-cancel";
     var MESSAGE_CLASS = "ai-assistant-message";
     var MESSAGE_USER_CLASS = "ai-assistant-message--user";
     var MESSAGE_ASSISTANT_CLASS = "ai-assistant-message--assistant";
@@ -35,6 +39,7 @@
     var SENDING_TEXT = "Sending\u2026";
     var SEND_ERROR_TEXT =
         "The AI assistant is temporarily unavailable. Please try again later.";
+    var RESETTING_TEXT = "Starting a new conversation\u2026";
 
     function textNode(value) {
         return document.createTextNode(value == null ? "" : String(value));
@@ -152,6 +157,10 @@
         var composerEl = document.getElementById(COMPOSER_ID);
         var inputEl = document.getElementById(INPUT_ID);
         var sendEl = document.getElementById(SEND_ID);
+        var newEl = document.getElementById(NEW_ID);
+        var resetDialogEl = document.getElementById(RESET_DIALOG_ID);
+        var resetConfirmEl = document.getElementById(RESET_CONFIRM_ID);
+        var resetCancelEl = document.getElementById(RESET_CANCEL_ID);
         if (!messagesEl) {
             return;
         }
@@ -165,6 +174,10 @@
             "/courses/" +
             encodeURIComponent(courseKey) +
             "/ai_assistant/history/";
+        var resetUrl =
+            "/courses/" +
+            encodeURIComponent(courseKey) +
+            "/ai_assistant/reset/";
 
         var inFlight = false;
 
@@ -175,6 +188,9 @@
             if (sendEl) {
                 sendEl.disabled = disabled;
             }
+            if (newEl) {
+                newEl.disabled = disabled;
+            }
             if (root) {
                 if (disabled) {
                     root.setAttribute("aria-busy", "true");
@@ -182,6 +198,78 @@
                     root.removeAttribute("aria-busy");
                 }
             }
+        }
+
+        function showResetConfirm() {
+            if (resetDialogEl) {
+                resetDialogEl.hidden = false;
+            }
+        }
+
+        function hideResetConfirm() {
+            if (resetDialogEl) {
+                resetDialogEl.hidden = true;
+            }
+        }
+
+        function submitReset() {
+            if (inFlight) {
+                return;
+            }
+
+            inFlight = true;
+            setControlsDisabled(true);
+            hideResetConfirm();
+            if (statusEl) {
+                statusEl.textContent = RESETTING_TEXT;
+            }
+
+            var csrfToken = getCookie("csrftoken");
+            window
+                .fetch(resetUrl, {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: {
+                        Accept: "application/json",
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": csrfToken
+                    },
+                    body: JSON.stringify({})
+                })
+                .then(function (response) {
+                    return response
+                        .json()
+                        .catch(function () {
+                            return {};
+                        })
+                        .then(function (data) {
+                            if (!response.ok) {
+                                var error = data && data.error;
+                                throw new Error(error || SEND_ERROR_TEXT);
+                            }
+                            return data;
+                        });
+                })
+                .then(function () {
+                    renderHistory(messagesEl, []);
+                    if (inputEl) {
+                        inputEl.value = "";
+                    }
+                    if (statusEl) {
+                        statusEl.textContent = "";
+                    }
+                })
+                .catch(function (error) {
+                    var message =
+                        error && error.message ? error.message : SEND_ERROR_TEXT;
+                    if (statusEl) {
+                        statusEl.textContent = message;
+                    }
+                })
+                .then(function () {
+                    inFlight = false;
+                    setControlsDisabled(false);
+                });
         }
 
         function submitQuestion() {
@@ -249,6 +337,18 @@
                     inFlight = false;
                     setControlsDisabled(false);
                 });
+        }
+
+        if (newEl) {
+            newEl.addEventListener("click", showResetConfirm);
+        }
+
+        if (resetCancelEl) {
+            resetCancelEl.addEventListener("click", hideResetConfirm);
+        }
+
+        if (resetConfirmEl) {
+            resetConfirmEl.addEventListener("click", submitReset);
         }
 
         if (composerEl) {

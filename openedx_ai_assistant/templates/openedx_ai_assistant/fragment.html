@@ -11,6 +11,13 @@
 >
     {% if state == "ready" %}
         <section class="ai-assistant-panel" aria-label="AI Assistant">
+            <div class="ai-assistant-toolbar">
+                <button
+                    id="ai-assistant-new"
+                    class="ai-assistant-new"
+                    type="button"
+                >New conversation</button>
+            </div>
             <div
                 id="ai-assistant-messages"
                 class="ai-assistant-messages"
@@ -21,6 +28,34 @@
                 class="ai-assistant-status"
                 role="status"
             ></div>
+            <div
+                id="ai-assistant-reset-dialog"
+                class="ai-assistant-reset-dialog"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="ai-assistant-reset-dialog-title"
+                hidden
+            >
+                <h2
+                    id="ai-assistant-reset-dialog-title"
+                    class="ai-assistant-reset-dialog-title"
+                >Start a new conversation?</h2>
+                <p class="ai-assistant-reset-dialog-text">
+                    This clears the current conversation.
+                </p>
+                <div class="ai-assistant-reset-dialog-actions">
+                    <button
+                        id="ai-assistant-reset-cancel"
+                        class="ai-assistant-reset-cancel"
+                        type="button"
+                    >Cancel</button>
+                    <button
+                        id="ai-assistant-reset-confirm"
+                        class="ai-assistant-reset-confirm"
+                        type="button"
+                    >Start new conversation</button>
+                </div>
+            </div>
             <form id="ai-assistant-composer" class="ai-assistant-composer">
                 <textarea
                     id="ai-assistant-input"
