@@ -69,3 +69,27 @@ Aggregated review record for fix round 1.
   passed); see `AGENT_HANDOFF.md`.
 - Review-report commit: `f19991a`. Fix commit: `dd84df2`. Handoff/HEAD
   finalized in a follow-up commit.
+
+---
+
+## Round 2 (final spec re-review)
+
+A fresh Spec reviewer re-reviewed after the round-1 fixes changed acceptance
+behavior (S1/S2/S3). Full report: `artifacts/review/spec-round-2.md`.
+
+Round-1 findings, all RESOLVED:
+
+- **S1** — `providers.py` `complete()` raises stable `ProviderError` for
+  None/empty/non-string content (`tests/test_providers.py`).
+- **S2** — `tabs.py` guards `other_course_settings` via `getattr(..., None)
+  or {}` + `isinstance(..., dict)` (`tests/test_tab_enablement.py`).
+- **S3** — `views.py` `_resolve_configuration_or_error` gates `history`/
+  `reset` like `ask` (404 not-configured / 400 malformed;
+  `tests/test_history.py` / `tests/test_reset.py`).
+
+Standing verifications all pass: repo-only changes; no `chatgpt-xblock`
+dependency/import/vendored `ai_endpoint`; SPEC §4 limits exact; `openai` is the
+only declared conflict with `base.txt`. New findings: none.
+
+**Final verdict: OK** — all findings resolved or justified; no unresolved
+critical correctness/security issue.

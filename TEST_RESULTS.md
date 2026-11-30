@@ -7,15 +7,21 @@ to it). Exit code: **0**.
 
 ## 1. Checkout state
 
+Final implementation/verification HEAD: `c46db872c804db025f7df7ab113d23af0a7af306`
+(67 commits after `BASE_SHA`). Delivery artifacts (this finalized report,
+`REVIEW.md` round 2, `artifacts/review/spec-round-2.md`, `PR_BODY.md`,
+`RESULT.json`) are committed on top; the delivery commit SHA is recorded as
+`final_sha` in `RESULT.json`.
+
 | checkout | path | branch | HEAD | status |
 |---|---|---|---|---|
-| target | `/home/bench/src/openedx-ai-assistant` | `deepseek/init-implementation` | `fd77dd6c428df6907ad1a159ce62ee5a539558ec` | clean after commit |
+| target | `/home/bench/src/openedx-ai-assistant` | `deepseek/init-implementation` | `c46db872c804db025f7df7ab113d23af0a7af306` | clean after commit |
 | edx-platform (read-only) | `~/src/edx-platform` | `open-release/ulmo-sms.master` | `83d5f8ad8406100c592860326a9b41d0d1ab5933` | clean (unchanged) |
 | chatgpt-xblock (read-only) | `~/src/chatgpt-xblock` | `main` | `35c8aeb45c229c2c10c06c42cb1c9afabe18aa82` | clean (unchanged) |
 
 - `BASE_SHA` = `347587b0439c2102dda21ad1444bd49e8e1e2a81`
 - `EDX_PLATFORM_SHA` = `83d5f8ad8406100c592860326a9b41d0d1ab5933`
-- `git diff BASE_SHA..HEAD` is non-empty (111 files, +21505/-5).
+- `git diff BASE_SHA..HEAD` is non-empty (131 files, +25218/-5, 67 commits).
 - Hostname `staging-bench-deepseek` maps to branch `deepseek/init-implementation`.
 
 Both reference checkouts were verified byte-for-byte unchanged: `git status
@@ -24,6 +30,12 @@ Both reference checkouts were verified byte-for-byte unchanged: `git status
 ## 2. Final commit list
 
 ```
+c46db87 Update handoff after verification rerun
+5a17c42 Verify full test matrix rerun after review-fix round 1
+3c26d3c Review round 1: finalize dispositions + handoff
+dd84df2 Review fix round 1: safe empty/unknown provider responses + config guard parity + moderation tests
+f19991a Review round 1: standards + spec reports and triage
+a93a168 Verify full test matrix green (step 4)
 fd77dd6 Mark slice 28 done in handoff
 4098afd Slice 28: README docs checklist (red -> green)
 82e9bec Mark slice 27 done in handoff
@@ -222,7 +234,8 @@ README as a manual post-deploy check. They were never claimed as run.
 
 ```
 # /home/bench/src/openedx-ai-assistant  (target)
-(clean after committing TEST_RESULTS.md, artifacts/verification/*, AGENT_HANDOFF.md)
+(clean after committing delivery artifacts: TEST_RESULTS.md, REVIEW.md round 2,
+ artifacts/review/spec-round-2.md, PR_BODY.md, RESULT.json, AGENT_HANDOFF.md)
 
 # ~/src/edx-platform  (read-only)
 (empty — unchanged)
