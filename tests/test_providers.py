@@ -13,7 +13,7 @@ from openai import (
 )
 import pytest
 
-from openedx_ai_assistant import configuration, conversations, providers
+from openedx_ai_assistant import conversations, lms, providers
 from openedx_ai_assistant.configuration import CourseConfig
 
 
@@ -330,14 +330,16 @@ def learner():
 @pytest.fixture
 def configured_provider_course(monkeypatch):
     config = make_config(include_course_overview=False)
-    monkeypatch.setattr(
-        configuration,
-        "resolve_course_config",
-        lambda course_key: configuration.ConfigResult(
-            status=configuration.ConfigStatus.CONFIGURED,
-            config=config,
-        ),
+    course = SimpleNamespace(
+        other_course_settings={"ai_assistant": {
+            "base_url": config.base_url,
+            "model_name": config.model_name,
+            "api_key": config.api_key,
+            "max_tokens": config.max_tokens,
+            "include_course_overview": False,
+        }}
     )
+    monkeypatch.setattr(lms, "get_course_block", lambda course_key: course)
 
 
 def test_real_provider_completion_timeout_preserves_prior_history(

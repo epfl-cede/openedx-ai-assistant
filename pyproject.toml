@@ -7,6 +7,8 @@ name = "openedx-ai-assistant"
 version = "0.1.0"
 description = "Open edX native AI Assistant course tab"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11,<3.12"
 dependencies = [
     "Django==5.2.11",

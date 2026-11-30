@@ -1,0 +1,2380 @@
+$ docker run --rm -v "$PWD:/workspace" -v "$HOME/src/edx-platform:/edx-platform:ro" -w /workspace -e EDX_PLATFORM_SHA=83d5f8ad8406100c592860326a9b41d0d1ab5933 python:3.11-slim sh -c 'python -m pip install -e ".[test]" build && python -m pytest -q tests/test_packaging.py tests/test_lms_regressions.py tests/test_lms_signatures.py tests/test_distribution.py::test_baseline_requirements_come_from_the_fixed_revision'
+BASELINE: 0c1ef1e39c2cb83d80e70d248c10fcb585b36acf
+Obtaining file:///workspace
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Collecting build
+  Downloading build-1.6.1-py3-none-any.whl.metadata (5.6 kB)
+Requirement already satisfied: packaging>=24.0 in /usr/local/lib/python3.11/site-packages (from build) (26.4)
+Collecting pyproject_hooks (from build)
+  Downloading pyproject_hooks-1.3.3-py3-none-any.whl.metadata (1.3 kB)
+Collecting Django==5.2.11 (from openedx-ai-assistant==0.1.0)
+  Downloading django-5.2.11-py3-none-any.whl.metadata (4.1 kB)
+Collecting openai<3,>=1 (from openedx-ai-assistant==0.1.0)
+  Downloading openai-2.54.0-py3-none-any.whl.metadata (40 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 40.9/40.9 kB 3.4 MB/s eta 0:00:00
+Collecting asgiref>=3.8.1 (from Django==5.2.11->openedx-ai-assistant==0.1.0)
+  Downloading asgiref-3.13.0-py3-none-any.whl.metadata (12 kB)
+Collecting sqlparse>=0.3.1 (from Django==5.2.11->openedx-ai-assistant==0.1.0)
+  Downloading sqlparse-0.6.1-py3-none-any.whl.metadata (6.9 kB)
+Collecting pytest<10,>=8 (from openedx-ai-assistant==0.1.0)
+  Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+Collecting anyio<5,>=3.5.0 (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+Collecting distro<2,>=1.7.0 (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading distro-1.9.0-py3-none-any.whl.metadata (6.8 kB)
+Collecting httpx<1,>=0.23.0 (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+Collecting jiter<1,>=0.10.0 (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading jiter-0.19.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (5.2 kB)
+Collecting pydantic<3,>=1.9.0 (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 144.0/144.0 kB 6.8 MB/s eta 0:00:00
+Collecting sniffio (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading sniffio-1.3.1-py3-none-any.whl.metadata (3.9 kB)
+Collecting tqdm>4 (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 57.4/57.4 kB 10.5 MB/s eta 0:00:00
+Collecting typing-extensions<5,>=4.14 (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+Collecting iniconfig>=2 (from pytest<10,>=8->openedx-ai-assistant==0.1.0)
+  Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+Collecting pluggy<2,>=1.6 (from pytest<10,>=8->openedx-ai-assistant==0.1.0)
+  Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+Collecting pygments>=2.15 (from pytest<10,>=8->openedx-ai-assistant==0.1.0)
+  Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+Collecting idna>=2.8 (from anyio<5,>=3.5.0->openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+Collecting certifi (from httpx<1,>=0.23.0->openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+Collecting httpcore==1.* (from httpx<1,>=0.23.0->openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+Collecting h11>=0.16 (from httpcore==1.*->httpx<1,>=0.23.0->openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+Collecting annotated-types>=0.6.0 (from pydantic<3,>=1.9.0->openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+Collecting pydantic-core==2.50.5 (from pydantic<3,>=1.9.0->openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+Collecting typing-inspection>=0.4.4 (from pydantic<3,>=1.9.0->openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+Downloading build-1.6.1-py3-none-any.whl (31 kB)
+Downloading django-5.2.11-py3-none-any.whl (8.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 8.3/8.3 MB 82.3 MB/s eta 0:00:00
+Downloading openai-2.54.0-py3-none-any.whl (1.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.7/1.7 MB 87.4 MB/s eta 0:00:00
+Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 411.8/411.8 kB 58.3 MB/s eta 0:00:00
+Downloading pyproject_hooks-1.3.3-py3-none-any.whl (10 kB)
+Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 134.5/134.5 kB 16.2 MB/s eta 0:00:00
+Downloading asgiref-3.13.0-py3-none-any.whl (27 kB)
+Downloading distro-1.9.0-py3-none-any.whl (20 kB)
+Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 73.5/73.5 kB 10.3 MB/s eta 0:00:00
+Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 78.8/78.8 kB 12.0 MB/s eta 0:00:00
+Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+Downloading jiter-0.19.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (337 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 337.1/337.1 kB 41.6 MB/s eta 0:00:00
+Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 494.9/494.9 kB 41.9 MB/s eta 0:00:00
+Downloading pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 92.4 MB/s eta 0:00:00
+Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 80.7 MB/s eta 0:00:00
+Downloading sqlparse-0.6.1-py3-none-any.whl (51 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 51.2/51.2 kB 10.9 MB/s eta 0:00:00
+Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 80.2/80.2 kB 17.5 MB/s eta 0:00:00
+Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 45.6/45.6 kB 8.9 MB/s eta 0:00:00
+Downloading sniffio-1.3.1-py3-none-any.whl (10 kB)
+Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+Downloading idna-3.20-py3-none-any.whl (69 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 69.6/69.6 kB 15.4 MB/s eta 0:00:00
+Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 127.9/127.9 kB 25.3 MB/s eta 0:00:00
+Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+Checking if build backend supports build_editable: started
+Checking if build backend supports build_editable: finished with status 'done'
+Building wheels for collected packages: openedx-ai-assistant
+  Building editable for openedx-ai-assistant (pyproject.toml): started
+  Building editable for openedx-ai-assistant (pyproject.toml): finished with status 'done'
+  Created wheel for openedx-ai-assistant: filename=openedx_ai_assistant-0.1.0-0.editable-py3-none-any.whl size=7999 sha256=09a6cc4abd6c2c3d8d28abf1a41a2061e9c9e733cb3f575f71ea43ed43a7660f
+  Stored in directory: /tmp/pip-ephem-wheel-cache-s1dsry30/wheels/e2/2c/68/4c4a53c0aec7bc75cfaa7bb42a2542d1390caa1e3199ccef70
+Successfully built openedx-ai-assistant
+Installing collected packages: typing-extensions, tqdm, sqlparse, sniffio, pyproject_hooks, pygments, pluggy, jiter, iniconfig, idna, h11, distro, certifi, asgiref, annotated-types, typing-inspection, pytest, pydantic-core, httpcore, Django, build, anyio, pydantic, httpx, openai, openedx-ai-assistant
+Successfully installed Django-5.2.11 annotated-types-0.8.0 anyio-4.16.0 asgiref-3.13.0 build-1.6.1 certifi-2026.11.20 distro-1.9.0 h11-0.16.0 httpcore-1.0.9 httpx-0.29.0 idna-3.20 iniconfig-2.3.1 jiter-0.19.0 openai-2.54.0 openedx-ai-assistant-0.1.0 pluggy-1.7.0 pydantic-2.14.4 pydantic-core-2.50.5 pygments-2.21.0 pyproject_hooks-1.3.3 pytest-9.2.0 sniffio-1.3.1 sqlparse-0.6.1 tqdm-4.70.1 typing-extensions-4.16.0 typing-inspection-0.4.5
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+
+[notice] A new release of pip is available: 24.0 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+FFFFFFFF                                                                 [100%]
+=================================== FAILURES ===================================
+______________ test_plugin_entry_points_and_independent_metadata _______________
+
+    def test_plugin_entry_points_and_independent_metadata():
+        with (ROOT / "pyproject.toml").open("rb") as metadata_file:
+            metadata = tomllib.load(metadata_file)
+    
+        project = metadata["project"]
+        assert project["name"] == "openedx-ai-assistant"
+        assert project["requires-python"] == ">=3.11,<3.12"
+>       assert project["license"] == {"file": "LICENSE"}
+               ^^^^^^^^^^^^^^^^^^
+E       KeyError: 'license'
+
+tests/test_packaging.py:18: KeyError
+_____________ test_course_access_redirect_is_translated_to_denied ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6bdb567350>
+
+    def test_course_access_redirect_is_translated_to_denied(monkeypatch):
+        """Enrollment denial uses CourseAccessRedirect in the pinned LMS."""
+        courses_module = ModuleType("lms.djangoapps.courseware.courses")
+        exceptions_module = ModuleType("lms.djangoapps.courseware.exceptions")
+    
+        class CourseAccessRedirect(Exception):
+            pass
+    
+        def deny_enrollment(user, action, course_key, check_if_enrolled):
+            assert action == "load"
+            assert check_if_enrolled is True
+            raise CourseAccessRedirect("enrollment required")
+    
+        courses_module.get_course_with_access = deny_enrollment
+        exceptions_module.CourseAccessRedirect = CourseAccessRedirect
+        monkeypatch.setitem(
+            sys.modules, "lms.djangoapps.courseware.courses", courses_module
+        )
+        monkeypatch.setitem(
+            sys.modules, "lms.djangoapps.courseware.exceptions", exceptions_module
+        )
+    
+        with pytest.raises(PermissionDenied):
+>           lms.get_authorized_course(SimpleNamespace(), object())
+
+tests/test_lms_regressions.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+user = namespace(), course_key = <object object at 0x7f6bddfbf760>
+
+    def get_authorized_course(user, course_key):
+        """Load a course only for an enrolled learner or course staff member."""
+        from lms.djangoapps.courseware.courses import get_course_with_access
+>       from opaque_keys.edx.keys import CourseKey
+E       ModuleNotFoundError: No module named 'opaque_keys'
+
+openedx_ai_assistant/lms.py:79: ModuleNotFoundError
+___________ test_public_course_structure_excludes_staff_only_blocks ____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6bdb6f0e50>
+
+    def test_public_course_structure_excludes_staff_only_blocks(monkeypatch):
+        public_subsection = SimpleNamespace(
+            display_name="Public subsection", visible_to_staff_only=False
+        )
+        hidden_subsection = SimpleNamespace(
+            display_name="Secret subsection title", visible_to_staff_only=True
+        )
+        public_chapter = SimpleNamespace(
+            display_name="Public chapter",
+            visible_to_staff_only=False,
+            get_children=lambda: [public_subsection, hidden_subsection],
+        )
+        hidden_chapter = SimpleNamespace(
+            display_name="Secret chapter title",
+            visible_to_staff_only=True,
+            get_children=lambda: [public_subsection],
+        )
+        course = SimpleNamespace(
+            get_children=lambda: [public_chapter, hidden_chapter]
+        )
+        monkeypatch.setattr(lms, "get_course_block", lambda course_key: course)
+    
+>       assert lms.get_public_course_structure("course-v1:Example+One+2026") == [
+            ("Public chapter", ["Public subsection"])
+        ]
+E       AssertionError: assert [('Public cha...subsection'])] == [('Public cha...subsection'])]
+E         
+E         At index 0 diff: ('Public chapter', ['Public subsection', 'Secret subsection title']) != ('Public chapter', ['Public subsection'])
+E         Left contains one more item: ('Secret chapter title', ['Public subsection'])
+E         Use -v to get more diff
+
+tests/test_lms_regressions.py:60: AssertionError
+________________ test_course_tab_and_access_adapter_signatures _________________
+
+    def test_course_tab_and_access_adapter_signatures():
+>       assert _definition(
+            "lms/djangoapps/courseware/tabs.py", "is_enabled", {"classmethod"}
+        ) == ["cls", "course", "user"]
+
+tests/test_lms_signatures.py:61: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_lms_signatures.py:27: in _definition
+    tree = ast.parse(_source(path), filename=path)
+                     ^^^^^^^^^^^^^
+tests/test_lms_signatures.py:17: in _source
+    result = subprocess.run(
+/usr/local/lib/python3.11/subprocess.py:548: in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/subprocess.py:1026: in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Popen: returncode: 255 args: ['git', '-C', '/edx-platform', 'show', '83d5f8...>
+args = ['git', '-C', '/edx-platform', 'show', '83d5f8ad8406100c592860326a9b41d0d1ab5933:lms/djangoapps/courseware/tabs.py']
+executable = b'git', preexec_fn = None, close_fds = True, pass_fds = ()
+cwd = None, env = None, startupinfo = None, creationflags = 0, shell = False
+p2cread = -1, p2cwrite = -1, c2pread = 12, c2pwrite = 13, errread = 14
+errwrite = 15, restore_signals = True, gid = None, gids = None, uid = None
+umask = -1, start_new_session = False, process_group = -1
+
+    def _execute_child(self, args, executable, preexec_fn, close_fds,
+                       pass_fds, cwd, env,
+                       startupinfo, creationflags, shell,
+                       p2cread, p2cwrite,
+                       c2pread, c2pwrite,
+                       errread, errwrite,
+                       restore_signals,
+                       gid, gids, uid, umask,
+                       start_new_session, process_group):
+        """Execute program (POSIX version)"""
+    
+        if isinstance(args, (str, bytes)):
+            args = [args]
+        elif isinstance(args, os.PathLike):
+            if shell:
+                raise TypeError('path-like args is not allowed when '
+                                'shell is true')
+            args = [args]
+        else:
+            args = list(args)
+    
+        if shell:
+            # On Android the default shell is at '/system/bin/sh'.
+            unix_shell = ('/system/bin/sh' if
+                      hasattr(sys, 'getandroidapilevel') else '/bin/sh')
+            args = [unix_shell, "-c"] + args
+            if executable:
+                args[0] = executable
+    
+        if executable is None:
+            executable = args[0]
+    
+        sys.audit("subprocess.Popen", executable, args, cwd, env)
+    
+        if (_USE_POSIX_SPAWN
+                and os.path.dirname(executable)
+                and preexec_fn is None
+                and not close_fds
+                and not pass_fds
+                and cwd is None
+                and (p2cread == -1 or p2cread > 2)
+                and (c2pwrite == -1 or c2pwrite > 2)
+                and (errwrite == -1 or errwrite > 2)
+                and not start_new_session
+                and process_group == -1
+                and gid is None
+                and gids is None
+                and uid is None
+                and umask < 0):
+            self._posix_spawn(args, executable, env, restore_signals,
+                              p2cread, p2cwrite,
+                              c2pread, c2pwrite,
+                              errread, errwrite)
+            return
+    
+        orig_executable = executable
+    
+        # For transferring possible exec failure from child to parent.
+        # Data format: "exception name:hex errno:description"
+        # Pickle is not used; it is complex and involves memory allocation.
+        errpipe_read, errpipe_write = os.pipe()
+        # errpipe_write must not be in the standard io 0, 1, or 2 fd range.
+        low_fds_to_close = []
+        while errpipe_write < 3:
+            low_fds_to_close.append(errpipe_write)
+            errpipe_write = os.dup(errpipe_write)
+        for low_fd in low_fds_to_close:
+            os.close(low_fd)
+        try:
+            try:
+                # We must avoid complex work that could involve
+                # malloc or free in the child process to avoid
+                # potential deadlocks, thus we do all this here.
+                # and pass it to fork_exec()
+    
+                if env is not None:
+                    env_list = []
+                    for k, v in env.items():
+                        k = os.fsencode(k)
+                        if b'=' in k:
+                            raise ValueError("illegal environment variable name")
+                        env_list.append(k + b'=' + os.fsencode(v))
+                else:
+                    env_list = None  # Use execv instead of execve.
+                executable = os.fsencode(executable)
+                if os.path.dirname(executable):
+                    executable_list = (executable,)
+                else:
+                    # This matches the behavior of os._execvpe().
+                    executable_list = tuple(
+                        os.path.join(os.fsencode(dir), executable)
+                        for dir in os.get_exec_path(env))
+                fds_to_keep = set(pass_fds)
+                fds_to_keep.add(errpipe_write)
+                self.pid = _fork_exec(
+                        args, executable_list,
+                        close_fds, tuple(sorted(map(int, fds_to_keep))),
+                        cwd, env_list,
+                        p2cread, p2cwrite, c2pread, c2pwrite,
+                        errread, errwrite,
+                        errpipe_read, errpipe_write,
+                        restore_signals, start_new_session,
+                        process_group, gid, gids, uid, umask,
+                        preexec_fn, _USE_VFORK)
+                self._child_created = True
+            finally:
+                # be sure the FD is closed no matter what
+                os.close(errpipe_write)
+    
+            self._close_pipe_fds(p2cread, p2cwrite,
+                                 c2pread, c2pwrite,
+                                 errread, errwrite)
+    
+            # Wait for exec to fail or succeed; possibly raising an
+            # exception (limited in size)
+            errpipe_data = bytearray()
+            while True:
+                part = os.read(errpipe_read, 50000)
+                errpipe_data += part
+                if not part or len(errpipe_data) > 50000:
+                    break
+        finally:
+            # be sure the FD is closed no matter what
+            os.close(errpipe_read)
+    
+        if errpipe_data:
+            try:
+                pid, sts = os.waitpid(self.pid, 0)
+                if pid == self.pid:
+                    self._handle_exitstatus(sts)
+                else:
+                    self.returncode = sys.maxsize
+            except ChildProcessError:
+                pass
+    
+            try:
+                exception_name, hex_errno, err_msg = (
+                        errpipe_data.split(b':', 2))
+                # The encoding here should match the encoding
+                # written in by the subprocess implementations
+                # like _posixsubprocess
+                err_msg = err_msg.decode()
+            except ValueError:
+                exception_name = b'SubprocessError'
+                hex_errno = b'0'
+                err_msg = 'Bad exception data from child: {!r}'.format(
+                              bytes(errpipe_data))
+            child_exception_type = getattr(
+                    builtins, exception_name.decode('ascii'),
+                    SubprocessError)
+            if issubclass(child_exception_type, OSError) and hex_errno:
+                errno_num = int(hex_errno, 16)
+                if err_msg == "noexec:chdir":
+                    err_msg = ""
+                    # The error must be from chdir(cwd).
+                    err_filename = cwd
+                elif err_msg == "noexec":
+                    err_msg = ""
+                    err_filename = None
+                else:
+                    err_filename = orig_executable
+                if errno_num != 0:
+                    err_msg = os.strerror(errno_num)
+                if err_filename is not None:
+>                   raise child_exception_type(errno_num, err_msg, err_filename)
+E                   FileNotFoundError: [Errno 2] No such file or directory: 'git'
+
+/usr/local/lib/python3.11/subprocess.py:1955: FileNotFoundError
+__________ test_fragment_course_store_and_overview_adapter_signatures __________
+
+    def test_fragment_course_store_and_overview_adapter_signatures():
+>       assert _definition("xmodule/tabs.py", "render_to_fragment")[:3] == [
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "self", "request", "course"
+        ]
+
+tests/test_lms_signatures.py:81: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_lms_signatures.py:27: in _definition
+    tree = ast.parse(_source(path), filename=path)
+                     ^^^^^^^^^^^^^
+tests/test_lms_signatures.py:17: in _source
+    result = subprocess.run(
+/usr/local/lib/python3.11/subprocess.py:548: in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/subprocess.py:1026: in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Popen: returncode: 255 args: ['git', '-C', '/edx-platform', 'show', '83d5f8...>
+args = ['git', '-C', '/edx-platform', 'show', '83d5f8ad8406100c592860326a9b41d0d1ab5933:xmodule/tabs.py']
+executable = b'git', preexec_fn = None, close_fds = True, pass_fds = ()
+cwd = None, env = None, startupinfo = None, creationflags = 0, shell = False
+p2cread = -1, p2cwrite = -1, c2pread = 12, c2pwrite = 13, errread = 14
+errwrite = 15, restore_signals = True, gid = None, gids = None, uid = None
+umask = -1, start_new_session = False, process_group = -1
+
+    def _execute_child(self, args, executable, preexec_fn, close_fds,
+                       pass_fds, cwd, env,
+                       startupinfo, creationflags, shell,
+                       p2cread, p2cwrite,
+                       c2pread, c2pwrite,
+                       errread, errwrite,
+                       restore_signals,
+                       gid, gids, uid, umask,
+                       start_new_session, process_group):
+        """Execute program (POSIX version)"""
+    
+        if isinstance(args, (str, bytes)):
+            args = [args]
+        elif isinstance(args, os.PathLike):
+            if shell:
+                raise TypeError('path-like args is not allowed when '
+                                'shell is true')
+            args = [args]
+        else:
+            args = list(args)
+    
+        if shell:
+            # On Android the default shell is at '/system/bin/sh'.
+            unix_shell = ('/system/bin/sh' if
+                      hasattr(sys, 'getandroidapilevel') else '/bin/sh')
+            args = [unix_shell, "-c"] + args
+            if executable:
+                args[0] = executable
+    
+        if executable is None:
+            executable = args[0]
+    
+        sys.audit("subprocess.Popen", executable, args, cwd, env)
+    
+        if (_USE_POSIX_SPAWN
+                and os.path.dirname(executable)
+                and preexec_fn is None
+                and not close_fds
+                and not pass_fds
+                and cwd is None
+                and (p2cread == -1 or p2cread > 2)
+                and (c2pwrite == -1 or c2pwrite > 2)
+                and (errwrite == -1 or errwrite > 2)
+                and not start_new_session
+                and process_group == -1
+                and gid is None
+                and gids is None
+                and uid is None
+                and umask < 0):
+            self._posix_spawn(args, executable, env, restore_signals,
+                              p2cread, p2cwrite,
+                              c2pread, c2pwrite,
+                              errread, errwrite)
+            return
+    
+        orig_executable = executable
+    
+        # For transferring possible exec failure from child to parent.
+        # Data format: "exception name:hex errno:description"
+        # Pickle is not used; it is complex and involves memory allocation.
+        errpipe_read, errpipe_write = os.pipe()
+        # errpipe_write must not be in the standard io 0, 1, or 2 fd range.
+        low_fds_to_close = []
+        while errpipe_write < 3:
+            low_fds_to_close.append(errpipe_write)
+            errpipe_write = os.dup(errpipe_write)
+        for low_fd in low_fds_to_close:
+            os.close(low_fd)
+        try:
+            try:
+                # We must avoid complex work that could involve
+                # malloc or free in the child process to avoid
+                # potential deadlocks, thus we do all this here.
+                # and pass it to fork_exec()
+    
+                if env is not None:
+                    env_list = []
+                    for k, v in env.items():
+                        k = os.fsencode(k)
+                        if b'=' in k:
+                            raise ValueError("illegal environment variable name")
+                        env_list.append(k + b'=' + os.fsencode(v))
+                else:
+                    env_list = None  # Use execv instead of execve.
+                executable = os.fsencode(executable)
+                if os.path.dirname(executable):
+                    executable_list = (executable,)
+                else:
+                    # This matches the behavior of os._execvpe().
+                    executable_list = tuple(
+                        os.path.join(os.fsencode(dir), executable)
+                        for dir in os.get_exec_path(env))
+                fds_to_keep = set(pass_fds)
+                fds_to_keep.add(errpipe_write)
+                self.pid = _fork_exec(
+                        args, executable_list,
+                        close_fds, tuple(sorted(map(int, fds_to_keep))),
+                        cwd, env_list,
+                        p2cread, p2cwrite, c2pread, c2pwrite,
+                        errread, errwrite,
+                        errpipe_read, errpipe_write,
+                        restore_signals, start_new_session,
+                        process_group, gid, gids, uid, umask,
+                        preexec_fn, _USE_VFORK)
+                self._child_created = True
+            finally:
+                # be sure the FD is closed no matter what
+                os.close(errpipe_write)
+    
+            self._close_pipe_fds(p2cread, p2cwrite,
+                                 c2pread, c2pwrite,
+                                 errread, errwrite)
+    
+            # Wait for exec to fail or succeed; possibly raising an
+            # exception (limited in size)
+            errpipe_data = bytearray()
+            while True:
+                part = os.read(errpipe_read, 50000)
+                errpipe_data += part
+                if not part or len(errpipe_data) > 50000:
+                    break
+        finally:
+            # be sure the FD is closed no matter what
+            os.close(errpipe_read)
+    
+        if errpipe_data:
+            try:
+                pid, sts = os.waitpid(self.pid, 0)
+                if pid == self.pid:
+                    self._handle_exitstatus(sts)
+                else:
+                    self.returncode = sys.maxsize
+            except ChildProcessError:
+                pass
+    
+            try:
+                exception_name, hex_errno, err_msg = (
+                        errpipe_data.split(b':', 2))
+                # The encoding here should match the encoding
+                # written in by the subprocess implementations
+                # like _posixsubprocess
+                err_msg = err_msg.decode()
+            except ValueError:
+                exception_name = b'SubprocessError'
+                hex_errno = b'0'
+                err_msg = 'Bad exception data from child: {!r}'.format(
+                              bytes(errpipe_data))
+            child_exception_type = getattr(
+                    builtins, exception_name.decode('ascii'),
+                    SubprocessError)
+            if issubclass(child_exception_type, OSError) and hex_errno:
+                errno_num = int(hex_errno, 16)
+                if err_msg == "noexec:chdir":
+                    err_msg = ""
+                    # The error must be from chdir(cwd).
+                    err_filename = cwd
+                elif err_msg == "noexec":
+                    err_msg = ""
+                    err_filename = None
+                else:
+                    err_filename = orig_executable
+                if errno_num != 0:
+                    err_msg = os.strerror(errno_num)
+                if err_filename is not None:
+>                   raise child_exception_type(errno_num, err_msg, err_filename)
+E                   FileNotFoundError: [Errno 2] No such file or directory: 'git'
+
+/usr/local/lib/python3.11/subprocess.py:1955: FileNotFoundError
+_____________ test_course_key_field_and_public_visibility_contract _____________
+
+    def test_course_key_field_and_public_visibility_contract():
+>       _definition("opaque_keys/edx/django/models.py", "CourseKeyField")
+
+tests/test_lms_signatures.py:96: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_lms_signatures.py:27: in _definition
+    tree = ast.parse(_source(path), filename=path)
+                     ^^^^^^^^^^^^^
+tests/test_lms_signatures.py:17: in _source
+    result = subprocess.run(
+/usr/local/lib/python3.11/subprocess.py:548: in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/subprocess.py:1026: in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Popen: returncode: 255 args: ['git', '-C', '/edx-platform', 'show', '83d5f8...>
+args = ['git', '-C', '/edx-platform', 'show', '83d5f8ad8406100c592860326a9b41d0d1ab5933:opaque_keys/edx/django/models.py']
+executable = b'git', preexec_fn = None, close_fds = True, pass_fds = ()
+cwd = None, env = None, startupinfo = None, creationflags = 0, shell = False
+p2cread = -1, p2cwrite = -1, c2pread = 12, c2pwrite = 13, errread = 14
+errwrite = 15, restore_signals = True, gid = None, gids = None, uid = None
+umask = -1, start_new_session = False, process_group = -1
+
+    def _execute_child(self, args, executable, preexec_fn, close_fds,
+                       pass_fds, cwd, env,
+                       startupinfo, creationflags, shell,
+                       p2cread, p2cwrite,
+                       c2pread, c2pwrite,
+                       errread, errwrite,
+                       restore_signals,
+                       gid, gids, uid, umask,
+                       start_new_session, process_group):
+        """Execute program (POSIX version)"""
+    
+        if isinstance(args, (str, bytes)):
+            args = [args]
+        elif isinstance(args, os.PathLike):
+            if shell:
+                raise TypeError('path-like args is not allowed when '
+                                'shell is true')
+            args = [args]
+        else:
+            args = list(args)
+    
+        if shell:
+            # On Android the default shell is at '/system/bin/sh'.
+            unix_shell = ('/system/bin/sh' if
+                      hasattr(sys, 'getandroidapilevel') else '/bin/sh')
+            args = [unix_shell, "-c"] + args
+            if executable:
+                args[0] = executable
+    
+        if executable is None:
+            executable = args[0]
+    
+        sys.audit("subprocess.Popen", executable, args, cwd, env)
+    
+        if (_USE_POSIX_SPAWN
+                and os.path.dirname(executable)
+                and preexec_fn is None
+                and not close_fds
+                and not pass_fds
+                and cwd is None
+                and (p2cread == -1 or p2cread > 2)
+                and (c2pwrite == -1 or c2pwrite > 2)
+                and (errwrite == -1 or errwrite > 2)
+                and not start_new_session
+                and process_group == -1
+                and gid is None
+                and gids is None
+                and uid is None
+                and umask < 0):
+            self._posix_spawn(args, executable, env, restore_signals,
+                              p2cread, p2cwrite,
+                              c2pread, c2pwrite,
+                              errread, errwrite)
+            return
+    
+        orig_executable = executable
+    
+        # For transferring possible exec failure from child to parent.
+        # Data format: "exception name:hex errno:description"
+        # Pickle is not used; it is complex and involves memory allocation.
+        errpipe_read, errpipe_write = os.pipe()
+        # errpipe_write must not be in the standard io 0, 1, or 2 fd range.
+        low_fds_to_close = []
+        while errpipe_write < 3:
+            low_fds_to_close.append(errpipe_write)
+            errpipe_write = os.dup(errpipe_write)
+        for low_fd in low_fds_to_close:
+            os.close(low_fd)
+        try:
+            try:
+                # We must avoid complex work that could involve
+                # malloc or free in the child process to avoid
+                # potential deadlocks, thus we do all this here.
+                # and pass it to fork_exec()
+    
+                if env is not None:
+                    env_list = []
+                    for k, v in env.items():
+                        k = os.fsencode(k)
+                        if b'=' in k:
+                            raise ValueError("illegal environment variable name")
+                        env_list.append(k + b'=' + os.fsencode(v))
+                else:
+                    env_list = None  # Use execv instead of execve.
+                executable = os.fsencode(executable)
+                if os.path.dirname(executable):
+                    executable_list = (executable,)
+                else:
+                    # This matches the behavior of os._execvpe().
+                    executable_list = tuple(
+                        os.path.join(os.fsencode(dir), executable)
+                        for dir in os.get_exec_path(env))
+                fds_to_keep = set(pass_fds)
+                fds_to_keep.add(errpipe_write)
+                self.pid = _fork_exec(
+                        args, executable_list,
+                        close_fds, tuple(sorted(map(int, fds_to_keep))),
+                        cwd, env_list,
+                        p2cread, p2cwrite, c2pread, c2pwrite,
+                        errread, errwrite,
+                        errpipe_read, errpipe_write,
+                        restore_signals, start_new_session,
+                        process_group, gid, gids, uid, umask,
+                        preexec_fn, _USE_VFORK)
+                self._child_created = True
+            finally:
+                # be sure the FD is closed no matter what
+                os.close(errpipe_write)
+    
+            self._close_pipe_fds(p2cread, p2cwrite,
+                                 c2pread, c2pwrite,
+                                 errread, errwrite)
+    
+            # Wait for exec to fail or succeed; possibly raising an
+            # exception (limited in size)
+            errpipe_data = bytearray()
+            while True:
+                part = os.read(errpipe_read, 50000)
+                errpipe_data += part
+                if not part or len(errpipe_data) > 50000:
+                    break
+        finally:
+            # be sure the FD is closed no matter what
+            os.close(errpipe_read)
+    
+        if errpipe_data:
+            try:
+                pid, sts = os.waitpid(self.pid, 0)
+                if pid == self.pid:
+                    self._handle_exitstatus(sts)
+                else:
+                    self.returncode = sys.maxsize
+            except ChildProcessError:
+                pass
+    
+            try:
+                exception_name, hex_errno, err_msg = (
+                        errpipe_data.split(b':', 2))
+                # The encoding here should match the encoding
+                # written in by the subprocess implementations
+                # like _posixsubprocess
+                err_msg = err_msg.decode()
+            except ValueError:
+                exception_name = b'SubprocessError'
+                hex_errno = b'0'
+                err_msg = 'Bad exception data from child: {!r}'.format(
+                              bytes(errpipe_data))
+            child_exception_type = getattr(
+                    builtins, exception_name.decode('ascii'),
+                    SubprocessError)
+            if issubclass(child_exception_type, OSError) and hex_errno:
+                errno_num = int(hex_errno, 16)
+                if err_msg == "noexec:chdir":
+                    err_msg = ""
+                    # The error must be from chdir(cwd).
+                    err_filename = cwd
+                elif err_msg == "noexec":
+                    err_msg = ""
+                    err_filename = None
+                else:
+                    err_filename = orig_executable
+                if errno_num != 0:
+                    err_msg = os.strerror(errno_num)
+                if err_filename is not None:
+>                   raise child_exception_type(errno_num, err_msg, err_filename)
+E                   FileNotFoundError: [Errno 2] No such file or directory: 'git'
+
+/usr/local/lib/python3.11/subprocess.py:1955: FileNotFoundError
+__________ test_registered_route_uses_the_baseline_course_id_capture ___________
+
+    def test_registered_route_uses_the_baseline_course_id_capture():
+>       constants = _source("openedx/core/constants.py")
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_lms_signatures.py:109: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_lms_signatures.py:17: in _source
+    result = subprocess.run(
+/usr/local/lib/python3.11/subprocess.py:548: in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/subprocess.py:1026: in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Popen: returncode: 255 args: ['git', '-C', '/edx-platform', 'show', '83d5f8...>
+args = ['git', '-C', '/edx-platform', 'show', '83d5f8ad8406100c592860326a9b41d0d1ab5933:openedx/core/constants.py']
+executable = b'git', preexec_fn = None, close_fds = True, pass_fds = ()
+cwd = None, env = None, startupinfo = None, creationflags = 0, shell = False
+p2cread = -1, p2cwrite = -1, c2pread = 12, c2pwrite = 13, errread = 14
+errwrite = 15, restore_signals = True, gid = None, gids = None, uid = None
+umask = -1, start_new_session = False, process_group = -1
+
+    def _execute_child(self, args, executable, preexec_fn, close_fds,
+                       pass_fds, cwd, env,
+                       startupinfo, creationflags, shell,
+                       p2cread, p2cwrite,
+                       c2pread, c2pwrite,
+                       errread, errwrite,
+                       restore_signals,
+                       gid, gids, uid, umask,
+                       start_new_session, process_group):
+        """Execute program (POSIX version)"""
+    
+        if isinstance(args, (str, bytes)):
+            args = [args]
+        elif isinstance(args, os.PathLike):
+            if shell:
+                raise TypeError('path-like args is not allowed when '
+                                'shell is true')
+            args = [args]
+        else:
+            args = list(args)
+    
+        if shell:
+            # On Android the default shell is at '/system/bin/sh'.
+            unix_shell = ('/system/bin/sh' if
+                      hasattr(sys, 'getandroidapilevel') else '/bin/sh')
+            args = [unix_shell, "-c"] + args
+            if executable:
+                args[0] = executable
+    
+        if executable is None:
+            executable = args[0]
+    
+        sys.audit("subprocess.Popen", executable, args, cwd, env)
+    
+        if (_USE_POSIX_SPAWN
+                and os.path.dirname(executable)
+                and preexec_fn is None
+                and not close_fds
+                and not pass_fds
+                and cwd is None
+                and (p2cread == -1 or p2cread > 2)
+                and (c2pwrite == -1 or c2pwrite > 2)
+                and (errwrite == -1 or errwrite > 2)
+                and not start_new_session
+                and process_group == -1
+                and gid is None
+                and gids is None
+                and uid is None
+                and umask < 0):
+            self._posix_spawn(args, executable, env, restore_signals,
+                              p2cread, p2cwrite,
+                              c2pread, c2pwrite,
+                              errread, errwrite)
+            return
+    
+        orig_executable = executable
+    
+        # For transferring possible exec failure from child to parent.
+        # Data format: "exception name:hex errno:description"
+        # Pickle is not used; it is complex and involves memory allocation.
+        errpipe_read, errpipe_write = os.pipe()
+        # errpipe_write must not be in the standard io 0, 1, or 2 fd range.
+        low_fds_to_close = []
+        while errpipe_write < 3:
+            low_fds_to_close.append(errpipe_write)
+            errpipe_write = os.dup(errpipe_write)
+        for low_fd in low_fds_to_close:
+            os.close(low_fd)
+        try:
+            try:
+                # We must avoid complex work that could involve
+                # malloc or free in the child process to avoid
+                # potential deadlocks, thus we do all this here.
+                # and pass it to fork_exec()
+    
+                if env is not None:
+                    env_list = []
+                    for k, v in env.items():
+                        k = os.fsencode(k)
+                        if b'=' in k:
+                            raise ValueError("illegal environment variable name")
+                        env_list.append(k + b'=' + os.fsencode(v))
+                else:
+                    env_list = None  # Use execv instead of execve.
+                executable = os.fsencode(executable)
+                if os.path.dirname(executable):
+                    executable_list = (executable,)
+                else:
+                    # This matches the behavior of os._execvpe().
+                    executable_list = tuple(
+                        os.path.join(os.fsencode(dir), executable)
+                        for dir in os.get_exec_path(env))
+                fds_to_keep = set(pass_fds)
+                fds_to_keep.add(errpipe_write)
+                self.pid = _fork_exec(
+                        args, executable_list,
+                        close_fds, tuple(sorted(map(int, fds_to_keep))),
+                        cwd, env_list,
+                        p2cread, p2cwrite, c2pread, c2pwrite,
+                        errread, errwrite,
+                        errpipe_read, errpipe_write,
+                        restore_signals, start_new_session,
+                        process_group, gid, gids, uid, umask,
+                        preexec_fn, _USE_VFORK)
+                self._child_created = True
+            finally:
+                # be sure the FD is closed no matter what
+                os.close(errpipe_write)
+    
+            self._close_pipe_fds(p2cread, p2cwrite,
+                                 c2pread, c2pwrite,
+                                 errread, errwrite)
+    
+            # Wait for exec to fail or succeed; possibly raising an
+            # exception (limited in size)
+            errpipe_data = bytearray()
+            while True:
+                part = os.read(errpipe_read, 50000)
+                errpipe_data += part
+                if not part or len(errpipe_data) > 50000:
+                    break
+        finally:
+            # be sure the FD is closed no matter what
+            os.close(errpipe_read)
+    
+        if errpipe_data:
+            try:
+                pid, sts = os.waitpid(self.pid, 0)
+                if pid == self.pid:
+                    self._handle_exitstatus(sts)
+                else:
+                    self.returncode = sys.maxsize
+            except ChildProcessError:
+                pass
+    
+            try:
+                exception_name, hex_errno, err_msg = (
+                        errpipe_data.split(b':', 2))
+                # The encoding here should match the encoding
+                # written in by the subprocess implementations
+                # like _posixsubprocess
+                err_msg = err_msg.decode()
+            except ValueError:
+                exception_name = b'SubprocessError'
+                hex_errno = b'0'
+                err_msg = 'Bad exception data from child: {!r}'.format(
+                              bytes(errpipe_data))
+            child_exception_type = getattr(
+                    builtins, exception_name.decode('ascii'),
+                    SubprocessError)
+            if issubclass(child_exception_type, OSError) and hex_errno:
+                errno_num = int(hex_errno, 16)
+                if err_msg == "noexec:chdir":
+                    err_msg = ""
+                    # The error must be from chdir(cwd).
+                    err_filename = cwd
+                elif err_msg == "noexec":
+                    err_msg = ""
+                    err_filename = None
+                else:
+                    err_filename = orig_executable
+                if errno_num != 0:
+                    err_msg = os.strerror(errno_num)
+                if err_filename is not None:
+>                   raise child_exception_type(errno_num, err_msg, err_filename)
+E                   FileNotFoundError: [Errno 2] No such file or directory: 'git'
+
+/usr/local/lib/python3.11/subprocess.py:1955: FileNotFoundError
+___________ test_baseline_requirements_come_from_the_fixed_revision ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_baseline_requirements_com0')
+
+    def test_baseline_requirements_come_from_the_fixed_revision(tmp_path):
+>       original, upgraded = _baseline_requirements(tmp_path)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_distribution.py:133: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_distribution.py:67: in _baseline_requirements
+    pins = _run(
+tests/test_distribution.py:27: in _run
+    return subprocess.run(command, check=True, text=True, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/subprocess.py:548: in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/subprocess.py:1026: in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Popen: returncode: 255 args: ['git', '-C', '/edx-platform', 'show', '83d5f8...>
+args = ['git', '-C', '/edx-platform', 'show', '83d5f8ad8406100c592860326a9b41d0d1ab5933:requirements/edx/base.txt']
+executable = b'git', preexec_fn = None, close_fds = True, pass_fds = ()
+cwd = None, env = None, startupinfo = None, creationflags = 0, shell = False
+p2cread = -1, p2cwrite = -1, c2pread = 12, c2pwrite = 13, errread = 14
+errwrite = 15, restore_signals = True, gid = None, gids = None, uid = None
+umask = -1, start_new_session = False, process_group = -1
+
+    def _execute_child(self, args, executable, preexec_fn, close_fds,
+                       pass_fds, cwd, env,
+                       startupinfo, creationflags, shell,
+                       p2cread, p2cwrite,
+                       c2pread, c2pwrite,
+                       errread, errwrite,
+                       restore_signals,
+                       gid, gids, uid, umask,
+                       start_new_session, process_group):
+        """Execute program (POSIX version)"""
+    
+        if isinstance(args, (str, bytes)):
+            args = [args]
+        elif isinstance(args, os.PathLike):
+            if shell:
+                raise TypeError('path-like args is not allowed when '
+                                'shell is true')
+            args = [args]
+        else:
+            args = list(args)
+    
+        if shell:
+            # On Android the default shell is at '/system/bin/sh'.
+            unix_shell = ('/system/bin/sh' if
+                      hasattr(sys, 'getandroidapilevel') else '/bin/sh')
+            args = [unix_shell, "-c"] + args
+            if executable:
+                args[0] = executable
+    
+        if executable is None:
+            executable = args[0]
+    
+        sys.audit("subprocess.Popen", executable, args, cwd, env)
+    
+        if (_USE_POSIX_SPAWN
+                and os.path.dirname(executable)
+                and preexec_fn is None
+                and not close_fds
+                and not pass_fds
+                and cwd is None
+                and (p2cread == -1 or p2cread > 2)
+                and (c2pwrite == -1 or c2pwrite > 2)
+                and (errwrite == -1 or errwrite > 2)
+                and not start_new_session
+                and process_group == -1
+                and gid is None
+                and gids is None
+                and uid is None
+                and umask < 0):
+            self._posix_spawn(args, executable, env, restore_signals,
+                              p2cread, p2cwrite,
+                              c2pread, c2pwrite,
+                              errread, errwrite)
+            return
+    
+        orig_executable = executable
+    
+        # For transferring possible exec failure from child to parent.
+        # Data format: "exception name:hex errno:description"
+        # Pickle is not used; it is complex and involves memory allocation.
+        errpipe_read, errpipe_write = os.pipe()
+        # errpipe_write must not be in the standard io 0, 1, or 2 fd range.
+        low_fds_to_close = []
+        while errpipe_write < 3:
+            low_fds_to_close.append(errpipe_write)
+            errpipe_write = os.dup(errpipe_write)
+        for low_fd in low_fds_to_close:
+            os.close(low_fd)
+        try:
+            try:
+                # We must avoid complex work that could involve
+                # malloc or free in the child process to avoid
+                # potential deadlocks, thus we do all this here.
+                # and pass it to fork_exec()
+    
+                if env is not None:
+                    env_list = []
+                    for k, v in env.items():
+                        k = os.fsencode(k)
+                        if b'=' in k:
+                            raise ValueError("illegal environment variable name")
+                        env_list.append(k + b'=' + os.fsencode(v))
+                else:
+                    env_list = None  # Use execv instead of execve.
+                executable = os.fsencode(executable)
+                if os.path.dirname(executable):
+                    executable_list = (executable,)
+                else:
+                    # This matches the behavior of os._execvpe().
+                    executable_list = tuple(
+                        os.path.join(os.fsencode(dir), executable)
+                        for dir in os.get_exec_path(env))
+                fds_to_keep = set(pass_fds)
+                fds_to_keep.add(errpipe_write)
+                self.pid = _fork_exec(
+                        args, executable_list,
+                        close_fds, tuple(sorted(map(int, fds_to_keep))),
+                        cwd, env_list,
+                        p2cread, p2cwrite, c2pread, c2pwrite,
+                        errread, errwrite,
+                        errpipe_read, errpipe_write,
+                        restore_signals, start_new_session,
+                        process_group, gid, gids, uid, umask,
+                        preexec_fn, _USE_VFORK)
+                self._child_created = True
+            finally:
+                # be sure the FD is closed no matter what
+                os.close(errpipe_write)
+    
+            self._close_pipe_fds(p2cread, p2cwrite,
+                                 c2pread, c2pwrite,
+                                 errread, errwrite)
+    
+            # Wait for exec to fail or succeed; possibly raising an
+            # exception (limited in size)
+            errpipe_data = bytearray()
+            while True:
+                part = os.read(errpipe_read, 50000)
+                errpipe_data += part
+                if not part or len(errpipe_data) > 50000:
+                    break
+        finally:
+            # be sure the FD is closed no matter what
+            os.close(errpipe_read)
+    
+        if errpipe_data:
+            try:
+                pid, sts = os.waitpid(self.pid, 0)
+                if pid == self.pid:
+                    self._handle_exitstatus(sts)
+                else:
+                    self.returncode = sys.maxsize
+            except ChildProcessError:
+                pass
+    
+            try:
+                exception_name, hex_errno, err_msg = (
+                        errpipe_data.split(b':', 2))
+                # The encoding here should match the encoding
+                # written in by the subprocess implementations
+                # like _posixsubprocess
+                err_msg = err_msg.decode()
+            except ValueError:
+                exception_name = b'SubprocessError'
+                hex_errno = b'0'
+                err_msg = 'Bad exception data from child: {!r}'.format(
+                              bytes(errpipe_data))
+            child_exception_type = getattr(
+                    builtins, exception_name.decode('ascii'),
+                    SubprocessError)
+            if issubclass(child_exception_type, OSError) and hex_errno:
+                errno_num = int(hex_errno, 16)
+                if err_msg == "noexec:chdir":
+                    err_msg = ""
+                    # The error must be from chdir(cwd).
+                    err_filename = cwd
+                elif err_msg == "noexec":
+                    err_msg = ""
+                    err_filename = None
+                else:
+                    err_filename = orig_executable
+                if errno_num != 0:
+                    err_msg = os.strerror(errno_num)
+                if err_filename is not None:
+>                   raise child_exception_type(errno_num, err_msg, err_filename)
+E                   FileNotFoundError: [Errno 2] No such file or directory: 'git'
+
+/usr/local/lib/python3.11/subprocess.py:1955: FileNotFoundError
+=========================== short test summary info ============================
+FAILED tests/test_packaging.py::test_plugin_entry_points_and_independent_metadata
+FAILED tests/test_lms_regressions.py::test_course_access_redirect_is_translated_to_denied
+FAILED tests/test_lms_regressions.py::test_public_course_structure_excludes_staff_only_blocks
+FAILED tests/test_lms_signatures.py::test_course_tab_and_access_adapter_signatures
+FAILED tests/test_lms_signatures.py::test_fragment_course_store_and_overview_adapter_signatures
+FAILED tests/test_lms_signatures.py::test_course_key_field_and_public_visibility_contract
+FAILED tests/test_lms_signatures.py::test_registered_route_uses_the_baseline_course_id_capture
+FAILED tests/test_distribution.py::test_baseline_requirements_come_from_the_fixed_revision
+8 failed in 0.43s
+
+GREEN focused command: docker run --rm -v "$PWD:/workspace" -v "$HOME/src/edx-platform:/edx-platform:ro" -w /workspace -e EDX_PLATFORM_SHA=83d5f8ad8406100c592860326a9b41d0d1ab5933 python:3.11-slim sh -c 'apt-get update && apt-get install -y --no-install-recommends git && python -m pip install -e ".[test]" build && python -m pytest -q tests/test_packaging.py tests/test_lms_regressions.py tests/test_lms_signatures.py tests/test_conversations.py tests/test_providers.py tests/test_distribution.py::test_baseline_requirements_come_from_the_fixed_revision'
+debconf: unable to initialize frontend: Dialog
+debconf: (TERM is not set, so the dialog frontend is not usable.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8, <STDIN> line 31.)
+debconf: falling back to frontend: Teletype
+debconf: unable to initialize frontend: Teletype
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Noninteractive
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+
+[notice] A new release of pip is available: 24.0 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+F..FFFF...................................................F              [100%]
+=================================== FAILURES ===================================
+______________ test_plugin_entry_points_and_independent_metadata _______________
+
+    def test_plugin_entry_points_and_independent_metadata():
+        with (ROOT / "pyproject.toml").open("rb") as metadata_file:
+            metadata = tomllib.load(metadata_file)
+    
+        project = metadata["project"]
+        assert project["name"] == "openedx-ai-assistant"
+        assert project["requires-python"] == ">=3.11,<3.12"
+        assert project["license"] == {"file": "LICENSE"}
+        assert (ROOT / "LICENSE").is_file()
+        assert (ROOT / ".gitignore").is_file()
+        assert project["dependencies"] == [
+            "Django==5.2.11",
+            "openai>=1,<3",
+        ]
+        assert project["entry-points"]["openedx.course_tab"] == {
+            "ai_assistant": "openedx_ai_assistant.tabs:AIAssistantTab"
+        }
+        assert project["entry-points"]["lms.djangoapp"] == {
+            "openedx_ai_assistant": "openedx_ai_assistant.apps:AIAssistantConfig"
+        }
+    
+        forbidden = ("chatgpt-xblock", "chatgptxblock")
+        assert all(
+            forbidden_name not in dependency.lower()
+            for dependency in project["dependencies"]
+            for forbidden_name in forbidden
+        )
+    
+        setuptools = metadata["tool"]["setuptools"]
+        assert setuptools["packages"]["find"]["include"] == ["openedx_ai_assistant*"]
+        package_data = setuptools["package-data"]["openedx_ai_assistant"]
+        assert "migrations/*.py" in package_data
+        assert "templates/**/*" in package_data
+        assert "static/**/*" in package_data
+        assert (ROOT / "openedx_ai_assistant" / "migrations" / "__init__.py").is_file()
+    
+        tab_entry = importlib_metadata.entry_points(
+            group="openedx.course_tab", name="ai_assistant"
+        )
+        (tab_entry,) = tuple(tab_entry)
+        tab_class = tab_entry.load()
+        assert (tab_class.title, tab_class.type, tab_class.priority) == (
+            "AI Assistant",
+            "ai_assistant",
+            45,
+        )
+    
+        app_entry = importlib_metadata.entry_points(
+            group="lms.djangoapp", name="openedx_ai_assistant"
+        )
+        (app_entry,) = tuple(app_entry)
+        app_class = app_entry.load()
+        assert app_class.name == "openedx_ai_assistant"
+        route = app_class.plugin_app["url_config"]["lms.djangoapp"]
+        assert route["namespace"] == "ai_assistant"
+        assert route["relative_path"] == "urls"
+        assert "{COURSE_ID_PATTERN}" not in route["regex"]
+        history_url = "/courses/course-v1:Example+One+2026/ai-assistant/history/"
+        match = __import__("re").compile(route["regex"]).match(history_url)
+>       assert match is not None
+E       assert None is not None
+
+tests/test_packaging.py:70: AssertionError
+________________ test_course_tab_and_access_adapter_signatures _________________
+
+    def test_course_tab_and_access_adapter_signatures():
+>       assert _definition(
+            "lms/djangoapps/courseware/tabs.py", "is_enabled", {"classmethod"}
+        ) == ["cls", "course", "user"]
+
+tests/test_lms_signatures.py:61: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_lms_signatures.py:27: in _definition
+    tree = ast.parse(_source(path), filename=path)
+                     ^^^^^^^^^^^^^
+tests/test_lms_signatures.py:17: in _source
+    result = subprocess.run(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = True, timeout = None, check = True
+popenargs = (['git', '-C', '/edx-platform', 'show', '83d5f8ad8406100c592860326a9b41d0d1ab5933:lms/djangoapps/courseware/tabs.py'],)
+kwargs = {'text': True, 'stdout': -1, 'stderr': -1}
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout is given, and the process takes too long, a TimeoutExpired
+        exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['git', '-C', '/edx-platform', 'show', '83d5f8ad8406100c592860326a9b41d0d1ab5933:lms/djangoapps/courseware/tabs.py']' returned non-zero exit status 128.
+
+/usr/local/lib/python3.11/subprocess.py:571: CalledProcessError
+__________ test_fragment_course_store_and_overview_adapter_signatures __________
+
+    def test_fragment_course_store_and_overview_adapter_signatures():
+>       assert _definition("xmodule/tabs.py", "render_to_fragment")[:3] == [
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "self", "request", "course"
+        ]
+
+tests/test_lms_signatures.py:81: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_lms_signatures.py:27: in _definition
+    tree = ast.parse(_source(path), filename=path)
+                     ^^^^^^^^^^^^^
+tests/test_lms_signatures.py:17: in _source
+    result = subprocess.run(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = True, timeout = None, check = True
+popenargs = (['git', '-C', '/edx-platform', 'show', '83d5f8ad8406100c592860326a9b41d0d1ab5933:xmodule/tabs.py'],)
+kwargs = {'text': True, 'stdout': -1, 'stderr': -1}
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout is given, and the process takes too long, a TimeoutExpired
+        exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['git', '-C', '/edx-platform', 'show', '83d5f8ad8406100c592860326a9b41d0d1ab5933:xmodule/tabs.py']' returned non-zero exit status 128.
+
+/usr/local/lib/python3.11/subprocess.py:571: CalledProcessError
+_____________ test_course_key_field_and_public_visibility_contract _____________
+
+    def test_course_key_field_and_public_visibility_contract():
+>       _definition("opaque_keys/edx/django/models.py", "CourseKeyField")
+
+tests/test_lms_signatures.py:96: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_lms_signatures.py:27: in _definition
+    tree = ast.parse(_source(path), filename=path)
+                     ^^^^^^^^^^^^^
+tests/test_lms_signatures.py:17: in _source
+    result = subprocess.run(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = True, timeout = None, check = True
+popenargs = (['git', '-C', '/edx-platform', 'show', '83d5f8ad8406100c592860326a9b41d0d1ab5933:opaque_keys/edx/django/models.py'],)
+kwargs = {'text': True, 'stdout': -1, 'stderr': -1}
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout is given, and the process takes too long, a TimeoutExpired
+        exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['git', '-C', '/edx-platform', 'show', '83d5f8ad8406100c592860326a9b41d0d1ab5933:opaque_keys/edx/django/models.py']' returned non-zero exit status 128.
+
+/usr/local/lib/python3.11/subprocess.py:571: CalledProcessError
+__________ test_registered_route_uses_the_baseline_course_id_capture ___________
+
+    def test_registered_route_uses_the_baseline_course_id_capture():
+>       constants = _source("openedx/core/constants.py")
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_lms_signatures.py:109: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_lms_signatures.py:17: in _source
+    result = subprocess.run(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = True, timeout = None, check = True
+popenargs = (['git', '-C', '/edx-platform', 'show', '83d5f8ad8406100c592860326a9b41d0d1ab5933:openedx/core/constants.py'],)
+kwargs = {'text': True, 'stdout': -1, 'stderr': -1}
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout is given, and the process takes too long, a TimeoutExpired
+        exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['git', '-C', '/edx-platform', 'show', '83d5f8ad8406100c592860326a9b41d0d1ab5933:openedx/core/constants.py']' returned non-zero exit status 128.
+
+/usr/local/lib/python3.11/subprocess.py:571: CalledProcessError
+___________ test_baseline_requirements_come_from_the_fixed_revision ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_baseline_requirements_com0')
+
+    def test_baseline_requirements_come_from_the_fixed_revision(tmp_path):
+>       original, upgraded = _baseline_requirements(tmp_path)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_distribution.py:133: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_distribution.py:67: in _baseline_requirements
+    pins = _run(
+tests/test_distribution.py:27: in _run
+    return subprocess.run(command, check=True, text=True, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = True, timeout = None, check = True
+popenargs = (['git', '-C', '/edx-platform', 'show', '83d5f8ad8406100c592860326a9b41d0d1ab5933:requirements/edx/base.txt'],)
+kwargs = {'text': True, 'stdout': -1, 'stderr': -1}
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout is given, and the process takes too long, a TimeoutExpired
+        exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['git', '-C', '/edx-platform', 'show', '83d5f8ad8406100c592860326a9b41d0d1ab5933:requirements/edx/base.txt']' returned non-zero exit status 128.
+
+/usr/local/lib/python3.11/subprocess.py:571: CalledProcessError
+=========================== short test summary info ============================
+FAILED tests/test_packaging.py::test_plugin_entry_points_and_independent_metadata
+FAILED tests/test_lms_signatures.py::test_course_tab_and_access_adapter_signatures
+FAILED tests/test_lms_signatures.py::test_fragment_course_store_and_overview_adapter_signatures
+FAILED tests/test_lms_signatures.py::test_course_key_field_and_public_visibility_contract
+FAILED tests/test_lms_signatures.py::test_registered_route_uses_the_baseline_course_id_capture
+FAILED tests/test_distribution.py::test_baseline_requirements_come_from_the_fixed_revision
+6 failed, 53 passed in 1.86s
+
+GREEN focused rerun after harness corrections:
+debconf: unable to initialize frontend: Dialog
+debconf: (TERM is not set, so the dialog frontend is not usable.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8, <STDIN> line 31.)
+debconf: falling back to frontend: Teletype
+debconf: unable to initialize frontend: Teletype
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Noninteractive
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+
+[notice] A new release of pip is available: 24.0 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+...F.F.....................................................              [100%]
+=================================== FAILURES ===================================
+________________ test_course_tab_and_access_adapter_signatures _________________
+
+    def test_course_tab_and_access_adapter_signatures():
+>       assert _definition(
+            "lms/djangoapps/courseware/tabs.py", "is_enabled", {"classmethod"}
+        ) == ["cls", "course", "user"]
+
+tests/test_lms_signatures.py:61: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = 'lms/djangoapps/courseware/tabs.py', name = 'is_enabled'
+decorators = {'classmethod'}
+
+    def _definition(path, name, decorators=()):
+        tree = ast.parse(_source(path), filename=path)
+        candidates = [
+            node for node in ast.walk(tree)
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+            and node.name == name
+        ]
+>       assert len(candidates) == 1, (path, name)
+E       AssertionError: ('lms/djangoapps/courseware/tabs.py', 'is_enabled')
+E       assert 8 == 1
+E        +  where 8 = len([<ast.FunctionDef object at 0x7f81caa56dd0>, <ast.FunctionDef object at 0x7f81caa55f00>, <ast.FunctionDef object at 0x...object at 0x7f81caa547c0>, <ast.FunctionDef object at 0x7f81caa540a0>, <ast.FunctionDef object at 0x7f81caa4b940>, ...])
+
+tests/test_lms_signatures.py:33: AssertionError
+_____________ test_course_key_field_and_public_visibility_contract _____________
+
+    def test_course_key_field_and_public_visibility_contract():
+>       _definition("opaque_keys/edx/django/models.py", "CourseKeyField")
+
+tests/test_lms_signatures.py:96: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_lms_signatures.py:27: in _definition
+    tree = ast.parse(_source(path), filename=path)
+                     ^^^^^^^^^^^^^
+tests/test_lms_signatures.py:17: in _source
+    result = subprocess.run(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = True, timeout = None, check = True
+popenargs = (['git', '-C', '/edx-platform', 'show', '83d5f8ad8406100c592860326a9b41d0d1ab5933:opaque_keys/edx/django/models.py'],)
+kwargs = {'text': True, 'stdout': -1, 'stderr': -1}
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout is given, and the process takes too long, a TimeoutExpired
+        exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['git', '-C', '/edx-platform', 'show', '83d5f8ad8406100c592860326a9b41d0d1ab5933:opaque_keys/edx/django/models.py']' returned non-zero exit status 128.
+
+/usr/local/lib/python3.11/subprocess.py:571: CalledProcessError
+=========================== short test summary info ============================
+FAILED tests/test_lms_signatures.py::test_course_tab_and_access_adapter_signatures
+FAILED tests/test_lms_signatures.py::test_course_key_field_and_public_visibility_contract
+2 failed, 57 passed in 1.82s
+
+GREEN focused third run (precise class-scoped source parsing):
+debconf: unable to initialize frontend: Dialog
+debconf: (TERM is not set, so the dialog frontend is not usable.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8, <STDIN> line 31.)
+debconf: falling back to frontend: Teletype
+debconf: unable to initialize frontend: Teletype
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Noninteractive
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+
+[notice] A new release of pip is available: 24.0 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+....F......................................................              [100%]
+=================================== FAILURES ===================================
+__________ test_fragment_course_store_and_overview_adapter_signatures __________
+
+    def test_fragment_course_store_and_overview_adapter_signatures():
+>       assert _definition("xmodule/tabs.py", "render_to_fragment")[:3] == [
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "self", "request", "course"
+        ]
+
+tests/test_lms_signatures.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = 'xmodule/tabs.py', name = 'render_to_fragment', decorators = ()
+parent = None
+
+    def _definition(path, name, decorators=(), parent=None):
+        tree = ast.parse(_source(path), filename=path)
+        scope = tree
+        if parent:
+            parents = [node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == parent]
+            assert len(parents) == 1, (path, parent)
+            scope = parents[0]
+        candidates = [
+            node for node in scope.body
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+            and node.name == name
+        ]
+>       assert len(candidates) == 1, (path, name)
+E       AssertionError: ('xmodule/tabs.py', 'render_to_fragment')
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+tests/test_lms_signatures.py:38: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_lms_signatures.py::test_fragment_course_store_and_overview_adapter_signatures
+1 failed, 58 passed in 1.69s
+
+GREEN focused final:
+debconf: unable to initialize frontend: Dialog
+debconf: (TERM is not set, so the dialog frontend is not usable.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8, <STDIN> line 31.)
+debconf: falling back to frontend: Teletype
+debconf: unable to initialize frontend: Teletype
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Noninteractive
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+
+[notice] A new release of pip is available: 24.0 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+....F......................................................              [100%]
+=================================== FAILURES ===================================
+__________ test_fragment_course_store_and_overview_adapter_signatures __________
+
+    def test_fragment_course_store_and_overview_adapter_signatures():
+>       assert _definition("xmodule/tabs.py", "render_to_fragment", parent="CourseTab")[:3] == [
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "self", "request", "course"
+        ]
+
+tests/test_lms_signatures.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = 'xmodule/tabs.py', name = 'render_to_fragment', decorators = ()
+parent = 'CourseTab'
+
+    def _definition(path, name, decorators=(), parent=None):
+        tree = ast.parse(_source(path), filename=path)
+        scope = tree
+        if parent:
+            parents = [node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == parent]
+            assert len(parents) == 1, (path, parent)
+            scope = parents[0]
+        candidates = [
+            node for node in scope.body
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+            and node.name == name
+        ]
+>       assert len(candidates) == 1, (path, name)
+E       AssertionError: ('xmodule/tabs.py', 'render_to_fragment')
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+tests/test_lms_signatures.py:38: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_lms_signatures.py::test_fragment_course_store_and_overview_adapter_signatures
+1 failed, 58 passed in 1.77s
+
+GREEN full affected non-browser suite (distribution integration separately below):
+debconf: unable to initialize frontend: Dialog
+debconf: (TERM is not set, so the dialog frontend is not usable.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8, <STDIN> line 31.)
+debconf: falling back to frontend: Teletype
+debconf: unable to initialize frontend: Teletype
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Noninteractive
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+
+[notice] A new release of pip is available: 24.0 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+....................................................................F... [ 46%]
+........................................................................ [ 92%]
+...........                                                              [100%]
+=================================== FAILURES ===================================
+__________ test_fragment_course_store_and_overview_adapter_signatures __________
+
+    def test_fragment_course_store_and_overview_adapter_signatures():
+        assert _definition("xmodule/tabs.py", "render_to_fragment", parent="TabFragmentViewMixin")[:3] == [
+            "self", "request", "course"
+        ]
+        assert _definition("xmodule/modulestore/django.py", "modulestore") == []
+>       assert _definition("xmodule/modulestore/mixed.py", "get_course") == [
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "self", "course_key", "depth"
+        ]
+
+tests/test_lms_signatures.py:91: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = 'xmodule/modulestore/mixed.py', name = 'get_course', decorators = ()
+parent = None
+
+    def _definition(path, name, decorators=(), parent=None):
+        tree = ast.parse(_source(path), filename=path)
+        scope = tree
+        if parent:
+            parents = [node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == parent]
+            assert len(parents) == 1, (path, parent)
+            scope = parents[0]
+        candidates = [
+            node for node in scope.body
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+            and node.name == name
+        ]
+>       assert len(candidates) == 1, (path, name)
+E       AssertionError: ('xmodule/modulestore/mixed.py', 'get_course')
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+tests/test_lms_signatures.py:38: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_lms_signatures.py::test_fragment_course_store_and_overview_adapter_signatures
+1 failed, 154 passed in 4.25s
+
+GREEN distribution integration command: docker run --rm -v "$PWD:/workspace" -v "$HOME/src/edx-platform:/edx-platform:ro" -w /workspace -e EDX_PLATFORM_SHA=83d5f8ad8406100c592860326a9b41d0d1ab5933 python:3.11-slim sh -c 'apt-get update && apt-get install -y --no-install-recommends git && git config --global --add safe.directory /edx-platform && python -m pip install -e ".[test]" build && python -m pytest -q tests/test_distribution.py'
+debconf: unable to initialize frontend: Dialog
+debconf: (TERM is not set, so the dialog frontend is not usable.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8, <STDIN> line 31.)
+debconf: falling back to frontend: Teletype
+debconf: unable to initialize frontend: Teletype
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Noninteractive
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+
+[notice] A new release of pip is available: 24.0 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+.F..                                                                     [100%]
+=================================== FAILURES ===================================
+_ test_wheel_and_sdist_install_independently_and_resolve_only_openai_conflict __
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_wheel_and_sdist_install_i0')
+
+    def test_wheel_and_sdist_install_independently_and_resolve_only_openai_conflict(
+        tmp_path,
+    ):
+        artifacts = tmp_path / "dist"
+        _run(
+            [sys.executable, "-m", "build", "--outdir", str(artifacts), str(ROOT)],
+            stdout=subprocess.DEVNULL,
+        )
+        wheel = next(artifacts.glob("*.whl"))
+        sdist = next(artifacts.glob("*.tar.gz"))
+    
+        for artifact in (wheel, sdist):
+            _artifact_metadata(artifact)
+            target = tmp_path / f"install-{artifact.suffix.removeprefix('.')}"
+            venv.EnvBuilder(with_pip=True).create(target)
+            python = target / "bin" / "python"
+            _run([str(python), "-m", "pip", "install", str(artifact)])
+            _run(
+                [str(python), str(ROOT / "scripts" / "verify_installed.py")],
+                cwd=tmp_path,
+            )
+    
+>       _verify_only_openai_conflicts(wheel, tmp_path)
+
+tests/test_distribution.py:171: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+wheel = PosixPath('/tmp/pytest-of-root/pytest-0/test_wheel_and_sdist_install_i0/dist/openedx_ai_assistant-0.1.0-py3-none-any.whl')
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_wheel_and_sdist_install_i0')
+
+    def _verify_only_openai_conflicts(wheel, tmp_path):
+        original, upgraded = _baseline_requirements(tmp_path)
+    
+        conflict = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "pip",
+                "install",
+                "--dry-run",
+                "--ignore-installed",
+                "--requirement",
+                str(original),
+                str(wheel),
+            ],
+            text=True,
+            capture_output=True,
+        )
+        assert conflict.returncode != 0
+        conflict_report = conflict.stdout + conflict.stderr
+>       assert "openai==0.28.1" in conflict_report
+E       AssertionError: assert 'openai==0.28.1' in 'Processing /tmp/pytest-of-root/pytest-0/test_wheel_and_sdist_install_i0/dist/openedx_ai_assistant-0.1.0-py3-none-any....pip.\n\n[notice] A new release of pip is available: 24.0 -> 26.3\n[notice] To update, run: pip install --upgrade pip\n'
+
+tests/test_distribution.py:101: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Processing /tmp/pytest-of-root/pytest-0/test_wheel_and_sdist_install_i0/dist/openedx_ai_assistant-0.1.0-py3-none-any.whl
+Collecting Django==5.2.11 (from openedx-ai-assistant==0.1.0)
+  Using cached django-5.2.11-py3-none-any.whl.metadata (4.1 kB)
+Collecting openai<3,>=1 (from openedx-ai-assistant==0.1.0)
+  Using cached openai-2.54.0-py3-none-any.whl.metadata (40 kB)
+Collecting asgiref>=3.8.1 (from Django==5.2.11->openedx-ai-assistant==0.1.0)
+  Using cached asgiref-3.13.0-py3-none-any.whl.metadata (12 kB)
+Collecting sqlparse>=0.3.1 (from Django==5.2.11->openedx-ai-assistant==0.1.0)
+  Using cached sqlparse-0.6.1-py3-none-any.whl.metadata (6.9 kB)
+Collecting anyio<5,>=3.5.0 (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Using cached anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+Collecting distro<2,>=1.7.0 (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Using cached distro-1.9.0-py3-none-any.whl.metadata (6.8 kB)
+Collecting httpx<1,>=0.23.0 (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Using cached httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+Collecting jiter<1,>=0.10.0 (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Using cached jiter-0.19.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (5.2 kB)
+Collecting pydantic<3,>=1.9.0 (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Using cached pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+Collecting sniffio (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Using cached sniffio-1.3.1-py3-none-any.whl.metadata (3.9 kB)
+Collecting tqdm>4 (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Using cached tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+Collecting typing-extensions<5,>=4.14 (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Using cached typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+Collecting idna>=2.8 (from anyio<5,>=3.5.0->openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Using cached idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+Collecting certifi (from httpx<1,>=0.23.0->openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Using cached certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+Collecting httpcore==1.* (from httpx<1,>=0.23.0->openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Using cached httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+Collecting h11>=0.16 (from httpcore==1.*->httpx<1,>=0.23.0->openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Using cached h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+Collecting annotated-types>=0.6.0 (from pydantic<3,>=1.9.0->openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Using cached annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+Collecting pydantic-core==2.50.5 (from pydantic<3,>=1.9.0->openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Using cached pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+Collecting typing-inspection>=0.4.4 (from pydantic<3,>=1.9.0->openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Using cached typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+Using cached django-5.2.11-py3-none-any.whl (8.3 MB)
+Using cached openai-2.54.0-py3-none-any.whl (1.7 MB)
+Using cached anyio-4.16.0-py3-none-any.whl (134 kB)
+Using cached asgiref-3.13.0-py3-none-any.whl (27 kB)
+Using cached distro-1.9.0-py3-none-any.whl (20 kB)
+Using cached httpx-0.29.0-py3-none-any.whl (73 kB)
+Using cached httpcore-1.0.9-py3-none-any.whl (78 kB)
+Using cached jiter-0.19.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (337 kB)
+Using cached pydantic-2.14.4-py3-none-any.whl (494 kB)
+Using cached pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+Using cached sqlparse-0.6.1-py3-none-any.whl (51 kB)
+Using cached tqdm-4.70.1-py3-none-any.whl (80 kB)
+Using cached typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Using cached sniffio-1.3.1-py3-none-any.whl (10 kB)
+Using cached annotated_types-0.8.0-py3-none-any.whl (13 kB)
+Using cached idna-3.20-py3-none-any.whl (69 kB)
+Using cached typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+Using cached certifi-2026.11.20-py3-none-any.whl (127 kB)
+Using cached h11-0.16.0-py3-none-any.whl (37 kB)
+Installing collected packages: typing-extensions, tqdm, sqlparse, sniffio, jiter, idna, h11, distro, certifi, asgiref, annotated-types, typing-inspection, pydantic-core, httpcore, Django, anyio, pydantic, httpx, openai, openedx-ai-assistant
+Successfully installed Django-5.2.11 annotated-types-0.8.0 anyio-4.16.0 asgiref-3.13.0 certifi-2026.11.20 distro-1.9.0 h11-0.16.0 httpcore-1.0.9 httpx-0.29.0 idna-3.20 jiter-0.19.0 openai-2.54.0 openedx-ai-assistant-0.1.0 pydantic-2.14.4 pydantic-core-2.50.5 sniffio-1.3.1 sqlparse-0.6.1 tqdm-4.70.1 typing-extensions-4.16.0 typing-inspection-0.4.5
+Independent installed distribution verified: Django 5.2.11, openai 2.54.0; XBlock absent; entry points, configuration, migrations, and assets present.
+Processing /tmp/pytest-of-root/pytest-0/test_wheel_and_sdist_install_i0/dist/openedx_ai_assistant-0.1.0.tar.gz
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Collecting Django==5.2.11 (from openedx-ai-assistant==0.1.0)
+  Using cached django-5.2.11-py3-none-any.whl.metadata (4.1 kB)
+Collecting openai<3,>=1 (from openedx-ai-assistant==0.1.0)
+  Using cached openai-2.54.0-py3-none-any.whl.metadata (40 kB)
+Collecting asgiref>=3.8.1 (from Django==5.2.11->openedx-ai-assistant==0.1.0)
+  Using cached asgiref-3.13.0-py3-none-any.whl.metadata (12 kB)
+Collecting sqlparse>=0.3.1 (from Django==5.2.11->openedx-ai-assistant==0.1.0)
+  Using cached sqlparse-0.6.1-py3-none-any.whl.metadata (6.9 kB)
+Collecting anyio<5,>=3.5.0 (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Using cached anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+Collecting distro<2,>=1.7.0 (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Using cached distro-1.9.0-py3-none-any.whl.metadata (6.8 kB)
+Collecting httpx<1,>=0.23.0 (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Using cached httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+Collecting jiter<1,>=0.10.0 (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Using cached jiter-0.19.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (5.2 kB)
+Collecting pydantic<3,>=1.9.0 (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Using cached pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+Collecting sniffio (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Using cached sniffio-1.3.1-py3-none-any.whl.metadata (3.9 kB)
+Collecting tqdm>4 (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Using cached tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+Collecting typing-extensions<5,>=4.14 (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Using cached typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+Collecting idna>=2.8 (from anyio<5,>=3.5.0->openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Using cached idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+Collecting certifi (from httpx<1,>=0.23.0->openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Using cached certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+Collecting httpcore==1.* (from httpx<1,>=0.23.0->openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Using cached httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+Collecting h11>=0.16 (from httpcore==1.*->httpx<1,>=0.23.0->openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Using cached h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+Collecting annotated-types>=0.6.0 (from pydantic<3,>=1.9.0->openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Using cached annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+Collecting pydantic-core==2.50.5 (from pydantic<3,>=1.9.0->openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Using cached pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+Collecting typing-inspection>=0.4.4 (from pydantic<3,>=1.9.0->openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Using cached typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+Using cached django-5.2.11-py3-none-any.whl (8.3 MB)
+Using cached openai-2.54.0-py3-none-any.whl (1.7 MB)
+Using cached anyio-4.16.0-py3-none-any.whl (134 kB)
+Using cached asgiref-3.13.0-py3-none-any.whl (27 kB)
+Using cached distro-1.9.0-py3-none-any.whl (20 kB)
+Using cached httpx-0.29.0-py3-none-any.whl (73 kB)
+Using cached httpcore-1.0.9-py3-none-any.whl (78 kB)
+Using cached jiter-0.19.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (337 kB)
+Using cached pydantic-2.14.4-py3-none-any.whl (494 kB)
+Using cached pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+Using cached sqlparse-0.6.1-py3-none-any.whl (51 kB)
+Using cached tqdm-4.70.1-py3-none-any.whl (80 kB)
+Using cached typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Using cached sniffio-1.3.1-py3-none-any.whl (10 kB)
+Using cached annotated_types-0.8.0-py3-none-any.whl (13 kB)
+Using cached idna-3.20-py3-none-any.whl (69 kB)
+Using cached typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+Using cached certifi-2026.11.20-py3-none-any.whl (127 kB)
+Using cached h11-0.16.0-py3-none-any.whl (37 kB)
+Building wheels for collected packages: openedx-ai-assistant
+  Building wheel for openedx-ai-assistant (pyproject.toml): started
+  Building wheel for openedx-ai-assistant (pyproject.toml): finished with status 'done'
+  Created wheel for openedx-ai-assistant: filename=openedx_ai_assistant-0.1.0-py3-none-any.whl size=26594 sha256=f424716b4b02063f8eb9ff3dc102094b5c7631547e7c9cf068a701157c14244f
+  Stored in directory: /root/.cache/pip/wheels/02/aa/ca/934ef1cbd5d53277f889b65825a751e0dd57e86ae59fd7a6e6
+Successfully built openedx-ai-assistant
+Installing collected packages: typing-extensions, tqdm, sqlparse, sniffio, jiter, idna, h11, distro, certifi, asgiref, annotated-types, typing-inspection, pydantic-core, httpcore, Django, anyio, pydantic, httpx, openai, openedx-ai-assistant
+Successfully installed Django-5.2.11 annotated-types-0.8.0 anyio-4.16.0 asgiref-3.13.0 certifi-2026.11.20 distro-1.9.0 h11-0.16.0 httpcore-1.0.9 httpx-0.29.0 idna-3.20 jiter-0.19.0 openai-2.54.0 openedx-ai-assistant-0.1.0 pydantic-2.14.4 pydantic-core-2.50.5 sniffio-1.3.1 sqlparse-0.6.1 tqdm-4.70.1 typing-extensions-4.16.0 typing-inspection-0.4.5
+Independent installed distribution verified: Django 5.2.11, openai 2.54.0; XBlock absent; entry points, configuration, migrations, and assets present.
+----------------------------- Captured stderr call -----------------------------
+* Creating isolated environment: venv+pip...
+* Installing packages in isolated environment:
+  - setuptools>=68
+  - wheel
+* Getting build dependencies for sdist...
+WARNING `project.license` as a TOML table is deprecated
+!!
+
+        ********************************************************************************
+        Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.license-files`. (Both options available on setuptools>=77.0.0).
+
+        By 2027-Feb-18, you need to update your project and remove deprecated calls
+        or your builds will no longer be supported.
+
+        See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+        ********************************************************************************
+
+!!
+* Installed build dependency versions:
+  - setuptools==84.2.1
+  - wheel==0.48.0
+* Building sdist...
+WARNING `project.license` as a TOML table is deprecated
+!!
+
+        ********************************************************************************
+        Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.license-files`. (Both options available on setuptools>=77.0.0).
+
+        By 2027-Feb-18, you need to update your project and remove deprecated calls
+        or your builds will no longer be supported.
+
+        See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+        ********************************************************************************
+
+!!
+* Building wheel from sdist
+* Creating isolated environment: venv+pip...
+* Installing packages in isolated environment:
+  - setuptools>=68
+  - wheel
+* Getting build dependencies for wheel...
+WARNING `project.license` as a TOML table is deprecated
+!!
+
+        ********************************************************************************
+        Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.license-files`. (Both options available on setuptools>=77.0.0).
+
+        By 2027-Feb-18, you need to update your project and remove deprecated calls
+        or your builds will no longer be supported.
+
+        See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+        ********************************************************************************
+
+!!
+* Installed build dependency versions:
+  - setuptools==84.2.1
+  - wheel==0.48.0
+* Building wheel...
+WARNING `project.license` as a TOML table is deprecated
+!!
+
+        ********************************************************************************
+        Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.license-files`. (Both options available on setuptools>=77.0.0).
+
+        By 2027-Feb-18, you need to update your project and remove deprecated calls
+        or your builds will no longer be supported.
+
+        See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+        ********************************************************************************
+
+!!
+
+[notice] A new release of pip is available: 24.0 -> 26.3
+[notice] To update, run: /tmp/pytest-of-root/pytest-0/test_wheel_and_sdist_install_i0/install-whl/bin/python -m pip install --upgrade pip
+
+[notice] A new release of pip is available: 24.0 -> 26.3
+[notice] To update, run: /tmp/pytest-of-root/pytest-0/test_wheel_and_sdist_install_i0/install-gz/bin/python -m pip install --upgrade pip
+=========================== short test summary info ============================
+FAILED tests/test_distribution.py::test_wheel_and_sdist_install_independently_and_resolve_only_openai_conflict
+1 failed, 3 passed in 68.45s (0:01:08)
+
+FULL BASELINE RESOLUTION rerun with metadata build prerequisites (git, pkg-config, libmariadb-dev):
+debconf: unable to initialize frontend: Dialog
+debconf: (TERM is not set, so the dialog frontend is not usable.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8, <STDIN> line 46.)
+debconf: falling back to frontend: Teletype
+debconf: unable to initialize frontend: Teletype
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Noninteractive
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+
+[notice] A new release of pip is available: 24.0 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+.                                                                        [100%]
+1 passed in 169.67s (0:02:49)
+
+GREEN final affected Python suite:
+debconf: unable to initialize frontend: Dialog
+debconf: (TERM is not set, so the dialog frontend is not usable.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8, <STDIN> line 31.)
+debconf: falling back to frontend: Teletype
+debconf: unable to initialize frontend: Teletype
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Noninteractive
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+
+[notice] A new release of pip is available: 24.0 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+........................................................................ [ 46%]
+........................................................................ [ 92%]
+............                                                             [100%]
+156 passed in 2.90s
+
+GREEN final distribution suite with complete pinned baseline:
+debconf: unable to initialize frontend: Dialog
+debconf: (TERM is not set, so the dialog frontend is not usable.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8, <STDIN> line 46.)
+debconf: falling back to frontend: Teletype
+debconf: unable to initialize frontend: Teletype
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Noninteractive
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+
+[notice] A new release of pip is available: 24.0 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+....                                                                     [100%]
+4 passed in 143.01s (0:02:23)

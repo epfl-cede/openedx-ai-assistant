@@ -15,7 +15,7 @@ docker run --rm \
   -w /workspace \
   -e EDX_PLATFORM_SHA="$EDX_PLATFORM_SHA" \
   "$PYTHON_IMAGE" \
-  sh -ec 'python -m pip install -e ".[test]" build && python -m pytest -q tests/test_distribution.py && python -m build --outdir /dist && python -c "from importlib.metadata import version; print(\"Verified Django \" + version(\"Django\") + \", openai \" + version(\"openai\"))"'
+  sh -ec 'apt-get update && apt-get install -y --no-install-recommends git pkg-config libmariadb-dev && git config --global --add safe.directory /edx-platform && python -m pip install -e ".[test]" build && python -m pytest -q tests/test_distribution.py && python -m build --outdir /dist && python -c "from importlib.metadata import version; print(\"Verified Django \" + version(\"Django\") + \", openai \" + version(\"openai\"))"'
 
 docker run --rm \
   -v "$ARTIFACTS:/dist:ro" \

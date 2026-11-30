@@ -2,6 +2,8 @@
 
 from django.apps import AppConfig
 
+from openedx_ai_assistant.lms import course_id_pattern
+
 
 class AIAssistantConfig(AppConfig):
     """Register the AI Assistant application and course-scoped URLs."""
@@ -12,7 +14,7 @@ class AIAssistantConfig(AppConfig):
         "url_config": {
             "lms.djangoapp": {
                 "namespace": "ai_assistant",
-                "regex": r"^courses/{COURSE_ID_PATTERN}/ai-assistant/",
+                "regex": fr"^courses/{course_id_pattern()}/ai-assistant/",
                 "relative_path": "urls",
             }
         }

@@ -1,5 +1,16 @@
 """Thin, lazily imported adapters for Open edX LMS APIs."""
 
+from django.core.exceptions import PermissionDenied
+
+
+def course_id_pattern():
+    """Return the registered course-ID capture used by LMS plugin URLs."""
+    try:
+        from openedx.core.constants import COURSE_ID_PATTERN
+    except ImportError:
+        return r"(?P<course_id>[^/+]+(/|\+)[^/+]+(/|\+)[^/?]+)"
+    return COURSE_ID_PATTERN
+
 
 class _LightweightEnrolledTab:
     """Source-compatible base used only when imported outside an LMS."""
@@ -74,15 +85,20 @@ def is_enrolled_or_staff(user, course):
 
 
 def get_authorized_course(user, course_key):
-    """Load a course only for an enrolled learner or course staff member."""
+    """Load a course or normalize an LMS enrollment redirect to denial."""
     from lms.djangoapps.courseware.courses import get_course_with_access
-    from opaque_keys.edx.keys import CourseKey
+    from lms.djangoapps.courseware.exceptions import CourseAccessRedirect
 
     if isinstance(course_key, str):
+        from opaque_keys.edx.keys import CourseKey
+
         course_key = CourseKey.from_string(course_key)
-    return get_course_with_access(
-        user, "load", course_key, check_if_enrolled=True
-    )
+    try:
+        return get_course_with_access(
+            user, "load", course_key, check_if_enrolled=True
+        )
+    except CourseAccessRedirect:
+        raise PermissionDenied from None
 
 
 def course_key_field():
@@ -115,6 +131,8 @@ def get_public_course_structure(course_key):
     course = get_course_block(course_key)
     structure = []
     for chapter in course.get_children():
+        if getattr(chapter, "visible_to_staff_only", False):
+            continue
         name = getattr(chapter, "display_name", "") or ""
         if name:
             subsections = []
@@ -123,6 +141,8 @@ def get_public_course_structure(course_key):
             except Exception:
                 children = []
             for subsection in children:
+                if getattr(subsection, "visible_to_staff_only", False):
+                    continue
                 subsection_name = getattr(subsection, "display_name", "") or ""
                 if subsection_name:
                     subsections.append(subsection_name)

@@ -9,7 +9,7 @@ from django.core.management import call_command
 from django.db import connection
 import pytest
 
-from openedx_ai_assistant import configuration, conversations, lms
+from openedx_ai_assistant import conversations, lms
 
 
 COURSE_A = "course-v1:Example+One+2026"
@@ -35,16 +35,14 @@ def other_learner():
 
 @pytest.fixture
 def configured_course(monkeypatch):
-    monkeypatch.setattr(
-        configuration, "resolve_course_config", lambda course_key: configuration.ConfigResult(
-            status=configuration.ConfigStatus.CONFIGURED,
-            config=configuration.CourseConfig(
-                base_url="https://gateway.example.com/v1",
-                model_name="provider-model",
-                context_text="Teach this course accurately.",
-            ),
-        )
+    course = SimpleNamespace(
+        other_course_settings={"ai_assistant": {
+            "base_url": "https://gateway.example.com/v1",
+            "model_name": "provider-model",
+            "context_text": "Teach this course accurately.",
+        }}
     )
+    monkeypatch.setattr(lms, "get_course_block", lambda course_key: course)
     monkeypatch.setattr(
         lms,
         "get_public_course_overview",
@@ -53,6 +51,7 @@ def configured_course(monkeypatch):
             display_org_with_default="Example University",
         ),
     )
+    return course
 
 
 class FakeProvider:
@@ -380,20 +379,9 @@ def test_provider_calls_run_outside_transactions_and_cannot_use_network(
 def test_disabled_overview_never_reads_or_sends_course_context(
     monkeypatch, learner, configured_course
 ):
-    current = configuration.resolve_course_config(COURSE_A).config
-    monkeypatch.setattr(
-        configuration,
-        "resolve_course_config",
-        lambda course_key: configuration.ConfigResult(
-            status=configuration.ConfigStatus.CONFIGURED,
-            config=configuration.CourseConfig(
-                base_url=current.base_url,
-                model_name=current.model_name,
-                context_text=current.context_text,
-                include_course_overview=False,
-            ),
-        ),
-    )
+    configured_course.other_course_settings["ai_assistant"][
+        "include_course_overview"
+    ] = False
     monkeypatch.setattr(
         lms,
         "get_public_course_overview",
@@ -475,6 +463,46 @@ def test_course_context_is_best_effort_bounded_and_uses_public_structure(
     assert calls[1][1][0] == {
         "role": "system", "content": "Teach this course accurately."
     }
+
+
+def test_staff_only_structure_names_never_reach_provider_payload(
+    learner, configured_course
+):
+    configured_course.get_children = lambda: [
+        SimpleNamespace(
+            display_name="Confidential chapter",
+            visible_to_staff_only=True,
+            get_children=lambda: [],
+        ),
+        SimpleNamespace(
+            display_name="Public chapter",
+            visible_to_staff_only=False,
+            get_children=lambda: [
+                SimpleNamespace(
+                    display_name="Confidential subsection",
+                    visible_to_staff_only=True,
+                ),
+                SimpleNamespace(
+                    display_name="Public subsection",
+                    visible_to_staff_only=False,
+                ),
+            ],
+        ),
+    ]
+    calls = []
+
+    conversations.ask(
+        learner,
+        COURSE_A,
+        "question",
+        provider_factory=lambda config, overview: FakeProvider(calls),
+    )
+
+    system_prompt = calls[1][1][0]["content"]
+    assert "Public chapter" in system_prompt
+    assert "Public subsection" in system_prompt
+    assert "Confidential chapter" not in system_prompt
+    assert "Confidential subsection" not in system_prompt
 
 
 def test_ask_truncates_the_stored_successful_reply(

@@ -3,6 +3,7 @@
 import ast
 from email.parser import Parser
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -60,12 +61,25 @@ def _artifact_metadata(artifact):
     )
 
 
+def _baseline_requirements(tmp_path):
+    edx_root = Path(os.environ.get("EDX_PLATFORM_TEST_ROOT", "/edx-platform"))
+    edx_sha = os.environ["EDX_PLATFORM_SHA"]
+    pins = _run(
+        ["git", "-C", str(edx_root), "show", f"{edx_sha}:requirements/edx/base.txt"],
+        capture_output=True,
+    ).stdout
+    assert "django==5.2.11\n" in pins
+    assert "openai==0.28.1\n" in pins
+    assert pins.count("openai==0.28.1\n") == 1
+    original = tmp_path / "baseline.txt"
+    original.write_text(pins)
+    upgraded = tmp_path / "baseline-openai-upgraded.txt"
+    upgraded.write_text(pins.replace("openai==0.28.1\n", "openai>=1,<3\n"))
+    return original, upgraded
+
+
 def _verify_only_openai_conflicts(wheel, tmp_path):
-    baseline = Path("/edx-platform/requirements/edx/base.txt")
-    assert baseline.is_file(), "Mount the pinned edx-platform checkout read-only"
-    pins = baseline.read_text()
-    assert "django==5.2.11" in pins
-    assert "openai==0.28.1" in pins
+    original, upgraded = _baseline_requirements(tmp_path)
 
     conflict = subprocess.run(
         [
@@ -75,8 +89,8 @@ def _verify_only_openai_conflicts(wheel, tmp_path):
             "install",
             "--dry-run",
             "--ignore-installed",
-            "Django==5.2.11",
-            "openai==0.28.1",
+            "--requirement",
+            str(original),
             str(wheel),
         ],
         text=True,
@@ -84,9 +98,9 @@ def _verify_only_openai_conflicts(wheel, tmp_path):
     )
     assert conflict.returncode != 0
     conflict_report = conflict.stdout + conflict.stderr
-    assert "openai==0.28.1" in conflict_report
-    assert "openai<3 and >=1" in conflict_report
-    assert "Cannot install" in conflict_report
+    assert "openai==0.28.1" in conflict_report, conflict_report
+    assert "openai<3 and >=1" in conflict_report, conflict_report
+    assert "Cannot install" in conflict_report, conflict_report
 
     report_path = tmp_path / "resolver-report.json"
     _run(
@@ -99,8 +113,8 @@ def _verify_only_openai_conflicts(wheel, tmp_path):
             "--ignore-installed",
             "--report",
             str(report_path),
-            "Django==5.2.11",
-            "openai>=1,<3",
+            "--requirement",
+            str(upgraded),
             str(wheel),
         ],
         stdout=subprocess.DEVNULL,
@@ -112,6 +126,24 @@ def _verify_only_openai_conflicts(wheel, tmp_path):
     }
     assert versions["django"] == "5.2.11"
     assert versions["openai"].split(".", 1)[0] in {"1", "2"}
+    assert len(versions) > 100, "The complete LMS baseline must be resolved"
+
+
+def test_baseline_requirements_come_from_the_fixed_revision(tmp_path):
+    original, upgraded = _baseline_requirements(tmp_path)
+
+    original_requirements = original.read_text().splitlines()
+    upgraded_requirements = upgraded.read_text().splitlines()
+    assert len(original_requirements) > 500
+    assert len(original_requirements) == len(upgraded_requirements)
+    assert [
+        index for index, (before, after) in enumerate(
+            zip(original_requirements, upgraded_requirements, strict=True)
+        ) if before != after
+    ] == [
+        index for index, line in enumerate(original_requirements)
+        if line == "openai==0.28.1"
+    ]
 
 
 def test_wheel_and_sdist_install_independently_and_resolve_only_openai_conflict(

@@ -15,7 +15,7 @@ docker run --rm \
   -w /workspace \
   -e EDX_PLATFORM_SHA="$EDX_PLATFORM_SHA" \
   "$PYTHON_IMAGE" \
-  sh -ec 'python -m pip install -e ".[test]" && python -m pytest -q tests --ignore=tests/browser --ignore=tests/test_distribution.py'
+  sh -ec 'apt-get update && apt-get install -y --no-install-recommends git && git config --global --add safe.directory /edx-platform && python -m pip install -e ".[test]" && python -m pytest -q tests --ignore=tests/browser --ignore=tests/test_distribution.py'
 
 docker run --rm \
   -v "$ROOT:/workspace" \

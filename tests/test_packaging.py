@@ -15,6 +15,10 @@ def test_plugin_entry_points_and_independent_metadata():
     project = metadata["project"]
     assert project["name"] == "openedx-ai-assistant"
     assert project["requires-python"] == ">=3.11,<3.12"
+    assert project["license"] == "MIT"
+    assert project["license-files"] == ["LICENSE"]
+    assert (ROOT / "LICENSE").is_file()
+    assert (ROOT / ".gitignore").is_file()
     assert project["dependencies"] == [
         "Django==5.2.11",
         "openai>=1,<3",
@@ -58,12 +62,11 @@ def test_plugin_entry_points_and_independent_metadata():
     (app_entry,) = tuple(app_entry)
     app_class = app_entry.load()
     assert app_class.name == "openedx_ai_assistant"
-    assert app_class.plugin_app == {
-        "url_config": {
-            "lms.djangoapp": {
-                "namespace": "ai_assistant",
-                "regex": r"^courses/{COURSE_ID_PATTERN}/ai-assistant/",
-                "relative_path": "urls",
-            }
-        }
-    }
+    route = app_class.plugin_app["url_config"]["lms.djangoapp"]
+    assert route["namespace"] == "ai_assistant"
+    assert route["relative_path"] == "urls"
+    assert "{COURSE_ID_PATTERN}" not in route["regex"]
+    history_url = "courses/course-v1:Example+One+2026/ai-assistant/history/"
+    match = __import__("re").compile(route["regex"]).match(history_url)
+    assert match is not None
+    assert match.group("course_id") == "course-v1:Example+One+2026"
