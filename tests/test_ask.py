@@ -316,6 +316,27 @@ def test_ask_provider_failure_returns_stable_error(
     assert "RuntimeError" not in content
 
 
+@pytest.mark.parametrize(
+    "reply",
+    [None, "", "   ", 123, {"text": "not plain text"}],
+    ids=["none", "empty", "whitespace", "integer", "mapping"],
+)
+@pytest.mark.django_db
+def test_ask_empty_unknown_completion_content_returns_stable_error(
+    monkeypatch, learner, course_key, reply
+):
+    _install_lms(monkeypatch, enrolled=(course_key,))
+    _install_fake_openai(monkeypatch, reply=reply)
+    client = Client()
+    client.force_login(learner)
+
+    response = _post(client, str(course_key), {"question": "hello"})
+
+    assert response.status_code == 502
+    assert response.json() == {"error": PROVIDER_ERROR_MESSAGE}
+    assert "answer" not in response.content.decode()
+
+
 # --- configuration errors ---------------------------------------------------
 
 

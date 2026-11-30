@@ -152,6 +152,40 @@ def test_complete_uses_configured_max_tokens(recording_openai):
     assert _last_client().chat.completions.calls[0]["max_tokens"] == 1234
 
 
+@pytest.mark.parametrize(
+    "content",
+    [None, "", "   ", 123, {"text": "not plain text"}],
+    ids=["none", "empty", "whitespace", "integer", "mapping"],
+)
+def test_complete_maps_empty_or_unknown_content_to_stable_error(
+    monkeypatch, content
+):
+    class ContentCompletions:
+        def create(self, **kwargs):
+            return SimpleNamespace(
+                choices=[
+                    SimpleNamespace(message=SimpleNamespace(content=content))
+                ]
+            )
+
+    class ContentChat:
+        def __init__(self):
+            self.completions = ContentCompletions()
+
+    class ContentOpenAI:
+        def __init__(self, **kwargs):
+            self.chat = ContentChat()
+
+    monkeypatch.setattr(providers, "OpenAI", ContentOpenAI)
+    provider = AssistantProvider(_config())
+
+    with pytest.raises(ProviderError) as exc_info:
+        provider.complete([{"role": "user", "content": "hi"}])
+
+    assert str(exc_info.value) == PROVIDER_ERROR_MESSAGE
+    assert exc_info.value.__cause__ is None
+
+
 def test_complete_maps_provider_failure_to_stable_error(monkeypatch):
     class RaisingCompletions:
         def create(self, **kwargs):

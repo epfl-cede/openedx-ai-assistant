@@ -1,0 +1,890 @@
+............FFFFF..........FF.......FF.............FFFFF..........FF.... [ 82%]
+........FF.....                                                          [100%]
+=================================== FAILURES ===================================
+_____ test_ask_empty_unknown_completion_content_returns_stable_error[none] _____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f61307bd210>
+learner = <User: learner>
+course_key = CourseLocator('Test', 'Course', '2024', None, None), reply = None
+
+    @pytest.mark.parametrize(
+        "reply",
+        [None, "", "   ", 123, {"text": "not plain text"}],
+        ids=["none", "empty", "whitespace", "integer", "mapping"],
+    )
+    @pytest.mark.django_db
+    def test_ask_empty_unknown_completion_content_returns_stable_error(
+        monkeypatch, learner, course_key, reply
+    ):
+        _install_lms(monkeypatch, enrolled=(course_key,))
+        _install_fake_openai(monkeypatch, reply=reply)
+        client = Client()
+        client.force_login(learner)
+    
+>       response = _post(client, str(course_key), {"question": "hello"})
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_ask.py:333: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_ask.py:144: in _post
+    return client.post(url, data=data, content_type="application/json")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/site-packages/django/test/client.py:1156: in post
+    response = super().post(
+/usr/local/lib/python3.11/site-packages/django/test/client.py:499: in post
+    return self.generic(
+/usr/local/lib/python3.11/site-packages/django/test/client.py:671: in generic
+    return self.request(**r)
+           ^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/site-packages/django/test/client.py:1090: in request
+    self.check_exception(response)
+/usr/local/lib/python3.11/site-packages/django/test/client.py:805: in check_exception
+    raise exc_value
+/usr/local/lib/python3.11/site-packages/django/core/handlers/exception.py:55: in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/site-packages/django/core/handlers/base.py:197: in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/site-packages/django/views/decorators/http.py:64: in inner
+    return func(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+openedx_ai_assistant/views.py:132: in ask
+    answer = chat(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+user = <SimpleLazyObject: <User: learner>>
+course_key = CourseLocator('Test', 'Course', '2024', None, None)
+question = 'hello'
+provider = <openedx_ai_assistant.providers.AssistantProvider object at 0x7f613270ce50>
+configuration = Configuration(base_url='https://gateway.example.com/v1', model_name='provider-model-id', api_key='', max_tokens=500, context_text='You are a helpful teaching assistant. Provide concise, factual answers.', include_course_overview=True)
+
+    def chat(user, course_key, question, provider=None, configuration=None):
+        """Run one assistant turn and persist exactly the user+assistant messages.
+    
+        ``configuration`` is the validated :class:`Configuration` value object
+        resolved by the HTTP view; it supplies the system-prompt ``context_text``
+        and the ``include_course_overview`` toggle used to build the provider
+        payload.
+    
+        The provider (injected by the HTTP view, faked in tests) is called with
+        moderation first and completion second, both **outside** any database
+        transaction. Only after a successful provider call do we enter the short
+        commit phase that assigns the next sequence numbers under the
+        per-conversation head lock (plan section 4.3). On any provider failure we
+        collapse it to the package-owned stable :class:`ProviderError` and persist
+        nothing; moderation-flagged input propagates as
+        :class:`FlaggedInputError` (blocked: no completion, nothing persisted).
+        Either way the question remains repeatable.
+        """
+        if configuration is None:
+            raise TypeError(
+                "chat() requires a validated Configuration for prompt construction"
+            )
+    
+        question = validate_question(question)
+    
+        messages = _build_messages(user, course_key, question, configuration)
+    
+        # Provider phase (no transaction open): moderation before completion.
+        try:
+            provider.moderate(question)
+            assistant_text = provider.complete(messages)
+        except Exception as exc:  # noqa: BLE001 - provider boundary, persist nothing
+            raise to_provider_error(exc) from None
+    
+        # Truncate the assistant reply deterministically before storage (SPEC
+        # section 4). The user question is already bounded by validate_question.
+>       assistant_text = assistant_text[:STORED_MESSAGE_MAX_LENGTH]
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not subscriptable
+
+openedx_ai_assistant/conversations.py:152: TypeError
+------------------------------ Captured log call -------------------------------
+ERROR    django.request:log.py:293 Internal Server Error: /courses/course-v1:Test+Course+2024/ai_assistant/ask/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/django/views/decorators/http.py", line 64, in inner
+    return func(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/openedx_ai_assistant/views.py", line 132, in ask
+    answer = chat(
+             ^^^^^
+  File "/workspace/openedx_ai_assistant/conversations.py", line 152, in chat
+    assistant_text = assistant_text[:STORED_MESSAGE_MAX_LENGTH]
+                     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: 'NoneType' object is not subscriptable
+____ test_ask_empty_unknown_completion_content_returns_stable_error[empty] _____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f613053ee90>
+learner = <User: learner>
+course_key = CourseLocator('Test', 'Course', '2024', None, None), reply = ''
+
+    @pytest.mark.parametrize(
+        "reply",
+        [None, "", "   ", 123, {"text": "not plain text"}],
+        ids=["none", "empty", "whitespace", "integer", "mapping"],
+    )
+    @pytest.mark.django_db
+    def test_ask_empty_unknown_completion_content_returns_stable_error(
+        monkeypatch, learner, course_key, reply
+    ):
+        _install_lms(monkeypatch, enrolled=(course_key,))
+        _install_fake_openai(monkeypatch, reply=reply)
+        client = Client()
+        client.force_login(learner)
+    
+        response = _post(client, str(course_key), {"question": "hello"})
+    
+>       assert response.status_code == 502
+E       assert 200 == 502
+E        +  where 200 = <JsonResponse status_code=200, "application/json">.status_code
+
+tests/test_ask.py:335: AssertionError
+__ test_ask_empty_unknown_completion_content_returns_stable_error[whitespace] __
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f613053f110>
+learner = <User: learner>
+course_key = CourseLocator('Test', 'Course', '2024', None, None), reply = '   '
+
+    @pytest.mark.parametrize(
+        "reply",
+        [None, "", "   ", 123, {"text": "not plain text"}],
+        ids=["none", "empty", "whitespace", "integer", "mapping"],
+    )
+    @pytest.mark.django_db
+    def test_ask_empty_unknown_completion_content_returns_stable_error(
+        monkeypatch, learner, course_key, reply
+    ):
+        _install_lms(monkeypatch, enrolled=(course_key,))
+        _install_fake_openai(monkeypatch, reply=reply)
+        client = Client()
+        client.force_login(learner)
+    
+        response = _post(client, str(course_key), {"question": "hello"})
+    
+>       assert response.status_code == 502
+E       assert 200 == 502
+E        +  where 200 = <JsonResponse status_code=200, "application/json">.status_code
+
+tests/test_ask.py:335: AssertionError
+___ test_ask_empty_unknown_completion_content_returns_stable_error[integer] ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f613078a610>
+learner = <User: learner>
+course_key = CourseLocator('Test', 'Course', '2024', None, None), reply = 123
+
+    @pytest.mark.parametrize(
+        "reply",
+        [None, "", "   ", 123, {"text": "not plain text"}],
+        ids=["none", "empty", "whitespace", "integer", "mapping"],
+    )
+    @pytest.mark.django_db
+    def test_ask_empty_unknown_completion_content_returns_stable_error(
+        monkeypatch, learner, course_key, reply
+    ):
+        _install_lms(monkeypatch, enrolled=(course_key,))
+        _install_fake_openai(monkeypatch, reply=reply)
+        client = Client()
+        client.force_login(learner)
+    
+>       response = _post(client, str(course_key), {"question": "hello"})
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_ask.py:333: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_ask.py:144: in _post
+    return client.post(url, data=data, content_type="application/json")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/site-packages/django/test/client.py:1156: in post
+    response = super().post(
+/usr/local/lib/python3.11/site-packages/django/test/client.py:499: in post
+    return self.generic(
+/usr/local/lib/python3.11/site-packages/django/test/client.py:671: in generic
+    return self.request(**r)
+           ^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/site-packages/django/test/client.py:1090: in request
+    self.check_exception(response)
+/usr/local/lib/python3.11/site-packages/django/test/client.py:805: in check_exception
+    raise exc_value
+/usr/local/lib/python3.11/site-packages/django/core/handlers/exception.py:55: in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/site-packages/django/core/handlers/base.py:197: in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/site-packages/django/views/decorators/http.py:64: in inner
+    return func(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+openedx_ai_assistant/views.py:132: in ask
+    answer = chat(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+user = <SimpleLazyObject: <User: learner>>
+course_key = CourseLocator('Test', 'Course', '2024', None, None)
+question = 'hello'
+provider = <openedx_ai_assistant.providers.AssistantProvider object at 0x7f61307cbbd0>
+configuration = Configuration(base_url='https://gateway.example.com/v1', model_name='provider-model-id', api_key='', max_tokens=500, context_text='You are a helpful teaching assistant. Provide concise, factual answers.', include_course_overview=True)
+
+    def chat(user, course_key, question, provider=None, configuration=None):
+        """Run one assistant turn and persist exactly the user+assistant messages.
+    
+        ``configuration`` is the validated :class:`Configuration` value object
+        resolved by the HTTP view; it supplies the system-prompt ``context_text``
+        and the ``include_course_overview`` toggle used to build the provider
+        payload.
+    
+        The provider (injected by the HTTP view, faked in tests) is called with
+        moderation first and completion second, both **outside** any database
+        transaction. Only after a successful provider call do we enter the short
+        commit phase that assigns the next sequence numbers under the
+        per-conversation head lock (plan section 4.3). On any provider failure we
+        collapse it to the package-owned stable :class:`ProviderError` and persist
+        nothing; moderation-flagged input propagates as
+        :class:`FlaggedInputError` (blocked: no completion, nothing persisted).
+        Either way the question remains repeatable.
+        """
+        if configuration is None:
+            raise TypeError(
+                "chat() requires a validated Configuration for prompt construction"
+            )
+    
+        question = validate_question(question)
+    
+        messages = _build_messages(user, course_key, question, configuration)
+    
+        # Provider phase (no transaction open): moderation before completion.
+        try:
+            provider.moderate(question)
+            assistant_text = provider.complete(messages)
+        except Exception as exc:  # noqa: BLE001 - provider boundary, persist nothing
+            raise to_provider_error(exc) from None
+    
+        # Truncate the assistant reply deterministically before storage (SPEC
+        # section 4). The user question is already bounded by validate_question.
+>       assistant_text = assistant_text[:STORED_MESSAGE_MAX_LENGTH]
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'int' object is not subscriptable
+
+openedx_ai_assistant/conversations.py:152: TypeError
+------------------------------ Captured log call -------------------------------
+ERROR    django.request:log.py:293 Internal Server Error: /courses/course-v1:Test+Course+2024/ai_assistant/ask/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/django/views/decorators/http.py", line 64, in inner
+    return func(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/openedx_ai_assistant/views.py", line 132, in ask
+    answer = chat(
+             ^^^^^
+  File "/workspace/openedx_ai_assistant/conversations.py", line 152, in chat
+    assistant_text = assistant_text[:STORED_MESSAGE_MAX_LENGTH]
+                     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: 'int' object is not subscriptable
+___ test_ask_empty_unknown_completion_content_returns_stable_error[mapping] ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f613043e1d0>
+learner = <User: learner>
+course_key = CourseLocator('Test', 'Course', '2024', None, None)
+reply = {'text': 'not plain text'}
+
+    @pytest.mark.parametrize(
+        "reply",
+        [None, "", "   ", 123, {"text": "not plain text"}],
+        ids=["none", "empty", "whitespace", "integer", "mapping"],
+    )
+    @pytest.mark.django_db
+    def test_ask_empty_unknown_completion_content_returns_stable_error(
+        monkeypatch, learner, course_key, reply
+    ):
+        _install_lms(monkeypatch, enrolled=(course_key,))
+        _install_fake_openai(monkeypatch, reply=reply)
+        client = Client()
+        client.force_login(learner)
+    
+>       response = _post(client, str(course_key), {"question": "hello"})
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_ask.py:333: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_ask.py:144: in _post
+    return client.post(url, data=data, content_type="application/json")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/site-packages/django/test/client.py:1156: in post
+    response = super().post(
+/usr/local/lib/python3.11/site-packages/django/test/client.py:499: in post
+    return self.generic(
+/usr/local/lib/python3.11/site-packages/django/test/client.py:671: in generic
+    return self.request(**r)
+           ^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/site-packages/django/test/client.py:1090: in request
+    self.check_exception(response)
+/usr/local/lib/python3.11/site-packages/django/test/client.py:805: in check_exception
+    raise exc_value
+/usr/local/lib/python3.11/site-packages/django/core/handlers/exception.py:55: in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/site-packages/django/core/handlers/base.py:197: in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/site-packages/django/views/decorators/http.py:64: in inner
+    return func(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+openedx_ai_assistant/views.py:132: in ask
+    answer = chat(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+user = <SimpleLazyObject: <User: learner>>
+course_key = CourseLocator('Test', 'Course', '2024', None, None)
+question = 'hello'
+provider = <openedx_ai_assistant.providers.AssistantProvider object at 0x7f613043f010>
+configuration = Configuration(base_url='https://gateway.example.com/v1', model_name='provider-model-id', api_key='', max_tokens=500, context_text='You are a helpful teaching assistant. Provide concise, factual answers.', include_course_overview=True)
+
+    def chat(user, course_key, question, provider=None, configuration=None):
+        """Run one assistant turn and persist exactly the user+assistant messages.
+    
+        ``configuration`` is the validated :class:`Configuration` value object
+        resolved by the HTTP view; it supplies the system-prompt ``context_text``
+        and the ``include_course_overview`` toggle used to build the provider
+        payload.
+    
+        The provider (injected by the HTTP view, faked in tests) is called with
+        moderation first and completion second, both **outside** any database
+        transaction. Only after a successful provider call do we enter the short
+        commit phase that assigns the next sequence numbers under the
+        per-conversation head lock (plan section 4.3). On any provider failure we
+        collapse it to the package-owned stable :class:`ProviderError` and persist
+        nothing; moderation-flagged input propagates as
+        :class:`FlaggedInputError` (blocked: no completion, nothing persisted).
+        Either way the question remains repeatable.
+        """
+        if configuration is None:
+            raise TypeError(
+                "chat() requires a validated Configuration for prompt construction"
+            )
+    
+        question = validate_question(question)
+    
+        messages = _build_messages(user, course_key, question, configuration)
+    
+        # Provider phase (no transaction open): moderation before completion.
+        try:
+            provider.moderate(question)
+            assistant_text = provider.complete(messages)
+        except Exception as exc:  # noqa: BLE001 - provider boundary, persist nothing
+            raise to_provider_error(exc) from None
+    
+        # Truncate the assistant reply deterministically before storage (SPEC
+        # section 4). The user question is already bounded by validate_question.
+>       assistant_text = assistant_text[:STORED_MESSAGE_MAX_LENGTH]
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: unhashable type: 'slice'
+
+openedx_ai_assistant/conversations.py:152: TypeError
+------------------------------ Captured log call -------------------------------
+ERROR    django.request:log.py:293 Internal Server Error: /courses/course-v1:Test+Course+2024/ai_assistant/ask/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/django/views/decorators/http.py", line 64, in inner
+    return func(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/openedx_ai_assistant/views.py", line 132, in ask
+    answer = chat(
+             ^^^^^
+  File "/workspace/openedx_ai_assistant/conversations.py", line 152, in chat
+    assistant_text = assistant_text[:STORED_MESSAGE_MAX_LENGTH]
+                     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: unhashable type: 'slice'
+_________ test_history_incomplete_configuration_returns_not_configured _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6132700d10>
+learner = <User: learner>
+course_key = CourseLocator('Test', 'Course', '2024', None, None)
+
+    @pytest.mark.django_db
+    def test_history_incomplete_configuration_returns_not_configured(
+        monkeypatch, learner, course_key
+    ):
+        _install_lms(
+            monkeypatch,
+            enrolled=(course_key,),
+            config_by_course={course_key: {"model_name": "provider-model-id"}},
+        )
+        client = Client()
+        client.force_login(learner)
+    
+        response = _get(client, str(course_key))
+    
+>       assert response.status_code == 404
+E       assert 200 == 404
+E        +  where 200 = <JsonResponse status_code=200, "application/json">.status_code
+
+tests/test_history.py:285: AssertionError
+___________ test_history_malformed_configuration_returns_safe_error ____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f61309aa1d0>
+learner = <User: learner>
+course_key = CourseLocator('Test', 'Course', '2024', None, None)
+
+    @pytest.mark.django_db
+    def test_history_malformed_configuration_returns_safe_error(
+        monkeypatch, learner, course_key
+    ):
+        _install_lms(
+            monkeypatch,
+            enrolled=(course_key,),
+            config_by_course={
+                course_key: {"base_url": 123, "model_name": "provider-model-id"}
+            },
+        )
+        client = Client()
+        client.force_login(learner)
+    
+        response = _get(client, str(course_key))
+    
+>       assert response.status_code == 400
+E       assert 200 == 400
+E        +  where 200 = <JsonResponse status_code=200, "application/json">.status_code
+
+tests/test_history.py:305: AssertionError
+__________ test_reset_incomplete_configuration_returns_not_configured __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f61309cf210>
+learner = <User: learner>
+course_key = CourseLocator('Test', 'Course', '2024', None, None)
+
+    @pytest.mark.django_db
+    def test_reset_incomplete_configuration_returns_not_configured(
+        monkeypatch, learner, course_key
+    ):
+        _install_lms(
+            monkeypatch,
+            enrolled=(course_key,),
+            config_by_course={course_key: {"model_name": "provider-model-id"}},
+        )
+        client = Client()
+        client.force_login(learner)
+    
+        response = _post(client, str(course_key))
+    
+>       assert response.status_code == 404
+E       assert 200 == 404
+E        +  where 200 = <JsonResponse status_code=200, "application/json">.status_code
+
+tests/test_reset.py:188: AssertionError
+____________ test_reset_malformed_configuration_returns_safe_error _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f61309ce0d0>
+learner = <User: learner>
+course_key = CourseLocator('Test', 'Course', '2024', None, None)
+
+    @pytest.mark.django_db
+    def test_reset_malformed_configuration_returns_safe_error(
+        monkeypatch, learner, course_key
+    ):
+        _install_lms(
+            monkeypatch,
+            enrolled=(course_key,),
+            config_by_course={
+                course_key: {"base_url": 123, "model_name": "provider-model-id"}
+            },
+        )
+        client = Client()
+        client.force_login(learner)
+    
+        response = _post(client, str(course_key))
+    
+>       assert response.status_code == 400
+E       assert 200 == 400
+E        +  where 200 = <JsonResponse status_code=200, "application/json">.status_code
+
+tests/test_reset.py:208: AssertionError
+______ test_complete_maps_empty_or_unknown_content_to_stable_error[none] _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f61304f2b50>
+content = None
+
+    @pytest.mark.parametrize(
+        "content",
+        [None, "", "   ", 123, {"text": "not plain text"}],
+        ids=["none", "empty", "whitespace", "integer", "mapping"],
+    )
+    def test_complete_maps_empty_or_unknown_content_to_stable_error(
+        monkeypatch, content
+    ):
+        class ContentCompletions:
+            def create(self, **kwargs):
+                return SimpleNamespace(
+                    choices=[
+                        SimpleNamespace(message=SimpleNamespace(content=content))
+                    ]
+                )
+    
+        class ContentChat:
+            def __init__(self):
+                self.completions = ContentCompletions()
+    
+        class ContentOpenAI:
+            def __init__(self, **kwargs):
+                self.chat = ContentChat()
+    
+        monkeypatch.setattr(providers, "OpenAI", ContentOpenAI)
+        provider = AssistantProvider(_config())
+    
+>       with pytest.raises(ProviderError) as exc_info:
+E       Failed: DID NOT RAISE ProviderError
+
+tests/test_providers.py:182: Failed
+______ test_complete_maps_empty_or_unknown_content_to_stable_error[empty] ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6130996810>
+content = ''
+
+    @pytest.mark.parametrize(
+        "content",
+        [None, "", "   ", 123, {"text": "not plain text"}],
+        ids=["none", "empty", "whitespace", "integer", "mapping"],
+    )
+    def test_complete_maps_empty_or_unknown_content_to_stable_error(
+        monkeypatch, content
+    ):
+        class ContentCompletions:
+            def create(self, **kwargs):
+                return SimpleNamespace(
+                    choices=[
+                        SimpleNamespace(message=SimpleNamespace(content=content))
+                    ]
+                )
+    
+        class ContentChat:
+            def __init__(self):
+                self.completions = ContentCompletions()
+    
+        class ContentOpenAI:
+            def __init__(self, **kwargs):
+                self.chat = ContentChat()
+    
+        monkeypatch.setattr(providers, "OpenAI", ContentOpenAI)
+        provider = AssistantProvider(_config())
+    
+>       with pytest.raises(ProviderError) as exc_info:
+E       Failed: DID NOT RAISE ProviderError
+
+tests/test_providers.py:182: Failed
+___ test_complete_maps_empty_or_unknown_content_to_stable_error[whitespace] ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f61308adcd0>
+content = '   '
+
+    @pytest.mark.parametrize(
+        "content",
+        [None, "", "   ", 123, {"text": "not plain text"}],
+        ids=["none", "empty", "whitespace", "integer", "mapping"],
+    )
+    def test_complete_maps_empty_or_unknown_content_to_stable_error(
+        monkeypatch, content
+    ):
+        class ContentCompletions:
+            def create(self, **kwargs):
+                return SimpleNamespace(
+                    choices=[
+                        SimpleNamespace(message=SimpleNamespace(content=content))
+                    ]
+                )
+    
+        class ContentChat:
+            def __init__(self):
+                self.completions = ContentCompletions()
+    
+        class ContentOpenAI:
+            def __init__(self, **kwargs):
+                self.chat = ContentChat()
+    
+        monkeypatch.setattr(providers, "OpenAI", ContentOpenAI)
+        provider = AssistantProvider(_config())
+    
+>       with pytest.raises(ProviderError) as exc_info:
+E       Failed: DID NOT RAISE ProviderError
+
+tests/test_providers.py:182: Failed
+_____ test_complete_maps_empty_or_unknown_content_to_stable_error[integer] _____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f61326e49d0>
+content = 123
+
+    @pytest.mark.parametrize(
+        "content",
+        [None, "", "   ", 123, {"text": "not plain text"}],
+        ids=["none", "empty", "whitespace", "integer", "mapping"],
+    )
+    def test_complete_maps_empty_or_unknown_content_to_stable_error(
+        monkeypatch, content
+    ):
+        class ContentCompletions:
+            def create(self, **kwargs):
+                return SimpleNamespace(
+                    choices=[
+                        SimpleNamespace(message=SimpleNamespace(content=content))
+                    ]
+                )
+    
+        class ContentChat:
+            def __init__(self):
+                self.completions = ContentCompletions()
+    
+        class ContentOpenAI:
+            def __init__(self, **kwargs):
+                self.chat = ContentChat()
+    
+        monkeypatch.setattr(providers, "OpenAI", ContentOpenAI)
+        provider = AssistantProvider(_config())
+    
+>       with pytest.raises(ProviderError) as exc_info:
+E       Failed: DID NOT RAISE ProviderError
+
+tests/test_providers.py:182: Failed
+_____ test_complete_maps_empty_or_unknown_content_to_stable_error[mapping] _____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6130b39750>
+content = {'text': 'not plain text'}
+
+    @pytest.mark.parametrize(
+        "content",
+        [None, "", "   ", 123, {"text": "not plain text"}],
+        ids=["none", "empty", "whitespace", "integer", "mapping"],
+    )
+    def test_complete_maps_empty_or_unknown_content_to_stable_error(
+        monkeypatch, content
+    ):
+        class ContentCompletions:
+            def create(self, **kwargs):
+                return SimpleNamespace(
+                    choices=[
+                        SimpleNamespace(message=SimpleNamespace(content=content))
+                    ]
+                )
+    
+        class ContentChat:
+            def __init__(self):
+                self.completions = ContentCompletions()
+    
+        class ContentOpenAI:
+            def __init__(self, **kwargs):
+                self.chat = ContentChat()
+    
+        monkeypatch.setattr(providers, "OpenAI", ContentOpenAI)
+        provider = AssistantProvider(_config())
+    
+>       with pytest.raises(ProviderError) as exc_info:
+E       Failed: DID NOT RAISE ProviderError
+
+tests/test_providers.py:182: Failed
+_______________ test_moderate_empty_results_raises_stable_error ________________
+
+make_provider = <function make_provider.<locals>._make at 0x7f61306eee80>
+
+    def test_moderate_empty_results_raises_stable_error(make_provider):
+        provider, _fake = make_provider(lambda _input: SimpleNamespace(results=[]))
+    
+        with pytest.raises(ProviderError) as exc_info:
+>           provider.moderate("hello")
+
+tests/test_moderation.py:244: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <openedx_ai_assistant.providers.AssistantProvider object at 0x7f61307ae450>
+text = 'hello'
+
+    def moderate(self, text):
+        """Moderate ``text`` before completion.
+    
+        Calls ``client.moderations.create(input=text)`` (OpenAI 1.x/2.x API).
+        A flagged result raises :class:`FlaggedInputError`. A gateway with its
+        ``/moderations`` endpoint disabled fails open exactly as the reference
+        does: the reference gateway rejects the request with HTTP 403
+        ("passthrough disabled"), which the SDK raises as
+        ``PermissionDeniedError``. Every other moderation failure
+        (authentication, timeout, connection, rate-limit, malformed response)
+        is collapsed to the stable :class:`ProviderError` (SPEC section 9).
+        """
+        try:
+            response = self._client.moderations.create(input=text)
+        except PermissionDeniedError:
+            # Moderation is unavailable, not an error: fail open and let
+            # completion run.
+            return None
+        except Exception as exc:  # noqa: BLE001 - stable moderation boundary
+            raise to_provider_error(exc) from None
+    
+>       if response.results[0].flagged:
+           ^^^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+openedx_ai_assistant/providers.py:129: IndexError
+______ test_moderate_malformed_result_without_flagged_raises_stable_error ______
+
+make_provider = <function make_provider.<locals>._make at 0x7f61306eeb60>
+
+    def test_moderate_malformed_result_without_flagged_raises_stable_error(
+        make_provider
+    ):
+        provider, _fake = make_provider(
+            lambda _input: SimpleNamespace(results=[SimpleNamespace()])
+        )
+    
+        with pytest.raises(ProviderError) as exc_info:
+>           provider.moderate("hello")
+
+tests/test_moderation.py:258: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <openedx_ai_assistant.providers.AssistantProvider object at 0x7f613069e6d0>
+text = 'hello'
+
+    def moderate(self, text):
+        """Moderate ``text`` before completion.
+    
+        Calls ``client.moderations.create(input=text)`` (OpenAI 1.x/2.x API).
+        A flagged result raises :class:`FlaggedInputError`. A gateway with its
+        ``/moderations`` endpoint disabled fails open exactly as the reference
+        does: the reference gateway rejects the request with HTTP 403
+        ("passthrough disabled"), which the SDK raises as
+        ``PermissionDeniedError``. Every other moderation failure
+        (authentication, timeout, connection, rate-limit, malformed response)
+        is collapsed to the stable :class:`ProviderError` (SPEC section 9).
+        """
+        try:
+            response = self._client.moderations.create(input=text)
+        except PermissionDeniedError:
+            # Moderation is unavailable, not an error: fail open and let
+            # completion run.
+            return None
+        except Exception as exc:  # noqa: BLE001 - stable moderation boundary
+            raise to_provider_error(exc) from None
+    
+>       if response.results[0].flagged:
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'types.SimpleNamespace' object has no attribute 'flagged'
+
+openedx_ai_assistant/providers.py:129: AttributeError
+___________________ test_other_course_settings_none_disabled ___________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6130705d90>
+
+    def test_other_course_settings_none_disabled(monkeypatch):
+        _set_access(monkeypatch, enrolled=True, staff=False)
+        course = SimpleNamespace(id=COURSE_ID, other_course_settings=None)
+>       assert AIAssistantTab.is_enabled(course, FakeUser()) is False
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_tab_enablement.py:118: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'openedx_ai_assistant.tabs.AIAssistantTab'>
+course = namespace(id='course-v1:Test+Course+2024', other_course_settings=None)
+user = <tests.test_tab_enablement.FakeUser object at 0x7f6130705f90>
+
+    @classmethod
+    def is_enabled(cls, course, user=None):
+        """Enable only for authenticated enrolled-or-staff users with a valid
+        course ``ai_assistant`` configuration.
+    
+        Access semantics mirror ``EnrolledTab.is_enabled``: the user must be
+        authenticated and either enrolled in ``course.id`` or have ``staff``
+        access to it. The configuration side must be complete and valid
+        (``validate_ai_assistant``); incomplete or malformed config disables
+        the tab just like an unauthorized user does.
+        """
+        if user is None or not getattr(user, "is_authenticated", False):
+            return False
+    
+        if not (
+            lms.CourseEnrollment.is_enrolled(user, course.id)
+            or lms.has_access(user, "staff", course, course.id)
+        ):
+            return False
+    
+        try:
+>           validate_ai_assistant(course.other_course_settings.get("ai_assistant"))
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'NoneType' object has no attribute 'get'
+
+openedx_ai_assistant/tabs.py:49: AttributeError
+_________________ test_other_course_settings_non_dict_disabled _________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6130706350>
+
+    def test_other_course_settings_non_dict_disabled(monkeypatch):
+        _set_access(monkeypatch, enrolled=True, staff=False)
+        course = SimpleNamespace(id=COURSE_ID, other_course_settings="not-a-dict")
+>       assert AIAssistantTab.is_enabled(course, FakeUser()) is False
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_tab_enablement.py:124: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'openedx_ai_assistant.tabs.AIAssistantTab'>
+course = namespace(id='course-v1:Test+Course+2024', other_course_settings='not-a-dict')
+user = <tests.test_tab_enablement.FakeUser object at 0x7f61307052d0>
+
+    @classmethod
+    def is_enabled(cls, course, user=None):
+        """Enable only for authenticated enrolled-or-staff users with a valid
+        course ``ai_assistant`` configuration.
+    
+        Access semantics mirror ``EnrolledTab.is_enabled``: the user must be
+        authenticated and either enrolled in ``course.id`` or have ``staff``
+        access to it. The configuration side must be complete and valid
+        (``validate_ai_assistant``); incomplete or malformed config disables
+        the tab just like an unauthorized user does.
+        """
+        if user is None or not getattr(user, "is_authenticated", False):
+            return False
+    
+        if not (
+            lms.CourseEnrollment.is_enrolled(user, course.id)
+            or lms.has_access(user, "staff", course, course.id)
+        ):
+            return False
+    
+        try:
+>           validate_ai_assistant(course.other_course_settings.get("ai_assistant"))
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'str' object has no attribute 'get'
+
+openedx_ai_assistant/tabs.py:49: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_ask.py::test_ask_empty_unknown_completion_content_returns_stable_error[none]
+FAILED tests/test_ask.py::test_ask_empty_unknown_completion_content_returns_stable_error[empty]
+FAILED tests/test_ask.py::test_ask_empty_unknown_completion_content_returns_stable_error[whitespace]
+FAILED tests/test_ask.py::test_ask_empty_unknown_completion_content_returns_stable_error[integer]
+FAILED tests/test_ask.py::test_ask_empty_unknown_completion_content_returns_stable_error[mapping]
+FAILED tests/test_history.py::test_history_incomplete_configuration_returns_not_configured
+FAILED tests/test_history.py::test_history_malformed_configuration_returns_safe_error
+FAILED tests/test_reset.py::test_reset_incomplete_configuration_returns_not_configured
+FAILED tests/test_reset.py::test_reset_malformed_configuration_returns_safe_error
+FAILED tests/test_providers.py::test_complete_maps_empty_or_unknown_content_to_stable_error[none]
+FAILED tests/test_providers.py::test_complete_maps_empty_or_unknown_content_to_stable_error[empty]
+FAILED tests/test_providers.py::test_complete_maps_empty_or_unknown_content_to_stable_error[whitespace]
+FAILED tests/test_providers.py::test_complete_maps_empty_or_unknown_content_to_stable_error[integer]
+FAILED tests/test_providers.py::test_complete_maps_empty_or_unknown_content_to_stable_error[mapping]
+FAILED tests/test_moderation.py::test_moderate_empty_results_raises_stable_error
+FAILED tests/test_moderation.py::test_moderate_malformed_result_without_flagged_raises_stable_error
+FAILED tests/test_tab_enablement.py::test_other_course_settings_none_disabled
+FAILED tests/test_tab_enablement.py::test_other_course_settings_non_dict_disabled
+18 failed, 69 passed in 1.79s

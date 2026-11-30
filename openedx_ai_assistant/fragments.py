@@ -20,7 +20,6 @@ from __future__ import annotations
 
 from django.http import Http404
 from django.template.loader import render_to_string
-from opaque_keys.edx.keys import CourseKey
 from web_fragments.fragment import Fragment
 
 from openedx_ai_assistant import access
@@ -33,6 +32,7 @@ from openedx_ai_assistant.lms import EdxFragmentView
 from openedx_ai_assistant.views import (
     CONFIGURATION_ERROR_MESSAGE,
     NOT_CONFIGURED_MESSAGE,
+    course_key_or_404,
 )
 
 TEMPLATE_NAME = "openedx_ai_assistant/fragment.html"
@@ -44,14 +44,6 @@ STATE_NOT_CONFIGURED = "not_configured"
 STATE_ERROR = "error"
 
 __all__ = ["AIAssistantFragmentView"]
-
-
-def _course_key_or_404(course_id):
-    """Parse the URL course id; malformed ids are indistinguishable from 404."""
-    try:
-        return CourseKey.from_string(course_id)
-    except Exception:  # noqa: BLE001 - an invalid URL id is simply not found
-        raise Http404() from None
 
 
 class AIAssistantFragmentView(EdxFragmentView):
@@ -70,7 +62,7 @@ class AIAssistantFragmentView(EdxFragmentView):
         """
         if course_id is None:
             raise Http404()
-        course_key = _course_key_or_404(course_id)
+        course_key = course_key_or_404(course_id)
         access.authorize(request.user, course_key)
 
         try:

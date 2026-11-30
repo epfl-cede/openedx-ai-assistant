@@ -25,9 +25,11 @@ from types import SimpleNamespace
 import pytest
 from opaque_keys.edx.keys import CourseKey
 from openai import (
+    APIConnectionError,
     APITimeoutError,
     AuthenticationError,
     PermissionDeniedError,
+    RateLimitError,
 )
 
 import openedx_ai_assistant.providers as providers
@@ -192,6 +194,65 @@ def test_moderate_timeout_raises_stable_error(make_provider):
         raise APITimeoutError(request=SimpleNamespace())
 
     provider, _fake = make_provider(timed_out)
+
+    with pytest.raises(ProviderError) as exc_info:
+        provider.moderate("hello")
+
+    assert str(exc_info.value) == PROVIDER_ERROR_MESSAGE
+    assert exc_info.value.__cause__ is None
+
+
+def test_moderate_rate_limit_error_raises_stable_error(make_provider):
+    def rate_limited(_input):
+        raise _api_status_error(
+            RateLimitError,
+            429,
+            "rate limit exceeded",
+        )
+
+    provider, _fake = make_provider(rate_limited)
+
+    with pytest.raises(ProviderError) as exc_info:
+        provider.moderate("hello")
+
+    assert str(exc_info.value) == PROVIDER_ERROR_MESSAGE
+    assert "rate limit exceeded" not in str(exc_info.value)
+    assert exc_info.value.__cause__ is None
+
+
+def test_moderate_connection_error_raises_stable_error(make_provider):
+    def connection_error(_input):
+        raise APIConnectionError(
+            message="connection reset",
+            request=SimpleNamespace(),
+        )
+
+    provider, _fake = make_provider(connection_error)
+
+    with pytest.raises(ProviderError) as exc_info:
+        provider.moderate("hello")
+
+    assert str(exc_info.value) == PROVIDER_ERROR_MESSAGE
+    assert "connection reset" not in str(exc_info.value)
+    assert exc_info.value.__cause__ is None
+
+
+def test_moderate_empty_results_raises_stable_error(make_provider):
+    provider, _fake = make_provider(lambda _input: SimpleNamespace(results=[]))
+
+    with pytest.raises(ProviderError) as exc_info:
+        provider.moderate("hello")
+
+    assert str(exc_info.value) == PROVIDER_ERROR_MESSAGE
+    assert exc_info.value.__cause__ is None
+
+
+def test_moderate_malformed_result_without_flagged_raises_stable_error(
+    make_provider
+):
+    provider, _fake = make_provider(
+        lambda _input: SimpleNamespace(results=[SimpleNamespace()])
+    )
 
     with pytest.raises(ProviderError) as exc_info:
         provider.moderate("hello")

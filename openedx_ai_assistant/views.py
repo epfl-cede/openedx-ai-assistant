@@ -58,12 +58,31 @@ INVALID_JSON_MESSAGE = "Invalid JSON body."
 __all__ = ["ask", "history", "reset"]
 
 
-def _course_key_or_404(course_key_string):
+def course_key_or_404(course_key_string):
     """Parse the URL course key; malformed keys are indistinguishable from 404."""
     try:
         return CourseKey.from_string(course_key_string)
     except Exception:  # noqa: BLE001 - invalid URL key is simply not found
         raise Http404() from None
+
+
+def _resolve_configuration_or_error(course_key):
+    """Resolve the course configuration or return a learner-safe JSON error.
+
+    Returns ``(configuration, None)`` on success, or ``(None, error_response)``
+    when the configuration is incomplete (404) or malformed (400). All three
+    endpoints must produce the same learner-safe outcomes (SPEC section 3).
+    """
+    try:
+        return resolve(course_key), None
+    except IncompleteConfiguration:
+        return None, JsonResponse(
+            {"error": NOT_CONFIGURED_MESSAGE}, status=404
+        )
+    except MalformedConfiguration:
+        return None, JsonResponse(
+            {"error": CONFIGURATION_ERROR_MESSAGE}, status=400
+        )
 
 
 @require_GET
@@ -75,8 +94,12 @@ def history(request, course_key_string):
     endpoint. Authorization is still mandatory for the read-only GET, and
     unauthorized users receive a plain 404 (SPEC section 2 / plan section 5).
     """
-    course_key = _course_key_or_404(course_key_string)
+    course_key = course_key_or_404(course_key_string)
     access.authorize(request.user, course_key)
+
+    _, error_response = _resolve_configuration_or_error(course_key)
+    if error_response is not None:
+        return error_response
 
     return JsonResponse(
         {"messages": conversation_history(request.user, course_key)}
@@ -93,8 +116,12 @@ def reset(request, course_key_string):
     fresh conversation starts at ``seq`` 1. Only the target user and course are
     touched; a later ``history`` request reflects the empty server truth.
     """
-    course_key = _course_key_or_404(course_key_string)
+    course_key = course_key_or_404(course_key_string)
     access.authorize(request.user, course_key)
+
+    _, error_response = _resolve_configuration_or_error(course_key)
+    if error_response is not None:
+        return error_response
 
     conversation_reset(request.user, course_key)
     return JsonResponse({"reset": True})
@@ -103,7 +130,7 @@ def reset(request, course_key_string):
 @require_POST
 def ask(request, course_key_string):
     """Handle one ``ask`` request for the URL course key."""
-    course_key = _course_key_or_404(course_key_string)
+    course_key = course_key_or_404(course_key_string)
     access.authorize(request.user, course_key)
 
     try:
@@ -119,12 +146,9 @@ def ask(request, course_key_string):
     except InvalidQuestionError:
         return JsonResponse({"error": INVALID_QUESTION_MESSAGE}, status=400)
 
-    try:
-        configuration = resolve(course_key)
-    except IncompleteConfiguration:
-        return JsonResponse({"error": NOT_CONFIGURED_MESSAGE}, status=404)
-    except MalformedConfiguration:
-        return JsonResponse({"error": CONFIGURATION_ERROR_MESSAGE}, status=400)
+    configuration, error_response = _resolve_configuration_or_error(course_key)
+    if error_response is not None:
+        return error_response
 
     provider = AssistantProvider(configuration)
 

@@ -33,6 +33,10 @@ from opaque_keys.edx.keys import CourseKey
 
 import openedx_ai_assistant.lms as lms
 from openedx_ai_assistant.models import ConversationMessage
+from openedx_ai_assistant.views import (
+    CONFIGURATION_ERROR_MESSAGE,
+    NOT_CONFIGURED_MESSAGE,
+)
 
 COURSE_ID = "course-v1:Test+Course+2024"
 OTHER_COURSE_ID = "course-v1:Other+Course+2024"
@@ -262,6 +266,44 @@ def test_history_never_leaks_across_courses(
 
 
 # --- read-only HTTP semantics ----------------------------------------------
+
+
+@pytest.mark.django_db
+def test_history_incomplete_configuration_returns_not_configured(
+    monkeypatch, learner, course_key
+):
+    _install_lms(
+        monkeypatch,
+        enrolled=(course_key,),
+        config_by_course={course_key: {"model_name": "provider-model-id"}},
+    )
+    client = Client()
+    client.force_login(learner)
+
+    response = _get(client, str(course_key))
+
+    assert response.status_code == 404
+    assert response.json() == {"error": NOT_CONFIGURED_MESSAGE}
+
+
+@pytest.mark.django_db
+def test_history_malformed_configuration_returns_safe_error(
+    monkeypatch, learner, course_key
+):
+    _install_lms(
+        monkeypatch,
+        enrolled=(course_key,),
+        config_by_course={
+            course_key: {"base_url": 123, "model_name": "provider-model-id"}
+        },
+    )
+    client = Client()
+    client.force_login(learner)
+
+    response = _get(client, str(course_key))
+
+    assert response.status_code == 400
+    assert response.json() == {"error": CONFIGURATION_ERROR_MESSAGE}
 
 
 @pytest.mark.django_db

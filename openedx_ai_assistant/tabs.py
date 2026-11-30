@@ -45,8 +45,11 @@ class AIAssistantTab(TabFragmentViewMixin, EnrolledTab):
         ):
             return False
 
+        raw_settings = getattr(course, "other_course_settings", None) or {}
+        if not isinstance(raw_settings, dict):
+            return False
         try:
-            validate_ai_assistant(course.other_course_settings.get("ai_assistant"))
+            validate_ai_assistant(raw_settings.get("ai_assistant"))
         except (IncompleteConfiguration, MalformedConfiguration):
             return False
         return True

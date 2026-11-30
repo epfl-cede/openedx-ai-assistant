@@ -56,20 +56,6 @@ def get_course(course_id, depth=0):
     raise NotImplementedError
 
 
-def get_course_with_access(
-    user,
-    action,
-    course_key,
-    depth=0,
-    check_if_enrolled=False,
-    check_survey_complete=True,
-    check_if_authenticated=False,
-    allow_not_started_courses=False,
-):
-    """Fake ``lms.djangoapps.courseware.courses.get_course_with_access``."""
-    raise NotImplementedError
-
-
 def get_course_overview_with_access(user, action, course_key, check_if_enrolled=False):
     """Fake ``lms.djangoapps.courseware.courses.get_course_overview_with_access``."""
     raise NotImplementedError
@@ -103,7 +89,6 @@ FAKE_MODULES = {
     "lms.djangoapps.courseware.courses": _module(
         "lms.djangoapps.courseware.courses",
         get_course=get_course,
-        get_course_with_access=get_course_with_access,
         get_course_overview_with_access=get_course_overview_with_access,
     ),
 }

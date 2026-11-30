@@ -15,7 +15,6 @@ from lms.djangoapps.courseware.access import has_access
 from lms.djangoapps.courseware.courses import (
     get_course,
     get_course_overview_with_access,
-    get_course_with_access,
 )
 from lms.djangoapps.courseware.tabs import EnrolledTab
 from opaque_keys.edx.django.models import CourseKeyField
@@ -29,7 +28,6 @@ __all__ = [
     "CourseEnrollment",
     "has_access",
     "get_course",
-    "get_course_with_access",
     "get_course_overview_with_access",
     "CourseKeyField",
 ]

@@ -14,6 +14,8 @@ adapters and the config are fed from fakes/plain values, never a real LMS.
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import pytest
 
 import openedx_ai_assistant.lms as lms
@@ -107,6 +109,18 @@ def test_incomplete_config_disabled(monkeypatch, settings):
 def test_missing_section_key_disabled(monkeypatch):
     _set_access(monkeypatch, enrolled=True, staff=False)
     course = FakeCourse(other_course_settings={})
+    assert AIAssistantTab.is_enabled(course, FakeUser()) is False
+
+
+def test_other_course_settings_none_disabled(monkeypatch):
+    _set_access(monkeypatch, enrolled=True, staff=False)
+    course = SimpleNamespace(id=COURSE_ID, other_course_settings=None)
+    assert AIAssistantTab.is_enabled(course, FakeUser()) is False
+
+
+def test_other_course_settings_non_dict_disabled(monkeypatch):
+    _set_access(monkeypatch, enrolled=True, staff=False)
+    course = SimpleNamespace(id=COURSE_ID, other_course_settings="not-a-dict")
     assert AIAssistantTab.is_enabled(course, FakeUser()) is False
 
 

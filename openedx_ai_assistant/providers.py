@@ -95,16 +95,6 @@ class AssistantProvider:
         """The constructed SDK client (observable configuration, no network)."""
         return self._client
 
-    @property
-    def model_name(self):
-        """The configured provider model id."""
-        return self._configuration.model_name
-
-    @property
-    def max_tokens(self):
-        """The configured bounded ``max_tokens`` for completion requests."""
-        return self._configuration.max_tokens
-
     def moderate(self, text):
         """Moderate ``text`` before completion.
 
@@ -126,7 +116,13 @@ class AssistantProvider:
         except Exception as exc:  # noqa: BLE001 - stable moderation boundary
             raise to_provider_error(exc) from None
 
-        if response.results[0].flagged:
+        results = getattr(response, "results", None)
+        if not isinstance(results, (list, tuple)) or not results:
+            raise ProviderError()
+        flagged = getattr(results[0], "flagged", None)
+        if not isinstance(flagged, bool):
+            raise ProviderError()
+        if flagged:
             raise FlaggedInputError()
         return None
 
@@ -144,6 +140,13 @@ class AssistantProvider:
                 messages=messages,
                 max_tokens=self._configuration.max_tokens,
             )
+            content = response.choices[0].message.content
         except Exception as exc:  # noqa: BLE001 - stable boundary
             raise to_provider_error(exc) from None
-        return response.choices[0].message.content
+
+        # Empty or unknown provider responses must fail as a stable safe error
+        # (SPEC section 10): ``conversations.chat`` truncates the result as
+        # text, so only a non-empty string may cross this boundary.
+        if not isinstance(content, str) or not content.strip():
+            raise ProviderError()
+        return content

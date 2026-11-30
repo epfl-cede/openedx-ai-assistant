@@ -89,7 +89,6 @@ openedx_ai_assistant/
 | `CourseEnrollment` | enrollment helper | `common/djangoapps/student/models/course_enrollment.py` (class; `is_enrolled` at `:898`) |
 | `has_access` | staff/access helper | `lms/djangoapps/courseware/access.py:126` |
 | `get_course` | LMS course-block fetch | `lms/djangoapps/courseware/courses.py:83` |
-| `get_course_with_access` | authorized course fetch | `lms/djangoapps/courseware/courses.py:99` |
 | `get_course_overview_with_access` | authorized overview fetch | `lms/djangoapps/courseware/courses.py:139` |
 | `CourseKeyField` | model course-key field | `opaque_keys.edx.django.models.CourseKeyField` (see note) |
 

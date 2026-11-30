@@ -91,20 +91,6 @@ ADAPTER_SPECS = [
         "signature": "(course_id, depth=0)",
     },
     {
-        "adapter": "get_course_with_access",
-        "module": "lms.djangoapps.courseware.courses",
-        "symbol": "get_course_with_access",
-        "file": "lms/djangoapps/courseware/courses.py",
-        "class_line": None,
-        "method": "get_course_with_access",
-        "method_line": 99,
-        "signature": (
-            "(user, action, course_key, depth=0, check_if_enrolled=False, "
-            "check_survey_complete=True, check_if_authenticated=False, "
-            "allow_not_started_courses=False)"
-        ),
-    },
-    {
         "adapter": "get_course_overview_with_access",
         "module": "lms.djangoapps.courseware.courses",
         "symbol": "get_course_overview_with_access",
