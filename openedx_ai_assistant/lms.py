@@ -85,6 +85,17 @@ def get_authorized_course(user, course_key):
     )
 
 
+def course_key_field():
+    """Return the target release's database field for course identifiers."""
+    from django.db import models
+
+    try:
+        from opaque_keys.edx.django.models import CourseKeyField
+    except ImportError:
+        return models.CharField(max_length=255, db_index=True)
+    return CourseKeyField(max_length=255, db_index=True)
+
+
 def get_course_block(course_key):
     """Return the course block resolved through the LMS modulestore."""
     from xmodule.modulestore.django import modulestore
