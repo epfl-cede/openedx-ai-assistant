@@ -3,7 +3,7 @@
 ## State
 - Checkout: `/home/bench/src/openedx-ai-assistant` (origin `git@github.com:epfl-cede/openedx-ai-assistant.git`)
 - Host: `staging-bench-claude`; branch: `claude/init-implementation` (created from BASE_SHA, no worktrees)
-- HEAD: the step-1 recon commit (parent = BASE_SHA); check `git log --oneline -1`
+- HEAD: the step-2 plan commit; check `git log --oneline -1`
 - BASE_SHA: `347587b0439c2102dda21ad1444bd49e8e1e2a81` (master; PROMPT.md + SPEC.md committed, tree clean)
 - EDX_PLATFORM_SHA: `83d5f8ad8406100c592860326a9b41d0d1ab5933`, branch `open-release/ulmo-sms.master`, status_clean: true. Read via `git -C ~/src/edx-platform show <SHA>:<path>`.
 - chatgpt-xblock HEAD: `35c8aeb45c229c2c10c06c42cb1c9afabe18aa82` (branch `main`), status_clean: true
@@ -23,9 +23,15 @@
 - Static/templates: `AppDirectoriesFinder` `lms/envs/common.py:1511-1517`; app-dir Django templates via `MakoAppDirectoriesLoader` `lms/envs/common.py:860-886`. RequireJS undefine shim `lms/envs/common.py:1553-1554`; vendor marked/DOMPurify in the reference are UMD (AMD-sensitive).
 - Reference behaviour: `chatgptxblock/ai_endpoint.py:19-106`, `chatgptxblock/chatgptxblock.py:17-73,260-391,457-664`, `static/js/src/chatgptxblock.js`, `static/html/chatgptxblock.html` (see recon "Decisions to settle in step 2").
 
+## Architecture (step 2; full contract in `IMPLEMENTATION_PLAN.md`)
+- Interfaces: `configuration.parse_assistant_settings(other_course_settings) -> AssistantConfig` (pure; raises `ConfigurationError(kind=incomplete|malformed)`); `access.assistant_config_for(user, course)` / `access.authorize(user, course_id) -> CourseAccess` (single auth rule = platform `EnrolledTab.is_enabled` + config); `errors.AssistantError(code)` + one code->(status,message) table; `conversations.history/ask/reset`; `providers.reply(config, messages)`; `course_overview.course_overview(course_key)`; `rendering.render_markdown(text)`; `tabs.AiAssistantTab`; `fragments.AiAssistantFragmentView`.
+- Seams: (1) `openedx_ai_assistant.lms` (only edx-platform importer: `EnrolledTab`, `TabFragmentViewMixin`, `get_course`, `get_about_html`) replaced in tests by `tests/fake_lms.py` via `sys.modules`, verified against `.baseline/<SHA>/` exports; (2) AI gateway = real `openai` SDK over `httpx.MockTransport` (`tests/fake_gateway.py`, tests substitute `providers.OpenAI` with a partial binding `http_client`); (3) browser HTTP = Playwright `page.route`.
+- Key decisions: server-side Markdown (markdown+nh3, no vendored JS); moderation fails open only on 403/404/405/501; append-only messages + `reset_count` epoch, provider call outside transactions (`non_atomic_requests`, LMS has `ATOMIC_REQUESTS=True`); fragment re-authorizes (Http404); overview from modulestore, staff-only/hidden blocks skipped; AGPL-3.0; `codebase-design` skill not found on VM (principles applied manually).
+- Single test command: `scripts/test.sh` (python:3.11-slim + mcr.microsoft.com/playwright/python:v1.58.0-noble).
+
 ## Slices
 - Completed: none
-- Pending: all (defined in step 2)
+- Pending (in order): 1 packaging-registration, 2 dependency-resolution, 3 configuration-validation, 4 lms-adapters-signature, 5 tab-enablement, 6 history-endpoint-access, 7 ask-persists-history, 8 provider-client-config, 9 provider-failures-moderation, 10 history-and-payload-bounds, 11 course-overview-context, 12 reset-isolation-concurrency, 13 assistant-markdown-rendering, 14 tab-fragment-page, 15 browser-chat-ui, 16 browser-reset-sanitize-legacy, 17 dist-install-independence, 18 operator-docs
 - Fix round: 0/3
 
 ## Logs / artifacts
@@ -37,4 +43,4 @@
 - Real-LMS integration is not runnable here (manual post-deploy check).
 
 ## Next action
-step 2: architecture & IMPLEMENTATION_PLAN.md
+step 3: implement slice 1 packaging-registration
