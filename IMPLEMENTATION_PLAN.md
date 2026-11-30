@@ -45,7 +45,7 @@ Configuration's course block uses `other_course_settings` (`xmodule/course_block
 
 ## 4. Configuration contract
 
-`resolve_course_config` returns an error result rather than raising learner-visible exceptions. Missing/non-dict section and missing/non-string/blank required `base_url` or `model_name` are incomplete. Wrong types, invalid URL, out-of-range integers, and overlong context are malformed. Both disable the tab and produce stable learner-safe HTTP errors; malformed configuration logs only course key and field name, never values.
+`resolve_course_config` returns an error result rather than raising learner-visible exceptions. Missing/non-dict section and missing/blank required `base_url` or `model_name` are incomplete. All wrong types (including non-string required values), invalid URL, out-of-range integers, and overlong context are malformed, as required by SPEC section 3. Both disable the tab and produce stable learner-safe HTTP errors; malformed configuration logs only course key and field name, never values.
 
 | Key | Validation / default |
 | --- | --- |

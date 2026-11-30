@@ -1,0 +1,1718 @@
+SLICE: Advanced-settings validation
+RED COMMAND: docker run --rm -v "$PWD:/workspace" -w /workspace python:3.11-slim sh -c 'python -m pip install -e ".[test]" && python -m pytest -q tests/test_configuration.py::test_course_section_is_validated_without_unit_settings'
+Obtaining file:///workspace
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Collecting Django==5.2.11 (from openedx-ai-assistant==0.1.0)
+  Downloading django-5.2.11-py3-none-any.whl.metadata (4.1 kB)
+Collecting openai<3,>=1 (from openedx-ai-assistant==0.1.0)
+  Downloading openai-2.54.0-py3-none-any.whl.metadata (40 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 40.9/40.9 kB 2.8 MB/s eta 0:00:00
+Collecting asgiref>=3.8.1 (from Django==5.2.11->openedx-ai-assistant==0.1.0)
+  Downloading asgiref-3.13.0-py3-none-any.whl.metadata (12 kB)
+Collecting sqlparse>=0.3.1 (from Django==5.2.11->openedx-ai-assistant==0.1.0)
+  Downloading sqlparse-0.6.1-py3-none-any.whl.metadata (6.9 kB)
+Collecting pytest<10,>=8 (from openedx-ai-assistant==0.1.0)
+  Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+Collecting anyio<5,>=3.5.0 (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+Collecting distro<2,>=1.7.0 (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading distro-1.9.0-py3-none-any.whl.metadata (6.8 kB)
+Collecting httpx<1,>=0.23.0 (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+Collecting jiter<1,>=0.10.0 (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading jiter-0.19.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (5.2 kB)
+Collecting pydantic<3,>=1.9.0 (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 144.0/144.0 kB 8.1 MB/s eta 0:00:00
+Collecting sniffio (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading sniffio-1.3.1-py3-none-any.whl.metadata (3.9 kB)
+Collecting tqdm>4 (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 57.4/57.4 kB 10.3 MB/s eta 0:00:00
+Collecting typing-extensions<5,>=4.14 (from openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+Collecting iniconfig>=2 (from pytest<10,>=8->openedx-ai-assistant==0.1.0)
+  Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+Requirement already satisfied: packaging>=24 in /usr/local/lib/python3.11/site-packages (from pytest<10,>=8->openedx-ai-assistant==0.1.0) (26.4)
+Collecting pluggy<2,>=1.6 (from pytest<10,>=8->openedx-ai-assistant==0.1.0)
+  Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+Collecting pygments>=2.15 (from pytest<10,>=8->openedx-ai-assistant==0.1.0)
+  Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+Collecting idna>=2.8 (from anyio<5,>=3.5.0->openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+Collecting certifi (from httpx<1,>=0.23.0->openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+Collecting httpcore==1.* (from httpx<1,>=0.23.0->openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+Collecting h11>=0.16 (from httpcore==1.*->httpx<1,>=0.23.0->openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+Collecting annotated-types>=0.6.0 (from pydantic<3,>=1.9.0->openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+Collecting pydantic-core==2.50.5 (from pydantic<3,>=1.9.0->openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+Collecting typing-inspection>=0.4.4 (from pydantic<3,>=1.9.0->openai<3,>=1->openedx-ai-assistant==0.1.0)
+  Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+Downloading django-5.2.11-py3-none-any.whl (8.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 8.3/8.3 MB 81.3 MB/s eta 0:00:00
+Downloading openai-2.54.0-py3-none-any.whl (1.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.7/1.7 MB 92.5 MB/s eta 0:00:00
+Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 411.8/411.8 kB 55.7 MB/s eta 0:00:00
+Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 134.5/134.5 kB 26.2 MB/s eta 0:00:00
+Downloading asgiref-3.13.0-py3-none-any.whl (27 kB)
+Downloading distro-1.9.0-py3-none-any.whl (20 kB)
+Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 73.5/73.5 kB 13.4 MB/s eta 0:00:00
+Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 78.8/78.8 kB 14.3 MB/s eta 0:00:00
+Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+Downloading jiter-0.19.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (337 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 337.1/337.1 kB 48.6 MB/s eta 0:00:00
+Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 494.9/494.9 kB 52.2 MB/s eta 0:00:00
+Downloading pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 82.1 MB/s eta 0:00:00
+Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 9.2 MB/s eta 0:00:00
+Downloading sqlparse-0.6.1-py3-none-any.whl (51 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 51.2/51.2 kB 7.3 MB/s eta 0:00:00
+Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 80.2/80.2 kB 10.8 MB/s eta 0:00:00
+Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 45.6/45.6 kB 4.7 MB/s eta 0:00:00
+Downloading sniffio-1.3.1-py3-none-any.whl (10 kB)
+Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+Downloading idna-3.20-py3-none-any.whl (69 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 69.6/69.6 kB 9.6 MB/s eta 0:00:00
+Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 127.9/127.9 kB 18.0 MB/s eta 0:00:00
+Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+Checking if build backend supports build_editable: started
+Checking if build backend supports build_editable: finished with status 'done'
+Building wheels for collected packages: openedx-ai-assistant
+  Building editable for openedx-ai-assistant (pyproject.toml): started
+  Building editable for openedx-ai-assistant (pyproject.toml): finished with status 'done'
+  Created wheel for openedx-ai-assistant: filename=openedx_ai_assistant-0.1.0-0.editable-py3-none-any.whl size=3723 sha256=19bcf36e215455ce692cc0afee25fb766d3bd82637d2d019dca491aff03da1ea
+  Stored in directory: /tmp/pip-ephem-wheel-cache-cessioco/wheels/e2/2c/68/4c4a53c0aec7bc75cfaa7bb42a2542d1390caa1e3199ccef70
+Successfully built openedx-ai-assistant
+Installing collected packages: typing-extensions, tqdm, sqlparse, sniffio, pygments, pluggy, jiter, iniconfig, idna, h11, distro, certifi, asgiref, annotated-types, typing-inspection, pytest, pydantic-core, httpcore, Django, anyio, pydantic, httpx, openai, openedx-ai-assistant
+Successfully installed Django-5.2.11 annotated-types-0.8.0 anyio-4.16.0 asgiref-3.13.0 certifi-2026.11.20 distro-1.9.0 h11-0.16.0 httpcore-1.0.9 httpx-0.29.0 idna-3.20 iniconfig-2.3.1 jiter-0.19.0 openai-2.54.0 openedx-ai-assistant-0.1.0 pluggy-1.7.0 pydantic-2.14.4 pydantic-core-2.50.5 pygments-2.21.0 pytest-9.2.0 sniffio-1.3.1 sqlparse-0.6.1 tqdm-4.70.1 typing-extensions-4.16.0 typing-inspection-0.4.5
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+
+[notice] A new release of pip is available: 24.0 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________ test_course_section_is_validated_without_unit_settings ____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f9bfe063b90>
+
+    def test_course_section_is_validated_without_unit_settings(monkeypatch):
+>       from openedx_ai_assistant import configuration
+E       ImportError: cannot import name 'configuration' from 'openedx_ai_assistant' (/workspace/openedx_ai_assistant/__init__.py)
+
+tests/test_configuration.py:13: ImportError
+=========================== short test summary info ============================
+FAILED tests/test_configuration.py::test_course_section_is_validated_without_unit_settings
+1 failed in 0.03s
+
+INITIAL GREEN COMMAND: docker run --rm -v "$PWD:/workspace" -w /workspace python:3.11-slim sh -c 'python -m pip install -e ".[test]" && python -m pytest -q tests/test_configuration.py::test_course_section_is_validated_without_unit_settings'
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+
+[notice] A new release of pip is available: 24.0 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+.                                                                        [100%]
+1 passed in 0.01s
+
+MATRIX RED COMMAND: docker run --rm -v "$PWD:/workspace" -w /workspace python:3.11-slim sh -c 'python -m pip install -e ".[test]" && python -m pytest -q tests/test_configuration.py'
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+
+[notice] A new release of pip is available: 24.0 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+...FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF...F                              [100%]
+=================================== FAILURES ===================================
+_ test_empty_and_placeholder_api_keys_are_normalized[your-openai-api-key-here] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fca83d697d0>
+api_key = 'your-openai-api-key-here'
+
+    @pytest.mark.parametrize("api_key", ["", "your-openai-api-key-here"])
+    def test_empty_and_placeholder_api_keys_are_normalized(monkeypatch, api_key):
+        result = resolve(monkeypatch, VALID_SECTION | {"api_key": api_key})
+    
+        assert result.status is configuration.ConfigStatus.CONFIGURED
+>       assert result.config.api_key == ""
+E       AssertionError: assert 'your-openai-api-key-here' == ''
+E         
+E         + your-openai-api-key-here
+
+tests/test_configuration.py:79: AssertionError
+_______ test_missing_or_non_object_section_is_incomplete[root_settings0] _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fca83d71210>
+root_settings = {}
+
+    @pytest.mark.parametrize(
+        "root_settings",
+        [{}, {"ai_assistant": None}, {"ai_assistant": []}, {"ai_assistant": "settings"}],
+    )
+    def test_missing_or_non_object_section_is_incomplete(monkeypatch, root_settings):
+>       result = resolve(monkeypatch, None, root_settings=root_settings)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_configuration.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_configuration.py:23: in resolve
+    return configuration.resolve_course_config(COURSE_KEY)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+course_key = 'course-v1:Example+Course+2026'
+
+    def resolve_course_config(course_key):
+        """Return validated Advanced Settings without consulting unit settings."""
+>       section = lms.get_course_block(course_key).other_course_settings["ai_assistant"]
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'ai_assistant'
+
+openedx_ai_assistant/configuration.py:41: KeyError
+_______ test_missing_or_non_object_section_is_incomplete[root_settings1] _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fca83daf650>
+root_settings = {'ai_assistant': None}
+
+    @pytest.mark.parametrize(
+        "root_settings",
+        [{}, {"ai_assistant": None}, {"ai_assistant": []}, {"ai_assistant": "settings"}],
+    )
+    def test_missing_or_non_object_section_is_incomplete(monkeypatch, root_settings):
+>       result = resolve(monkeypatch, None, root_settings=root_settings)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_configuration.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_configuration.py:23: in resolve
+    return configuration.resolve_course_config(COURSE_KEY)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+course_key = 'course-v1:Example+Course+2026'
+
+    def resolve_course_config(course_key):
+        """Return validated Advanced Settings without consulting unit settings."""
+        section = lms.get_course_block(course_key).other_course_settings["ai_assistant"]
+        return ConfigResult(
+            status=ConfigStatus.CONFIGURED,
+            config=CourseConfig(
+>               base_url=section["base_url"].strip(),
+                         ^^^^^^^^^^^^^^^^^^^
+                model_name=section["model_name"].strip(),
+                api_key=section.get("api_key", "").strip(),
+                max_tokens=section.get("max_tokens", DEFAULT_MAX_TOKENS),
+                context_text=section.get("context_text", DEFAULT_CONTEXT_TEXT).strip(),
+                include_course_overview=section.get("include_course_overview", True),
+            ),
+        )
+E       TypeError: 'NoneType' object is not subscriptable
+
+openedx_ai_assistant/configuration.py:45: TypeError
+_______ test_missing_or_non_object_section_is_incomplete[root_settings2] _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fca83d85390>
+root_settings = {'ai_assistant': []}
+
+    @pytest.mark.parametrize(
+        "root_settings",
+        [{}, {"ai_assistant": None}, {"ai_assistant": []}, {"ai_assistant": "settings"}],
+    )
+    def test_missing_or_non_object_section_is_incomplete(monkeypatch, root_settings):
+>       result = resolve(monkeypatch, None, root_settings=root_settings)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_configuration.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_configuration.py:23: in resolve
+    return configuration.resolve_course_config(COURSE_KEY)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+course_key = 'course-v1:Example+Course+2026'
+
+    def resolve_course_config(course_key):
+        """Return validated Advanced Settings without consulting unit settings."""
+        section = lms.get_course_block(course_key).other_course_settings["ai_assistant"]
+        return ConfigResult(
+            status=ConfigStatus.CONFIGURED,
+            config=CourseConfig(
+>               base_url=section["base_url"].strip(),
+                         ^^^^^^^^^^^^^^^^^^^
+                model_name=section["model_name"].strip(),
+                api_key=section.get("api_key", "").strip(),
+                max_tokens=section.get("max_tokens", DEFAULT_MAX_TOKENS),
+                context_text=section.get("context_text", DEFAULT_CONTEXT_TEXT).strip(),
+                include_course_overview=section.get("include_course_overview", True),
+            ),
+        )
+E       TypeError: list indices must be integers or slices, not str
+
+openedx_ai_assistant/configuration.py:45: TypeError
+_______ test_missing_or_non_object_section_is_incomplete[root_settings3] _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fca83dfa590>
+root_settings = {'ai_assistant': 'settings'}
+
+    @pytest.mark.parametrize(
+        "root_settings",
+        [{}, {"ai_assistant": None}, {"ai_assistant": []}, {"ai_assistant": "settings"}],
+    )
+    def test_missing_or_non_object_section_is_incomplete(monkeypatch, root_settings):
+>       result = resolve(monkeypatch, None, root_settings=root_settings)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_configuration.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_configuration.py:23: in resolve
+    return configuration.resolve_course_config(COURSE_KEY)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+course_key = 'course-v1:Example+Course+2026'
+
+    def resolve_course_config(course_key):
+        """Return validated Advanced Settings without consulting unit settings."""
+        section = lms.get_course_block(course_key).other_course_settings["ai_assistant"]
+        return ConfigResult(
+            status=ConfigStatus.CONFIGURED,
+            config=CourseConfig(
+>               base_url=section["base_url"].strip(),
+                         ^^^^^^^^^^^^^^^^^^^
+                model_name=section["model_name"].strip(),
+                api_key=section.get("api_key", "").strip(),
+                max_tokens=section.get("max_tokens", DEFAULT_MAX_TOKENS),
+                context_text=section.get("context_text", DEFAULT_CONTEXT_TEXT).strip(),
+                include_course_overview=section.get("include_course_overview", True),
+            ),
+        )
+E       TypeError: string indices must be integers, not 'str'
+
+openedx_ai_assistant/configuration.py:45: TypeError
+_ test_missing_blank_or_non_string_required_values_are_incomplete[None-base_url] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fca83d70bd0>
+required_field = 'base_url', bad_value = None
+
+    @pytest.mark.parametrize("required_field", ["base_url", "model_name"])
+    @pytest.mark.parametrize("bad_value", [None, "", "   ", 42, []])
+    def test_missing_blank_or_non_string_required_values_are_incomplete(
+        monkeypatch, required_field, bad_value
+    ):
+>       result = resolve(monkeypatch, VALID_SECTION | {required_field: bad_value})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_configuration.py:99: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_configuration.py:23: in resolve
+    return configuration.resolve_course_config(COURSE_KEY)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+course_key = 'course-v1:Example+Course+2026'
+
+    def resolve_course_config(course_key):
+        """Return validated Advanced Settings without consulting unit settings."""
+        section = lms.get_course_block(course_key).other_course_settings["ai_assistant"]
+        return ConfigResult(
+            status=ConfigStatus.CONFIGURED,
+            config=CourseConfig(
+>               base_url=section["base_url"].strip(),
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+                model_name=section["model_name"].strip(),
+                api_key=section.get("api_key", "").strip(),
+                max_tokens=section.get("max_tokens", DEFAULT_MAX_TOKENS),
+                context_text=section.get("context_text", DEFAULT_CONTEXT_TEXT).strip(),
+                include_course_overview=section.get("include_course_overview", True),
+            ),
+        )
+E       AttributeError: 'NoneType' object has no attribute 'strip'
+
+openedx_ai_assistant/configuration.py:45: AttributeError
+_ test_missing_blank_or_non_string_required_values_are_incomplete[None-model_name] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fca83d84690>
+required_field = 'model_name', bad_value = None
+
+    @pytest.mark.parametrize("required_field", ["base_url", "model_name"])
+    @pytest.mark.parametrize("bad_value", [None, "", "   ", 42, []])
+    def test_missing_blank_or_non_string_required_values_are_incomplete(
+        monkeypatch, required_field, bad_value
+    ):
+>       result = resolve(monkeypatch, VALID_SECTION | {required_field: bad_value})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_configuration.py:99: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_configuration.py:23: in resolve
+    return configuration.resolve_course_config(COURSE_KEY)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+course_key = 'course-v1:Example+Course+2026'
+
+    def resolve_course_config(course_key):
+        """Return validated Advanced Settings without consulting unit settings."""
+        section = lms.get_course_block(course_key).other_course_settings["ai_assistant"]
+        return ConfigResult(
+            status=ConfigStatus.CONFIGURED,
+            config=CourseConfig(
+                base_url=section["base_url"].strip(),
+>               model_name=section["model_name"].strip(),
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                api_key=section.get("api_key", "").strip(),
+                max_tokens=section.get("max_tokens", DEFAULT_MAX_TOKENS),
+                context_text=section.get("context_text", DEFAULT_CONTEXT_TEXT).strip(),
+                include_course_overview=section.get("include_course_overview", True),
+            ),
+        )
+E       AttributeError: 'NoneType' object has no attribute 'strip'
+
+openedx_ai_assistant/configuration.py:46: AttributeError
+__ test_missing_blank_or_non_string_required_values_are_incomplete[-base_url] __
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fca83d72550>
+required_field = 'base_url', bad_value = ''
+
+    @pytest.mark.parametrize("required_field", ["base_url", "model_name"])
+    @pytest.mark.parametrize("bad_value", [None, "", "   ", 42, []])
+    def test_missing_blank_or_non_string_required_values_are_incomplete(
+        monkeypatch, required_field, bad_value
+    ):
+        result = resolve(monkeypatch, VALID_SECTION | {required_field: bad_value})
+    
+>       assert result.status is configuration.ConfigStatus.INCOMPLETE
+E       AssertionError: assert <ConfigStatus.CONFIGURED: 'configured'> is <ConfigStatus.INCOMPLETE: 'incomplete'>
+E        +  where <ConfigStatus.CONFIGURED: 'configured'> = ConfigResult(status=<ConfigStatus.CONFIGURED: 'configured'>, config=CourseConfig(base_url='', model_name='provider-mod...t='You are a helpful teaching assistant. Provide concise, factual answers.', include_course_overview=True), field=None).status
+E        +  and   <ConfigStatus.INCOMPLETE: 'incomplete'> = <enum 'ConfigStatus'>.INCOMPLETE
+E        +    where <enum 'ConfigStatus'> = configuration.ConfigStatus
+
+tests/test_configuration.py:101: AssertionError
+_ test_missing_blank_or_non_string_required_values_are_incomplete[-model_name] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fca83cd2810>
+required_field = 'model_name', bad_value = ''
+
+    @pytest.mark.parametrize("required_field", ["base_url", "model_name"])
+    @pytest.mark.parametrize("bad_value", [None, "", "   ", 42, []])
+    def test_missing_blank_or_non_string_required_values_are_incomplete(
+        monkeypatch, required_field, bad_value
+    ):
+        result = resolve(monkeypatch, VALID_SECTION | {required_field: bad_value})
+    
+>       assert result.status is configuration.ConfigStatus.INCOMPLETE
+E       AssertionError: assert <ConfigStatus.CONFIGURED: 'configured'> is <ConfigStatus.INCOMPLETE: 'incomplete'>
+E        +  where <ConfigStatus.CONFIGURED: 'configured'> = ConfigResult(status=<ConfigStatus.CONFIGURED: 'configured'>, config=CourseConfig(base_url='https://gateway.example.com...t='You are a helpful teaching assistant. Provide concise, factual answers.', include_course_overview=True), field=None).status
+E        +  and   <ConfigStatus.INCOMPLETE: 'incomplete'> = <enum 'ConfigStatus'>.INCOMPLETE
+E        +    where <enum 'ConfigStatus'> = configuration.ConfigStatus
+
+tests/test_configuration.py:101: AssertionError
+_ test_missing_blank_or_non_string_required_values_are_incomplete[   -base_url] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fca83d959d0>
+required_field = 'base_url', bad_value = '   '
+
+    @pytest.mark.parametrize("required_field", ["base_url", "model_name"])
+    @pytest.mark.parametrize("bad_value", [None, "", "   ", 42, []])
+    def test_missing_blank_or_non_string_required_values_are_incomplete(
+        monkeypatch, required_field, bad_value
+    ):
+        result = resolve(monkeypatch, VALID_SECTION | {required_field: bad_value})
+    
+>       assert result.status is configuration.ConfigStatus.INCOMPLETE
+E       AssertionError: assert <ConfigStatus.CONFIGURED: 'configured'> is <ConfigStatus.INCOMPLETE: 'incomplete'>
+E        +  where <ConfigStatus.CONFIGURED: 'configured'> = ConfigResult(status=<ConfigStatus.CONFIGURED: 'configured'>, config=CourseConfig(base_url='', model_name='provider-mod...t='You are a helpful teaching assistant. Provide concise, factual answers.', include_course_overview=True), field=None).status
+E        +  and   <ConfigStatus.INCOMPLETE: 'incomplete'> = <enum 'ConfigStatus'>.INCOMPLETE
+E        +    where <enum 'ConfigStatus'> = configuration.ConfigStatus
+
+tests/test_configuration.py:101: AssertionError
+_ test_missing_blank_or_non_string_required_values_are_incomplete[   -model_name] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fca83dfae50>
+required_field = 'model_name', bad_value = '   '
+
+    @pytest.mark.parametrize("required_field", ["base_url", "model_name"])
+    @pytest.mark.parametrize("bad_value", [None, "", "   ", 42, []])
+    def test_missing_blank_or_non_string_required_values_are_incomplete(
+        monkeypatch, required_field, bad_value
+    ):
+        result = resolve(monkeypatch, VALID_SECTION | {required_field: bad_value})
+    
+>       assert result.status is configuration.ConfigStatus.INCOMPLETE
+E       AssertionError: assert <ConfigStatus.CONFIGURED: 'configured'> is <ConfigStatus.INCOMPLETE: 'incomplete'>
+E        +  where <ConfigStatus.CONFIGURED: 'configured'> = ConfigResult(status=<ConfigStatus.CONFIGURED: 'configured'>, config=CourseConfig(base_url='https://gateway.example.com...t='You are a helpful teaching assistant. Provide concise, factual answers.', include_course_overview=True), field=None).status
+E        +  and   <ConfigStatus.INCOMPLETE: 'incomplete'> = <enum 'ConfigStatus'>.INCOMPLETE
+E        +    where <enum 'ConfigStatus'> = configuration.ConfigStatus
+
+tests/test_configuration.py:101: AssertionError
+_ test_missing_blank_or_non_string_required_values_are_incomplete[42-base_url] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fca83dae790>
+required_field = 'base_url', bad_value = 42
+
+    @pytest.mark.parametrize("required_field", ["base_url", "model_name"])
+    @pytest.mark.parametrize("bad_value", [None, "", "   ", 42, []])
+    def test_missing_blank_or_non_string_required_values_are_incomplete(
+        monkeypatch, required_field, bad_value
+    ):
+>       result = resolve(monkeypatch, VALID_SECTION | {required_field: bad_value})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_configuration.py:99: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_configuration.py:23: in resolve
+    return configuration.resolve_course_config(COURSE_KEY)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+course_key = 'course-v1:Example+Course+2026'
+
+    def resolve_course_config(course_key):
+        """Return validated Advanced Settings without consulting unit settings."""
+        section = lms.get_course_block(course_key).other_course_settings["ai_assistant"]
+        return ConfigResult(
+            status=ConfigStatus.CONFIGURED,
+            config=CourseConfig(
+>               base_url=section["base_url"].strip(),
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+                model_name=section["model_name"].strip(),
+                api_key=section.get("api_key", "").strip(),
+                max_tokens=section.get("max_tokens", DEFAULT_MAX_TOKENS),
+                context_text=section.get("context_text", DEFAULT_CONTEXT_TEXT).strip(),
+                include_course_overview=section.get("include_course_overview", True),
+            ),
+        )
+E       AttributeError: 'int' object has no attribute 'strip'
+
+openedx_ai_assistant/configuration.py:45: AttributeError
+_ test_missing_blank_or_non_string_required_values_are_incomplete[42-model_name] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fca83d68750>
+required_field = 'model_name', bad_value = 42
+
+    @pytest.mark.parametrize("required_field", ["base_url", "model_name"])
+    @pytest.mark.parametrize("bad_value", [None, "", "   ", 42, []])
+    def test_missing_blank_or_non_string_required_values_are_incomplete(
+        monkeypatch, required_field, bad_value
+    ):
+>       result = resolve(monkeypatch, VALID_SECTION | {required_field: bad_value})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_configuration.py:99: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_configuration.py:23: in resolve
+    return configuration.resolve_course_config(COURSE_KEY)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+course_key = 'course-v1:Example+Course+2026'
+
+    def resolve_course_config(course_key):
+        """Return validated Advanced Settings without consulting unit settings."""
+        section = lms.get_course_block(course_key).other_course_settings["ai_assistant"]
+        return ConfigResult(
+            status=ConfigStatus.CONFIGURED,
+            config=CourseConfig(
+                base_url=section["base_url"].strip(),
+>               model_name=section["model_name"].strip(),
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                api_key=section.get("api_key", "").strip(),
+                max_tokens=section.get("max_tokens", DEFAULT_MAX_TOKENS),
+                context_text=section.get("context_text", DEFAULT_CONTEXT_TEXT).strip(),
+                include_course_overview=section.get("include_course_overview", True),
+            ),
+        )
+E       AttributeError: 'int' object has no attribute 'strip'
+
+openedx_ai_assistant/configuration.py:46: AttributeError
+_ test_missing_blank_or_non_string_required_values_are_incomplete[bad_value4-base_url] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fca83d352d0>
+required_field = 'base_url', bad_value = []
+
+    @pytest.mark.parametrize("required_field", ["base_url", "model_name"])
+    @pytest.mark.parametrize("bad_value", [None, "", "   ", 42, []])
+    def test_missing_blank_or_non_string_required_values_are_incomplete(
+        monkeypatch, required_field, bad_value
+    ):
+>       result = resolve(monkeypatch, VALID_SECTION | {required_field: bad_value})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_configuration.py:99: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_configuration.py:23: in resolve
+    return configuration.resolve_course_config(COURSE_KEY)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+course_key = 'course-v1:Example+Course+2026'
+
+    def resolve_course_config(course_key):
+        """Return validated Advanced Settings without consulting unit settings."""
+        section = lms.get_course_block(course_key).other_course_settings["ai_assistant"]
+        return ConfigResult(
+            status=ConfigStatus.CONFIGURED,
+            config=CourseConfig(
+>               base_url=section["base_url"].strip(),
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+                model_name=section["model_name"].strip(),
+                api_key=section.get("api_key", "").strip(),
+                max_tokens=section.get("max_tokens", DEFAULT_MAX_TOKENS),
+                context_text=section.get("context_text", DEFAULT_CONTEXT_TEXT).strip(),
+                include_course_overview=section.get("include_course_overview", True),
+            ),
+        )
+E       AttributeError: 'list' object has no attribute 'strip'
+
+openedx_ai_assistant/configuration.py:45: AttributeError
+_ test_missing_blank_or_non_string_required_values_are_incomplete[bad_value4-model_name] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fca83dafa50>
+required_field = 'model_name', bad_value = []
+
+    @pytest.mark.parametrize("required_field", ["base_url", "model_name"])
+    @pytest.mark.parametrize("bad_value", [None, "", "   ", 42, []])
+    def test_missing_blank_or_non_string_required_values_are_incomplete(
+        monkeypatch, required_field, bad_value
+    ):
+>       result = resolve(monkeypatch, VALID_SECTION | {required_field: bad_value})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_configuration.py:99: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_configuration.py:23: in resolve
+    return configuration.resolve_course_config(COURSE_KEY)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+course_key = 'course-v1:Example+Course+2026'
+
+    def resolve_course_config(course_key):
+        """Return validated Advanced Settings without consulting unit settings."""
+        section = lms.get_course_block(course_key).other_course_settings["ai_assistant"]
+        return ConfigResult(
+            status=ConfigStatus.CONFIGURED,
+            config=CourseConfig(
+                base_url=section["base_url"].strip(),
+>               model_name=section["model_name"].strip(),
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                api_key=section.get("api_key", "").strip(),
+                max_tokens=section.get("max_tokens", DEFAULT_MAX_TOKENS),
+                context_text=section.get("context_text", DEFAULT_CONTEXT_TEXT).strip(),
+                include_course_overview=section.get("include_course_overview", True),
+            ),
+        )
+E       AttributeError: 'list' object has no attribute 'strip'
+
+openedx_ai_assistant/configuration.py:46: AttributeError
+_______ test_invalid_provider_urls_are_malformed[gateway.example.com/v1] _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fca83cd2e10>
+base_url = 'gateway.example.com/v1'
+
+    @pytest.mark.parametrize(
+        "base_url",
+        [
+            "gateway.example.com/v1",
+            "ftp://gateway.example.com/v1",
+            "https:///no-host",
+            "http://",
+            "not a URL",
+        ],
+    )
+    def test_invalid_provider_urls_are_malformed(monkeypatch, base_url):
+        result = resolve(monkeypatch, VALID_SECTION | {"base_url": base_url})
+    
+>       assert result.status is configuration.ConfigStatus.MALFORMED
+E       AssertionError: assert <ConfigStatus.CONFIGURED: 'configured'> is <ConfigStatus.MALFORMED: 'malformed'>
+E        +  where <ConfigStatus.CONFIGURED: 'configured'> = ConfigResult(status=<ConfigStatus.CONFIGURED: 'configured'>, config=CourseConfig(base_url='gateway.example.com/v1', mo...t='You are a helpful teaching assistant. Provide concise, factual answers.', include_course_overview=True), field=None).status
+E        +  and   <ConfigStatus.MALFORMED: 'malformed'> = <enum 'ConfigStatus'>.MALFORMED
+E        +    where <enum 'ConfigStatus'> = configuration.ConfigStatus
+
+tests/test_configuration.py:119: AssertionError
+____ test_invalid_provider_urls_are_malformed[ftp://gateway.example.com/v1] ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fca83d752d0>
+base_url = 'ftp://gateway.example.com/v1'
+
+    @pytest.mark.parametrize(
+        "base_url",
+        [
+            "gateway.example.com/v1",
+            "ftp://gateway.example.com/v1",
+            "https:///no-host",
+            "http://",
+            "not a URL",
+        ],
+    )
+    def test_invalid_provider_urls_are_malformed(monkeypatch, base_url):
+        result = resolve(monkeypatch, VALID_SECTION | {"base_url": base_url})
+    
+>       assert result.status is configuration.ConfigStatus.MALFORMED
+E       AssertionError: assert <ConfigStatus.CONFIGURED: 'configured'> is <ConfigStatus.MALFORMED: 'malformed'>
+E        +  where <ConfigStatus.CONFIGURED: 'configured'> = ConfigResult(status=<ConfigStatus.CONFIGURED: 'configured'>, config=CourseConfig(base_url='ftp://gateway.example.com/v...t='You are a helpful teaching assistant. Provide concise, factual answers.', include_course_overview=True), field=None).status
+E        +  and   <ConfigStatus.MALFORMED: 'malformed'> = <enum 'ConfigStatus'>.MALFORMED
+E        +    where <enum 'ConfigStatus'> = configuration.ConfigStatus
+
+tests/test_configuration.py:119: AssertionError
+__________ test_invalid_provider_urls_are_malformed[https:///no-host] __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fca83d86690>
+base_url = 'https:///no-host'
+
+    @pytest.mark.parametrize(
+        "base_url",
+        [
+            "gateway.example.com/v1",
+            "ftp://gateway.example.com/v1",
+            "https:///no-host",
+            "http://",
+            "not a URL",
+        ],
+    )
+    def test_invalid_provider_urls_are_malformed(monkeypatch, base_url):
+        result = resolve(monkeypatch, VALID_SECTION | {"base_url": base_url})
+    
+>       assert result.status is configuration.ConfigStatus.MALFORMED
+E       AssertionError: assert <ConfigStatus.CONFIGURED: 'configured'> is <ConfigStatus.MALFORMED: 'malformed'>
+E        +  where <ConfigStatus.CONFIGURED: 'configured'> = ConfigResult(status=<ConfigStatus.CONFIGURED: 'configured'>, config=CourseConfig(base_url='https:///no-host', model_na...t='You are a helpful teaching assistant. Provide concise, factual answers.', include_course_overview=True), field=None).status
+E        +  and   <ConfigStatus.MALFORMED: 'malformed'> = <enum 'ConfigStatus'>.MALFORMED
+E        +    where <enum 'ConfigStatus'> = configuration.ConfigStatus
+
+tests/test_configuration.py:119: AssertionError
+______________ test_invalid_provider_urls_are_malformed[http://] _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fca83df91d0>
+base_url = 'http://'
+
+    @pytest.mark.parametrize(
+        "base_url",
+        [
+            "gateway.example.com/v1",
+            "ftp://gateway.example.com/v1",
+            "https:///no-host",
+            "http://",
+            "not a URL",
+        ],
+    )
+    def test_invalid_provider_urls_are_malformed(monkeypatch, base_url):
+        result = resolve(monkeypatch, VALID_SECTION | {"base_url": base_url})
+    
+>       assert result.status is configuration.ConfigStatus.MALFORMED
+E       AssertionError: assert <ConfigStatus.CONFIGURED: 'configured'> is <ConfigStatus.MALFORMED: 'malformed'>
+E        +  where <ConfigStatus.CONFIGURED: 'configured'> = ConfigResult(status=<ConfigStatus.CONFIGURED: 'configured'>, config=CourseConfig(base_url='http://', model_name='provi...t='You are a helpful teaching assistant. Provide concise, factual answers.', include_course_overview=True), field=None).status
+E        +  and   <ConfigStatus.MALFORMED: 'malformed'> = <enum 'ConfigStatus'>.MALFORMED
+E        +    where <enum 'ConfigStatus'> = configuration.ConfigStatus
+
+tests/test_configuration.py:119: AssertionError
+_____________ test_invalid_provider_urls_are_malformed[not a URL] ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fca83cd2c90>
+base_url = 'not a URL'
+
+    @pytest.mark.parametrize(
+        "base_url",
+        [
+            "gateway.example.com/v1",
+            "ftp://gateway.example.com/v1",
+            "https:///no-host",
+            "http://",
+            "not a URL",
+        ],
+    )
+    def test_invalid_provider_urls_are_malformed(monkeypatch, base_url):
+        result = resolve(monkeypatch, VALID_SECTION | {"base_url": base_url})
+    
+>       assert result.status is configuration.ConfigStatus.MALFORMED
+E       AssertionError: assert <ConfigStatus.CONFIGURED: 'configured'> is <ConfigStatus.MALFORMED: 'malformed'>
+E        +  where <ConfigStatus.CONFIGURED: 'configured'> = ConfigResult(status=<ConfigStatus.CONFIGURED: 'configured'>, config=CourseConfig(base_url='not a URL', model_name='pro...t='You are a helpful teaching assistant. Provide concise, factual answers.', include_course_overview=True), field=None).status
+E        +  and   <ConfigStatus.MALFORMED: 'malformed'> = <enum 'ConfigStatus'>.MALFORMED
+E        +    where <enum 'ConfigStatus'> = configuration.ConfigStatus
+
+tests/test_configuration.py:119: AssertionError
+_ test_wrong_type_or_out_of_range_optional_values_are_malformed[api_key-None] __
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fca83d6ab90>
+optional_field = 'api_key', bad_value = None
+
+    @pytest.mark.parametrize(
+        "optional_field,bad_value",
+        [
+            ("api_key", None),
+            ("api_key", 123),
+            ("max_tokens", True),
+            ("max_tokens", False),
+            ("max_tokens", 0),
+            ("max_tokens", -1),
+            ("max_tokens", 4001),
+            ("max_tokens", 1.5),
+            ("max_tokens", "500"),
+            ("context_text", None),
+            ("context_text", 100),
+            ("context_text", "x" * 4001),
+            ("include_course_overview", 1),
+            ("include_course_overview", 0),
+            ("include_course_overview", "true"),
+            ("include_course_overview", None),
+        ],
+    )
+    def test_wrong_type_or_out_of_range_optional_values_are_malformed(
+        monkeypatch, optional_field, bad_value
+    ):
+>       result = resolve(monkeypatch, VALID_SECTION | {optional_field: bad_value})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_configuration.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_configuration.py:23: in resolve
+    return configuration.resolve_course_config(COURSE_KEY)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+course_key = 'course-v1:Example+Course+2026'
+
+    def resolve_course_config(course_key):
+        """Return validated Advanced Settings without consulting unit settings."""
+        section = lms.get_course_block(course_key).other_course_settings["ai_assistant"]
+        return ConfigResult(
+            status=ConfigStatus.CONFIGURED,
+            config=CourseConfig(
+                base_url=section["base_url"].strip(),
+                model_name=section["model_name"].strip(),
+>               api_key=section.get("api_key", "").strip(),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                max_tokens=section.get("max_tokens", DEFAULT_MAX_TOKENS),
+                context_text=section.get("context_text", DEFAULT_CONTEXT_TEXT).strip(),
+                include_course_overview=section.get("include_course_overview", True),
+            ),
+        )
+E       AttributeError: 'NoneType' object has no attribute 'strip'
+
+openedx_ai_assistant/configuration.py:47: AttributeError
+__ test_wrong_type_or_out_of_range_optional_values_are_malformed[api_key-123] __
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fca83d6b210>
+optional_field = 'api_key', bad_value = 123
+
+    @pytest.mark.parametrize(
+        "optional_field,bad_value",
+        [
+            ("api_key", None),
+            ("api_key", 123),
+            ("max_tokens", True),
+            ("max_tokens", False),
+            ("max_tokens", 0),
+            ("max_tokens", -1),
+            ("max_tokens", 4001),
+            ("max_tokens", 1.5),
+            ("max_tokens", "500"),
+            ("context_text", None),
+            ("context_text", 100),
+            ("context_text", "x" * 4001),
+            ("include_course_overview", 1),
+            ("include_course_overview", 0),
+            ("include_course_overview", "true"),
+            ("include_course_overview", None),
+        ],
+    )
+    def test_wrong_type_or_out_of_range_optional_values_are_malformed(
+        monkeypatch, optional_field, bad_value
+    ):
+>       result = resolve(monkeypatch, VALID_SECTION | {optional_field: bad_value})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_configuration.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_configuration.py:23: in resolve
+    return configuration.resolve_course_config(COURSE_KEY)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+course_key = 'course-v1:Example+Course+2026'
+
+    def resolve_course_config(course_key):
+        """Return validated Advanced Settings without consulting unit settings."""
+        section = lms.get_course_block(course_key).other_course_settings["ai_assistant"]
+        return ConfigResult(
+            status=ConfigStatus.CONFIGURED,
+            config=CourseConfig(
+                base_url=section["base_url"].strip(),
+                model_name=section["model_name"].strip(),
+>               api_key=section.get("api_key", "").strip(),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                max_tokens=section.get("max_tokens", DEFAULT_MAX_TOKENS),
+                context_text=section.get("context_text", DEFAULT_CONTEXT_TEXT).strip(),
+                include_course_overview=section.get("include_course_overview", True),
+            ),
+        )
+E       AttributeError: 'int' object has no attribute 'strip'
+
+openedx_ai_assistant/configuration.py:47: AttributeError
+_ test_wrong_type_or_out_of_range_optional_values_are_malformed[max_tokens-True] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fca83d349d0>
+optional_field = 'max_tokens', bad_value = True
+
+    @pytest.mark.parametrize(
+        "optional_field,bad_value",
+        [
+            ("api_key", None),
+            ("api_key", 123),
+            ("max_tokens", True),
+            ("max_tokens", False),
+            ("max_tokens", 0),
+            ("max_tokens", -1),
+            ("max_tokens", 4001),
+            ("max_tokens", 1.5),
+            ("max_tokens", "500"),
+            ("context_text", None),
+            ("context_text", 100),
+            ("context_text", "x" * 4001),
+            ("include_course_overview", 1),
+            ("include_course_overview", 0),
+            ("include_course_overview", "true"),
+            ("include_course_overview", None),
+        ],
+    )
+    def test_wrong_type_or_out_of_range_optional_values_are_malformed(
+        monkeypatch, optional_field, bad_value
+    ):
+        result = resolve(monkeypatch, VALID_SECTION | {optional_field: bad_value})
+    
+>       assert result.status is configuration.ConfigStatus.MALFORMED
+E       AssertionError: assert <ConfigStatus.CONFIGURED: 'configured'> is <ConfigStatus.MALFORMED: 'malformed'>
+E        +  where <ConfigStatus.CONFIGURED: 'configured'> = ConfigResult(status=<ConfigStatus.CONFIGURED: 'configured'>, config=CourseConfig(base_url='https://gateway.example.com...t='You are a helpful teaching assistant. Provide concise, factual answers.', include_course_overview=True), field=None).status
+E        +  and   <ConfigStatus.MALFORMED: 'malformed'> = <enum 'ConfigStatus'>.MALFORMED
+E        +    where <enum 'ConfigStatus'> = configuration.ConfigStatus
+
+tests/test_configuration.py:150: AssertionError
+_ test_wrong_type_or_out_of_range_optional_values_are_malformed[max_tokens-False] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fca83cd3b10>
+optional_field = 'max_tokens', bad_value = False
+
+    @pytest.mark.parametrize(
+        "optional_field,bad_value",
+        [
+            ("api_key", None),
+            ("api_key", 123),
+            ("max_tokens", True),
+            ("max_tokens", False),
+            ("max_tokens", 0),
+            ("max_tokens", -1),
+            ("max_tokens", 4001),
+            ("max_tokens", 1.5),
+            ("max_tokens", "500"),
+            ("context_text", None),
+            ("context_text", 100),
+            ("context_text", "x" * 4001),
+            ("include_course_overview", 1),
+            ("include_course_overview", 0),
+            ("include_course_overview", "true"),
+            ("include_course_overview", None),
+        ],
+    )
+    def test_wrong_type_or_out_of_range_optional_values_are_malformed(
+        monkeypatch, optional_field, bad_value
+    ):
+        result = resolve(monkeypatch, VALID_SECTION | {optional_field: bad_value})
+    
+>       assert result.status is configuration.ConfigStatus.MALFORMED
+E       AssertionError: assert <ConfigStatus.CONFIGURED: 'configured'> is <ConfigStatus.MALFORMED: 'malformed'>
+E        +  where <ConfigStatus.CONFIGURED: 'configured'> = ConfigResult(status=<ConfigStatus.CONFIGURED: 'configured'>, config=CourseConfig(base_url='https://gateway.example.com...t='You are a helpful teaching assistant. Provide concise, factual answers.', include_course_overview=True), field=None).status
+E        +  and   <ConfigStatus.MALFORMED: 'malformed'> = <enum 'ConfigStatus'>.MALFORMED
+E        +    where <enum 'ConfigStatus'> = configuration.ConfigStatus
+
+tests/test_configuration.py:150: AssertionError
+_ test_wrong_type_or_out_of_range_optional_values_are_malformed[max_tokens-0] __
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fca83d9ff10>
+optional_field = 'max_tokens', bad_value = 0
+
+    @pytest.mark.parametrize(
+        "optional_field,bad_value",
+        [
+            ("api_key", None),
+            ("api_key", 123),
+            ("max_tokens", True),
+            ("max_tokens", False),
+            ("max_tokens", 0),
+            ("max_tokens", -1),
+            ("max_tokens", 4001),
+            ("max_tokens", 1.5),
+            ("max_tokens", "500"),
+            ("context_text", None),
+            ("context_text", 100),
+            ("context_text", "x" * 4001),
+            ("include_course_overview", 1),
+            ("include_course_overview", 0),
+            ("include_course_overview", "true"),
+            ("include_course_overview", None),
+        ],
+    )
+    def test_wrong_type_or_out_of_range_optional_values_are_malformed(
+        monkeypatch, optional_field, bad_value
+    ):
+        result = resolve(monkeypatch, VALID_SECTION | {optional_field: bad_value})
+    
+>       assert result.status is configuration.ConfigStatus.MALFORMED
+E       AssertionError: assert <ConfigStatus.CONFIGURED: 'configured'> is <ConfigStatus.MALFORMED: 'malformed'>
+E        +  where <ConfigStatus.CONFIGURED: 'configured'> = ConfigResult(status=<ConfigStatus.CONFIGURED: 'configured'>, config=CourseConfig(base_url='https://gateway.example.com...t='You are a helpful teaching assistant. Provide concise, factual answers.', include_course_overview=True), field=None).status
+E        +  and   <ConfigStatus.MALFORMED: 'malformed'> = <enum 'ConfigStatus'>.MALFORMED
+E        +    where <enum 'ConfigStatus'> = configuration.ConfigStatus
+
+tests/test_configuration.py:150: AssertionError
+_ test_wrong_type_or_out_of_range_optional_values_are_malformed[max_tokens--1] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fca83c76d90>
+optional_field = 'max_tokens', bad_value = -1
+
+    @pytest.mark.parametrize(
+        "optional_field,bad_value",
+        [
+            ("api_key", None),
+            ("api_key", 123),
+            ("max_tokens", True),
+            ("max_tokens", False),
+            ("max_tokens", 0),
+            ("max_tokens", -1),
+            ("max_tokens", 4001),
+            ("max_tokens", 1.5),
+            ("max_tokens", "500"),
+            ("context_text", None),
+            ("context_text", 100),
+            ("context_text", "x" * 4001),
+            ("include_course_overview", 1),
+            ("include_course_overview", 0),
+            ("include_course_overview", "true"),
+            ("include_course_overview", None),
+        ],
+    )
+    def test_wrong_type_or_out_of_range_optional_values_are_malformed(
+        monkeypatch, optional_field, bad_value
+    ):
+        result = resolve(monkeypatch, VALID_SECTION | {optional_field: bad_value})
+    
+>       assert result.status is configuration.ConfigStatus.MALFORMED
+E       AssertionError: assert <ConfigStatus.CONFIGURED: 'configured'> is <ConfigStatus.MALFORMED: 'malformed'>
+E        +  where <ConfigStatus.CONFIGURED: 'configured'> = ConfigResult(status=<ConfigStatus.CONFIGURED: 'configured'>, config=CourseConfig(base_url='https://gateway.example.com...t='You are a helpful teaching assistant. Provide concise, factual answers.', include_course_overview=True), field=None).status
+E        +  and   <ConfigStatus.MALFORMED: 'malformed'> = <enum 'ConfigStatus'>.MALFORMED
+E        +    where <enum 'ConfigStatus'> = configuration.ConfigStatus
+
+tests/test_configuration.py:150: AssertionError
+_ test_wrong_type_or_out_of_range_optional_values_are_malformed[max_tokens-4001] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fca83d35250>
+optional_field = 'max_tokens', bad_value = 4001
+
+    @pytest.mark.parametrize(
+        "optional_field,bad_value",
+        [
+            ("api_key", None),
+            ("api_key", 123),
+            ("max_tokens", True),
+            ("max_tokens", False),
+            ("max_tokens", 0),
+            ("max_tokens", -1),
+            ("max_tokens", 4001),
+            ("max_tokens", 1.5),
+            ("max_tokens", "500"),
+            ("context_text", None),
+            ("context_text", 100),
+            ("context_text", "x" * 4001),
+            ("include_course_overview", 1),
+            ("include_course_overview", 0),
+            ("include_course_overview", "true"),
+            ("include_course_overview", None),
+        ],
+    )
+    def test_wrong_type_or_out_of_range_optional_values_are_malformed(
+        monkeypatch, optional_field, bad_value
+    ):
+        result = resolve(monkeypatch, VALID_SECTION | {optional_field: bad_value})
+    
+>       assert result.status is configuration.ConfigStatus.MALFORMED
+E       AssertionError: assert <ConfigStatus.CONFIGURED: 'configured'> is <ConfigStatus.MALFORMED: 'malformed'>
+E        +  where <ConfigStatus.CONFIGURED: 'configured'> = ConfigResult(status=<ConfigStatus.CONFIGURED: 'configured'>, config=CourseConfig(base_url='https://gateway.example.com...t='You are a helpful teaching assistant. Provide concise, factual answers.', include_course_overview=True), field=None).status
+E        +  and   <ConfigStatus.MALFORMED: 'malformed'> = <enum 'ConfigStatus'>.MALFORMED
+E        +    where <enum 'ConfigStatus'> = configuration.ConfigStatus
+
+tests/test_configuration.py:150: AssertionError
+_ test_wrong_type_or_out_of_range_optional_values_are_malformed[max_tokens-1.5] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fca83cd2890>
+optional_field = 'max_tokens', bad_value = 1.5
+
+    @pytest.mark.parametrize(
+        "optional_field,bad_value",
+        [
+            ("api_key", None),
+            ("api_key", 123),
+            ("max_tokens", True),
+            ("max_tokens", False),
+            ("max_tokens", 0),
+            ("max_tokens", -1),
+            ("max_tokens", 4001),
+            ("max_tokens", 1.5),
+            ("max_tokens", "500"),
+            ("context_text", None),
+            ("context_text", 100),
+            ("context_text", "x" * 4001),
+            ("include_course_overview", 1),
+            ("include_course_overview", 0),
+            ("include_course_overview", "true"),
+            ("include_course_overview", None),
+        ],
+    )
+    def test_wrong_type_or_out_of_range_optional_values_are_malformed(
+        monkeypatch, optional_field, bad_value
+    ):
+        result = resolve(monkeypatch, VALID_SECTION | {optional_field: bad_value})
+    
+>       assert result.status is configuration.ConfigStatus.MALFORMED
+E       AssertionError: assert <ConfigStatus.CONFIGURED: 'configured'> is <ConfigStatus.MALFORMED: 'malformed'>
+E        +  where <ConfigStatus.CONFIGURED: 'configured'> = ConfigResult(status=<ConfigStatus.CONFIGURED: 'configured'>, config=CourseConfig(base_url='https://gateway.example.com...t='You are a helpful teaching assistant. Provide concise, factual answers.', include_course_overview=True), field=None).status
+E        +  and   <ConfigStatus.MALFORMED: 'malformed'> = <enum 'ConfigStatus'>.MALFORMED
+E        +    where <enum 'ConfigStatus'> = configuration.ConfigStatus
+
+tests/test_configuration.py:150: AssertionError
+_ test_wrong_type_or_out_of_range_optional_values_are_malformed[max_tokens-500] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fca83f67dd0>
+optional_field = 'max_tokens', bad_value = '500'
+
+    @pytest.mark.parametrize(
+        "optional_field,bad_value",
+        [
+            ("api_key", None),
+            ("api_key", 123),
+            ("max_tokens", True),
+            ("max_tokens", False),
+            ("max_tokens", 0),
+            ("max_tokens", -1),
+            ("max_tokens", 4001),
+            ("max_tokens", 1.5),
+            ("max_tokens", "500"),
+            ("context_text", None),
+            ("context_text", 100),
+            ("context_text", "x" * 4001),
+            ("include_course_overview", 1),
+            ("include_course_overview", 0),
+            ("include_course_overview", "true"),
+            ("include_course_overview", None),
+        ],
+    )
+    def test_wrong_type_or_out_of_range_optional_values_are_malformed(
+        monkeypatch, optional_field, bad_value
+    ):
+        result = resolve(monkeypatch, VALID_SECTION | {optional_field: bad_value})
+    
+>       assert result.status is configuration.ConfigStatus.MALFORMED
+E       AssertionError: assert <ConfigStatus.CONFIGURED: 'configured'> is <ConfigStatus.MALFORMED: 'malformed'>
+E        +  where <ConfigStatus.CONFIGURED: 'configured'> = ConfigResult(status=<ConfigStatus.CONFIGURED: 'configured'>, config=CourseConfig(base_url='https://gateway.example.com...t='You are a helpful teaching assistant. Provide concise, factual answers.', include_course_overview=True), field=None).status
+E        +  and   <ConfigStatus.MALFORMED: 'malformed'> = <enum 'ConfigStatus'>.MALFORMED
+E        +    where <enum 'ConfigStatus'> = configuration.ConfigStatus
+
+tests/test_configuration.py:150: AssertionError
+_ test_wrong_type_or_out_of_range_optional_values_are_malformed[context_text-None] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fca83c613d0>
+optional_field = 'context_text', bad_value = None
+
+    @pytest.mark.parametrize(
+        "optional_field,bad_value",
+        [
+            ("api_key", None),
+            ("api_key", 123),
+            ("max_tokens", True),
+            ("max_tokens", False),
+            ("max_tokens", 0),
+            ("max_tokens", -1),
+            ("max_tokens", 4001),
+            ("max_tokens", 1.5),
+            ("max_tokens", "500"),
+            ("context_text", None),
+            ("context_text", 100),
+            ("context_text", "x" * 4001),
+            ("include_course_overview", 1),
+            ("include_course_overview", 0),
+            ("include_course_overview", "true"),
+            ("include_course_overview", None),
+        ],
+    )
+    def test_wrong_type_or_out_of_range_optional_values_are_malformed(
+        monkeypatch, optional_field, bad_value
+    ):
+>       result = resolve(monkeypatch, VALID_SECTION | {optional_field: bad_value})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_configuration.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_configuration.py:23: in resolve
+    return configuration.resolve_course_config(COURSE_KEY)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+course_key = 'course-v1:Example+Course+2026'
+
+    def resolve_course_config(course_key):
+        """Return validated Advanced Settings without consulting unit settings."""
+        section = lms.get_course_block(course_key).other_course_settings["ai_assistant"]
+        return ConfigResult(
+            status=ConfigStatus.CONFIGURED,
+            config=CourseConfig(
+                base_url=section["base_url"].strip(),
+                model_name=section["model_name"].strip(),
+                api_key=section.get("api_key", "").strip(),
+                max_tokens=section.get("max_tokens", DEFAULT_MAX_TOKENS),
+>               context_text=section.get("context_text", DEFAULT_CONTEXT_TEXT).strip(),
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                include_course_overview=section.get("include_course_overview", True),
+            ),
+        )
+E       AttributeError: 'NoneType' object has no attribute 'strip'
+
+openedx_ai_assistant/configuration.py:49: AttributeError
+_ test_wrong_type_or_out_of_range_optional_values_are_malformed[context_text-100] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fca83e06950>
+optional_field = 'context_text', bad_value = 100
+
+    @pytest.mark.parametrize(
+        "optional_field,bad_value",
+        [
+            ("api_key", None),
+            ("api_key", 123),
+            ("max_tokens", True),
+            ("max_tokens", False),
+            ("max_tokens", 0),
+            ("max_tokens", -1),
+            ("max_tokens", 4001),
+            ("max_tokens", 1.5),
+            ("max_tokens", "500"),
+            ("context_text", None),
+            ("context_text", 100),
+            ("context_text", "x" * 4001),
+            ("include_course_overview", 1),
+            ("include_course_overview", 0),
+            ("include_course_overview", "true"),
+            ("include_course_overview", None),
+        ],
+    )
+    def test_wrong_type_or_out_of_range_optional_values_are_malformed(
+        monkeypatch, optional_field, bad_value
+    ):
+>       result = resolve(monkeypatch, VALID_SECTION | {optional_field: bad_value})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_configuration.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_configuration.py:23: in resolve
+    return configuration.resolve_course_config(COURSE_KEY)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+course_key = 'course-v1:Example+Course+2026'
+
+    def resolve_course_config(course_key):
+        """Return validated Advanced Settings without consulting unit settings."""
+        section = lms.get_course_block(course_key).other_course_settings["ai_assistant"]
+        return ConfigResult(
+            status=ConfigStatus.CONFIGURED,
+            config=CourseConfig(
+                base_url=section["base_url"].strip(),
+                model_name=section["model_name"].strip(),
+                api_key=section.get("api_key", "").strip(),
+                max_tokens=section.get("max_tokens", DEFAULT_MAX_TOKENS),
+>               context_text=section.get("context_text", DEFAULT_CONTEXT_TEXT).strip(),
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                include_course_overview=section.get("include_course_overview", True),
+            ),
+        )
+E       AttributeError: 'int' object has no attribute 'strip'
+
+openedx_ai_assistant/configuration.py:49: AttributeError
+_ test_wrong_type_or_out_of_range_optional_values_are_malformed[context_text-bad_value11] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fca83e17910>
+optional_field = 'context_text'
+bad_value = 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+
+    @pytest.mark.parametrize(
+        "optional_field,bad_value",
+        [
+            ("api_key", None),
+            ("api_key", 123),
+            ("max_tokens", True),
+            ("max_tokens", False),
+            ("max_tokens", 0),
+            ("max_tokens", -1),
+            ("max_tokens", 4001),
+            ("max_tokens", 1.5),
+            ("max_tokens", "500"),
+            ("context_text", None),
+            ("context_text", 100),
+            ("context_text", "x" * 4001),
+            ("include_course_overview", 1),
+            ("include_course_overview", 0),
+            ("include_course_overview", "true"),
+            ("include_course_overview", None),
+        ],
+    )
+    def test_wrong_type_or_out_of_range_optional_values_are_malformed(
+        monkeypatch, optional_field, bad_value
+    ):
+        result = resolve(monkeypatch, VALID_SECTION | {optional_field: bad_value})
+    
+>       assert result.status is configuration.ConfigStatus.MALFORMED
+E       AssertionError: assert <ConfigStatus.CONFIGURED: 'configured'> is <ConfigStatus.MALFORMED: 'malformed'>
+E        +  where <ConfigStatus.CONFIGURED: 'configured'> = ConfigResult(status=<ConfigStatus.CONFIGURED: 'configured'>, config=CourseConfig(base_url='https://gateway.example.com...xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', include_course_overview=True), field=None).status
+E        +  and   <ConfigStatus.MALFORMED: 'malformed'> = <enum 'ConfigStatus'>.MALFORMED
+E        +    where <enum 'ConfigStatus'> = configuration.ConfigStatus
+
+tests/test_configuration.py:150: AssertionError
+_ test_wrong_type_or_out_of_range_optional_values_are_malformed[include_course_overview-1] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fca83cd1050>
+optional_field = 'include_course_overview', bad_value = 1
+
+    @pytest.mark.parametrize(
+        "optional_field,bad_value",
+        [
+            ("api_key", None),
+            ("api_key", 123),
+            ("max_tokens", True),
+            ("max_tokens", False),
+            ("max_tokens", 0),
+            ("max_tokens", -1),
+            ("max_tokens", 4001),
+            ("max_tokens", 1.5),
+            ("max_tokens", "500"),
+            ("context_text", None),
+            ("context_text", 100),
+            ("context_text", "x" * 4001),
+            ("include_course_overview", 1),
+            ("include_course_overview", 0),
+            ("include_course_overview", "true"),
+            ("include_course_overview", None),
+        ],
+    )
+    def test_wrong_type_or_out_of_range_optional_values_are_malformed(
+        monkeypatch, optional_field, bad_value
+    ):
+        result = resolve(monkeypatch, VALID_SECTION | {optional_field: bad_value})
+    
+>       assert result.status is configuration.ConfigStatus.MALFORMED
+E       AssertionError: assert <ConfigStatus.CONFIGURED: 'configured'> is <ConfigStatus.MALFORMED: 'malformed'>
+E        +  where <ConfigStatus.CONFIGURED: 'configured'> = ConfigResult(status=<ConfigStatus.CONFIGURED: 'configured'>, config=CourseConfig(base_url='https://gateway.example.com...text='You are a helpful teaching assistant. Provide concise, factual answers.', include_course_overview=1), field=None).status
+E        +  and   <ConfigStatus.MALFORMED: 'malformed'> = <enum 'ConfigStatus'>.MALFORMED
+E        +    where <enum 'ConfigStatus'> = configuration.ConfigStatus
+
+tests/test_configuration.py:150: AssertionError
+_ test_wrong_type_or_out_of_range_optional_values_are_malformed[include_course_overview-0] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fca83cc9190>
+optional_field = 'include_course_overview', bad_value = 0
+
+    @pytest.mark.parametrize(
+        "optional_field,bad_value",
+        [
+            ("api_key", None),
+            ("api_key", 123),
+            ("max_tokens", True),
+            ("max_tokens", False),
+            ("max_tokens", 0),
+            ("max_tokens", -1),
+            ("max_tokens", 4001),
+            ("max_tokens", 1.5),
+            ("max_tokens", "500"),
+            ("context_text", None),
+            ("context_text", 100),
+            ("context_text", "x" * 4001),
+            ("include_course_overview", 1),
+            ("include_course_overview", 0),
+            ("include_course_overview", "true"),
+            ("include_course_overview", None),
+        ],
+    )
+    def test_wrong_type_or_out_of_range_optional_values_are_malformed(
+        monkeypatch, optional_field, bad_value
+    ):
+        result = resolve(monkeypatch, VALID_SECTION | {optional_field: bad_value})
+    
+>       assert result.status is configuration.ConfigStatus.MALFORMED
+E       AssertionError: assert <ConfigStatus.CONFIGURED: 'configured'> is <ConfigStatus.MALFORMED: 'malformed'>
+E        +  where <ConfigStatus.CONFIGURED: 'configured'> = ConfigResult(status=<ConfigStatus.CONFIGURED: 'configured'>, config=CourseConfig(base_url='https://gateway.example.com...text='You are a helpful teaching assistant. Provide concise, factual answers.', include_course_overview=0), field=None).status
+E        +  and   <ConfigStatus.MALFORMED: 'malformed'> = <enum 'ConfigStatus'>.MALFORMED
+E        +    where <enum 'ConfigStatus'> = configuration.ConfigStatus
+
+tests/test_configuration.py:150: AssertionError
+_ test_wrong_type_or_out_of_range_optional_values_are_malformed[include_course_overview-true] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fca83d85950>
+optional_field = 'include_course_overview', bad_value = 'true'
+
+    @pytest.mark.parametrize(
+        "optional_field,bad_value",
+        [
+            ("api_key", None),
+            ("api_key", 123),
+            ("max_tokens", True),
+            ("max_tokens", False),
+            ("max_tokens", 0),
+            ("max_tokens", -1),
+            ("max_tokens", 4001),
+            ("max_tokens", 1.5),
+            ("max_tokens", "500"),
+            ("context_text", None),
+            ("context_text", 100),
+            ("context_text", "x" * 4001),
+            ("include_course_overview", 1),
+            ("include_course_overview", 0),
+            ("include_course_overview", "true"),
+            ("include_course_overview", None),
+        ],
+    )
+    def test_wrong_type_or_out_of_range_optional_values_are_malformed(
+        monkeypatch, optional_field, bad_value
+    ):
+        result = resolve(monkeypatch, VALID_SECTION | {optional_field: bad_value})
+    
+>       assert result.status is configuration.ConfigStatus.MALFORMED
+E       AssertionError: assert <ConfigStatus.CONFIGURED: 'configured'> is <ConfigStatus.MALFORMED: 'malformed'>
+E        +  where <ConfigStatus.CONFIGURED: 'configured'> = ConfigResult(status=<ConfigStatus.CONFIGURED: 'configured'>, config=CourseConfig(base_url='https://gateway.example.com...'You are a helpful teaching assistant. Provide concise, factual answers.', include_course_overview='true'), field=None).status
+E        +  and   <ConfigStatus.MALFORMED: 'malformed'> = <enum 'ConfigStatus'>.MALFORMED
+E        +    where <enum 'ConfigStatus'> = configuration.ConfigStatus
+
+tests/test_configuration.py:150: AssertionError
+_ test_wrong_type_or_out_of_range_optional_values_are_malformed[include_course_overview-None] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fca83dfb4d0>
+optional_field = 'include_course_overview', bad_value = None
+
+    @pytest.mark.parametrize(
+        "optional_field,bad_value",
+        [
+            ("api_key", None),
+            ("api_key", 123),
+            ("max_tokens", True),
+            ("max_tokens", False),
+            ("max_tokens", 0),
+            ("max_tokens", -1),
+            ("max_tokens", 4001),
+            ("max_tokens", 1.5),
+            ("max_tokens", "500"),
+            ("context_text", None),
+            ("context_text", 100),
+            ("context_text", "x" * 4001),
+            ("include_course_overview", 1),
+            ("include_course_overview", 0),
+            ("include_course_overview", "true"),
+            ("include_course_overview", None),
+        ],
+    )
+    def test_wrong_type_or_out_of_range_optional_values_are_malformed(
+        monkeypatch, optional_field, bad_value
+    ):
+        result = resolve(monkeypatch, VALID_SECTION | {optional_field: bad_value})
+    
+>       assert result.status is configuration.ConfigStatus.MALFORMED
+E       AssertionError: assert <ConfigStatus.CONFIGURED: 'configured'> is <ConfigStatus.MALFORMED: 'malformed'>
+E        +  where <ConfigStatus.CONFIGURED: 'configured'> = ConfigResult(status=<ConfigStatus.CONFIGURED: 'configured'>, config=CourseConfig(base_url='https://gateway.example.com...t='You are a helpful teaching assistant. Provide concise, factual answers.', include_course_overview=None), field=None).status
+E        +  and   <ConfigStatus.MALFORMED: 'malformed'> = <enum 'ConfigStatus'>.MALFORMED
+E        +    where <enum 'ConfigStatus'> = configuration.ConfigStatus
+
+tests/test_configuration.py:150: AssertionError
+____________ test_malformed_log_contains_only_course_key_and_field _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fca83df8250>
+caplog = <_pytest.logging.LogCaptureFixture object at 0x7fca83df9890>
+
+    def test_malformed_log_contains_only_course_key_and_field(monkeypatch, caplog):
+        secret_values = [
+            "sk-do-not-log",
+            "private-model-name",
+            "https://secret-gateway.example/v1",
+            "private context",
+        ]
+        section = {
+            "base_url": secret_values[2],
+            "model_name": secret_values[1],
+            "api_key": secret_values[0],
+            "context_text": secret_values[3],
+            "max_tokens": 4001,
+            "unknown_secret": "also-do-not-log",
+        }
+    
+        with caplog.at_level(logging.WARNING, logger=configuration.__name__):
+            result = resolve(monkeypatch, section)
+    
+>       assert result.status is configuration.ConfigStatus.MALFORMED
+E       AssertionError: assert <ConfigStatus.CONFIGURED: 'configured'> is <ConfigStatus.MALFORMED: 'malformed'>
+E        +  where <ConfigStatus.CONFIGURED: 'configured'> = ConfigResult(status=<ConfigStatus.CONFIGURED: 'configured'>, config=CourseConfig(base_url='https://secret-gateway.exam...', api_key='sk-do-not-log', max_tokens=4001, context_text='private context', include_course_overview=True), field=None).status
+E        +  and   <ConfigStatus.MALFORMED: 'malformed'> = <enum 'ConfigStatus'>.MALFORMED
+E        +    where <enum 'ConfigStatus'> = configuration.ConfigStatus
+
+tests/test_configuration.py:192: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_configuration.py::test_empty_and_placeholder_api_keys_are_normalized[your-openai-api-key-here]
+FAILED tests/test_configuration.py::test_missing_or_non_object_section_is_incomplete[root_settings0]
+FAILED tests/test_configuration.py::test_missing_or_non_object_section_is_incomplete[root_settings1]
+FAILED tests/test_configuration.py::test_missing_or_non_object_section_is_incomplete[root_settings2]
+FAILED tests/test_configuration.py::test_missing_or_non_object_section_is_incomplete[root_settings3]
+FAILED tests/test_configuration.py::test_missing_blank_or_non_string_required_values_are_incomplete[None-base_url]
+FAILED tests/test_configuration.py::test_missing_blank_or_non_string_required_values_are_incomplete[None-model_name]
+FAILED tests/test_configuration.py::test_missing_blank_or_non_string_required_values_are_incomplete[-base_url]
+FAILED tests/test_configuration.py::test_missing_blank_or_non_string_required_values_are_incomplete[-model_name]
+FAILED tests/test_configuration.py::test_missing_blank_or_non_string_required_values_are_incomplete[   -base_url]
+FAILED tests/test_configuration.py::test_missing_blank_or_non_string_required_values_are_incomplete[   -model_name]
+FAILED tests/test_configuration.py::test_missing_blank_or_non_string_required_values_are_incomplete[42-base_url]
+FAILED tests/test_configuration.py::test_missing_blank_or_non_string_required_values_are_incomplete[42-model_name]
+FAILED tests/test_configuration.py::test_missing_blank_or_non_string_required_values_are_incomplete[bad_value4-base_url]
+FAILED tests/test_configuration.py::test_missing_blank_or_non_string_required_values_are_incomplete[bad_value4-model_name]
+FAILED tests/test_configuration.py::test_invalid_provider_urls_are_malformed[gateway.example.com/v1]
+FAILED tests/test_configuration.py::test_invalid_provider_urls_are_malformed[ftp://gateway.example.com/v1]
+FAILED tests/test_configuration.py::test_invalid_provider_urls_are_malformed[https:///no-host]
+FAILED tests/test_configuration.py::test_invalid_provider_urls_are_malformed[http://]
+FAILED tests/test_configuration.py::test_invalid_provider_urls_are_malformed[not a URL]
+FAILED tests/test_configuration.py::test_wrong_type_or_out_of_range_optional_values_are_malformed[api_key-None]
+FAILED tests/test_configuration.py::test_wrong_type_or_out_of_range_optional_values_are_malformed[api_key-123]
+FAILED tests/test_configuration.py::test_wrong_type_or_out_of_range_optional_values_are_malformed[max_tokens-True]
+FAILED tests/test_configuration.py::test_wrong_type_or_out_of_range_optional_values_are_malformed[max_tokens-False]
+FAILED tests/test_configuration.py::test_wrong_type_or_out_of_range_optional_values_are_malformed[max_tokens-0]
+FAILED tests/test_configuration.py::test_wrong_type_or_out_of_range_optional_values_are_malformed[max_tokens--1]
+FAILED tests/test_configuration.py::test_wrong_type_or_out_of_range_optional_values_are_malformed[max_tokens-4001]
+FAILED tests/test_configuration.py::test_wrong_type_or_out_of_range_optional_values_are_malformed[max_tokens-1.5]
+FAILED tests/test_configuration.py::test_wrong_type_or_out_of_range_optional_values_are_malformed[max_tokens-500]
+FAILED tests/test_configuration.py::test_wrong_type_or_out_of_range_optional_values_are_malformed[context_text-None]
+FAILED tests/test_configuration.py::test_wrong_type_or_out_of_range_optional_values_are_malformed[context_text-100]
+FAILED tests/test_configuration.py::test_wrong_type_or_out_of_range_optional_values_are_malformed[context_text-bad_value11]
+FAILED tests/test_configuration.py::test_wrong_type_or_out_of_range_optional_values_are_malformed[include_course_overview-1]
+FAILED tests/test_configuration.py::test_wrong_type_or_out_of_range_optional_values_are_malformed[include_course_overview-0]
+FAILED tests/test_configuration.py::test_wrong_type_or_out_of_range_optional_values_are_malformed[include_course_overview-true]
+FAILED tests/test_configuration.py::test_wrong_type_or_out_of_range_optional_values_are_malformed[include_course_overview-None]
+FAILED tests/test_configuration.py::test_malformed_log_contains_only_course_key_and_field
+37 failed, 6 passed in 0.20s
+
+GREEN COMMAND: docker run --rm -v "$PWD:/workspace" -w /workspace python:3.11-slim sh -c 'python -m pip install -e ".[test]" && python -m pytest -q'
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+
+[notice] A new release of pip is available: 24.0 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+............................................                             [100%]
+44 passed in 0.06s
+
+SPEC REGRESSION RED COMMAND: docker run --rm -v "$PWD:/workspace" -w /workspace python:3.11-slim sh -c 'python -m pip install -e ".[test]" && python -m pytest -q tests/test_configuration.py'
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+
+[notice] A new release of pip is available: 24.0 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+...................FFFFFF....................                            [100%]
+=================================== FAILURES ===================================
+_________ test_non_string_required_values_are_malformed[None-base_url] _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fc4d93a9750>
+required_field = 'base_url', bad_value = None
+
+    @pytest.mark.parametrize("required_field", ["base_url", "model_name"])
+    @pytest.mark.parametrize("bad_value", [None, 42, []])
+    def test_non_string_required_values_are_malformed(
+        monkeypatch, required_field, bad_value
+    ):
+        result = resolve(monkeypatch, VALID_SECTION | {required_field: bad_value})
+    
+>       assert result.status is configuration.ConfigStatus.MALFORMED
+E       AssertionError: assert <ConfigStatus.INCOMPLETE: 'incomplete'> is <ConfigStatus.MALFORMED: 'malformed'>
+E        +  where <ConfigStatus.INCOMPLETE: 'incomplete'> = ConfigResult(status=<ConfigStatus.INCOMPLETE: 'incomplete'>, config=None, field='base_url').status
+E        +  and   <ConfigStatus.MALFORMED: 'malformed'> = <enum 'ConfigStatus'>.MALFORMED
+E        +    where <enum 'ConfigStatus'> = configuration.ConfigStatus
+
+tests/test_configuration.py:142: AssertionError
+________ test_non_string_required_values_are_malformed[None-model_name] ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fc4d9433b50>
+required_field = 'model_name', bad_value = None
+
+    @pytest.mark.parametrize("required_field", ["base_url", "model_name"])
+    @pytest.mark.parametrize("bad_value", [None, 42, []])
+    def test_non_string_required_values_are_malformed(
+        monkeypatch, required_field, bad_value
+    ):
+        result = resolve(monkeypatch, VALID_SECTION | {required_field: bad_value})
+    
+>       assert result.status is configuration.ConfigStatus.MALFORMED
+E       AssertionError: assert <ConfigStatus.INCOMPLETE: 'incomplete'> is <ConfigStatus.MALFORMED: 'malformed'>
+E        +  where <ConfigStatus.INCOMPLETE: 'incomplete'> = ConfigResult(status=<ConfigStatus.INCOMPLETE: 'incomplete'>, config=None, field='model_name').status
+E        +  and   <ConfigStatus.MALFORMED: 'malformed'> = <enum 'ConfigStatus'>.MALFORMED
+E        +    where <enum 'ConfigStatus'> = configuration.ConfigStatus
+
+tests/test_configuration.py:142: AssertionError
+__________ test_non_string_required_values_are_malformed[42-base_url] __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fc4d9378110>
+required_field = 'base_url', bad_value = 42
+
+    @pytest.mark.parametrize("required_field", ["base_url", "model_name"])
+    @pytest.mark.parametrize("bad_value", [None, 42, []])
+    def test_non_string_required_values_are_malformed(
+        monkeypatch, required_field, bad_value
+    ):
+        result = resolve(monkeypatch, VALID_SECTION | {required_field: bad_value})
+    
+>       assert result.status is configuration.ConfigStatus.MALFORMED
+E       AssertionError: assert <ConfigStatus.INCOMPLETE: 'incomplete'> is <ConfigStatus.MALFORMED: 'malformed'>
+E        +  where <ConfigStatus.INCOMPLETE: 'incomplete'> = ConfigResult(status=<ConfigStatus.INCOMPLETE: 'incomplete'>, config=None, field='base_url').status
+E        +  and   <ConfigStatus.MALFORMED: 'malformed'> = <enum 'ConfigStatus'>.MALFORMED
+E        +    where <enum 'ConfigStatus'> = configuration.ConfigStatus
+
+tests/test_configuration.py:142: AssertionError
+_________ test_non_string_required_values_are_malformed[42-model_name] _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fc4d936f350>
+required_field = 'model_name', bad_value = 42
+
+    @pytest.mark.parametrize("required_field", ["base_url", "model_name"])
+    @pytest.mark.parametrize("bad_value", [None, 42, []])
+    def test_non_string_required_values_are_malformed(
+        monkeypatch, required_field, bad_value
+    ):
+        result = resolve(monkeypatch, VALID_SECTION | {required_field: bad_value})
+    
+>       assert result.status is configuration.ConfigStatus.MALFORMED
+E       AssertionError: assert <ConfigStatus.INCOMPLETE: 'incomplete'> is <ConfigStatus.MALFORMED: 'malformed'>
+E        +  where <ConfigStatus.INCOMPLETE: 'incomplete'> = ConfigResult(status=<ConfigStatus.INCOMPLETE: 'incomplete'>, config=None, field='model_name').status
+E        +  and   <ConfigStatus.MALFORMED: 'malformed'> = <enum 'ConfigStatus'>.MALFORMED
+E        +    where <enum 'ConfigStatus'> = configuration.ConfigStatus
+
+tests/test_configuration.py:142: AssertionError
+______ test_non_string_required_values_are_malformed[bad_value2-base_url] ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fc4d9391b90>
+required_field = 'base_url', bad_value = []
+
+    @pytest.mark.parametrize("required_field", ["base_url", "model_name"])
+    @pytest.mark.parametrize("bad_value", [None, 42, []])
+    def test_non_string_required_values_are_malformed(
+        monkeypatch, required_field, bad_value
+    ):
+        result = resolve(monkeypatch, VALID_SECTION | {required_field: bad_value})
+    
+>       assert result.status is configuration.ConfigStatus.MALFORMED
+E       AssertionError: assert <ConfigStatus.INCOMPLETE: 'incomplete'> is <ConfigStatus.MALFORMED: 'malformed'>
+E        +  where <ConfigStatus.INCOMPLETE: 'incomplete'> = ConfigResult(status=<ConfigStatus.INCOMPLETE: 'incomplete'>, config=None, field='base_url').status
+E        +  and   <ConfigStatus.MALFORMED: 'malformed'> = <enum 'ConfigStatus'>.MALFORMED
+E        +    where <enum 'ConfigStatus'> = configuration.ConfigStatus
+
+tests/test_configuration.py:142: AssertionError
+_____ test_non_string_required_values_are_malformed[bad_value2-model_name] _____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fc4d9492690>
+required_field = 'model_name', bad_value = []
+
+    @pytest.mark.parametrize("required_field", ["base_url", "model_name"])
+    @pytest.mark.parametrize("bad_value", [None, 42, []])
+    def test_non_string_required_values_are_malformed(
+        monkeypatch, required_field, bad_value
+    ):
+        result = resolve(monkeypatch, VALID_SECTION | {required_field: bad_value})
+    
+>       assert result.status is configuration.ConfigStatus.MALFORMED
+E       AssertionError: assert <ConfigStatus.INCOMPLETE: 'incomplete'> is <ConfigStatus.MALFORMED: 'malformed'>
+E        +  where <ConfigStatus.INCOMPLETE: 'incomplete'> = ConfigResult(status=<ConfigStatus.INCOMPLETE: 'incomplete'>, config=None, field='model_name').status
+E        +  and   <ConfigStatus.MALFORMED: 'malformed'> = <enum 'ConfigStatus'>.MALFORMED
+E        +    where <enum 'ConfigStatus'> = configuration.ConfigStatus
+
+tests/test_configuration.py:142: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_configuration.py::test_non_string_required_values_are_malformed[None-base_url]
+FAILED tests/test_configuration.py::test_non_string_required_values_are_malformed[None-model_name]
+FAILED tests/test_configuration.py::test_non_string_required_values_are_malformed[42-base_url]
+FAILED tests/test_configuration.py::test_non_string_required_values_are_malformed[42-model_name]
+FAILED tests/test_configuration.py::test_non_string_required_values_are_malformed[bad_value2-base_url]
+FAILED tests/test_configuration.py::test_non_string_required_values_are_malformed[bad_value2-model_name]
+6 failed, 39 passed in 0.09s
+
+FINAL GREEN COMMAND: docker run --rm -v "$PWD:/workspace" -w /workspace python:3.11-slim sh -c 'python -m pip install -e ".[test]" && python -m pytest -q'
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+
+[notice] A new release of pip is available: 24.0 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+........FF....................................                           [100%]
+=================================== FAILURES ===================================
+____________ test_missing_required_values_are_incomplete[base_url] _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ff5196bb450>
+required_field = 'base_url'
+
+    @pytest.mark.parametrize("required_field", ["base_url", "model_name"])
+    def test_missing_required_values_are_incomplete(monkeypatch, required_field):
+        section = dict(VALID_SECTION)
+        del section[required_field]
+    
+        result = resolve(monkeypatch, section)
+    
+>       assert result.status is configuration.ConfigStatus.INCOMPLETE
+E       AssertionError: assert <ConfigStatus.MALFORMED: 'malformed'> is <ConfigStatus.INCOMPLETE: 'incomplete'>
+E        +  where <ConfigStatus.MALFORMED: 'malformed'> = ConfigResult(status=<ConfigStatus.MALFORMED: 'malformed'>, config=None, field='base_url').status
+E        +  and   <ConfigStatus.INCOMPLETE: 'incomplete'> = <enum 'ConfigStatus'>.INCOMPLETE
+E        +    where <enum 'ConfigStatus'> = configuration.ConfigStatus
+
+tests/test_configuration.py:101: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  openedx_ai_assistant.configuration:configuration.py:45 Malformed ai_assistant Advanced Setting for course course-v1:Example+Course+2026: field base_url
+___________ test_missing_required_values_are_incomplete[model_name] ____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ff519b7af90>
+required_field = 'model_name'
+
+    @pytest.mark.parametrize("required_field", ["base_url", "model_name"])
+    def test_missing_required_values_are_incomplete(monkeypatch, required_field):
+        section = dict(VALID_SECTION)
+        del section[required_field]
+    
+        result = resolve(monkeypatch, section)
+    
+>       assert result.status is configuration.ConfigStatus.INCOMPLETE
+E       AssertionError: assert <ConfigStatus.MALFORMED: 'malformed'> is <ConfigStatus.INCOMPLETE: 'incomplete'>
+E        +  where <ConfigStatus.MALFORMED: 'malformed'> = ConfigResult(status=<ConfigStatus.MALFORMED: 'malformed'>, config=None, field='model_name').status
+E        +  and   <ConfigStatus.INCOMPLETE: 'incomplete'> = <enum 'ConfigStatus'>.INCOMPLETE
+E        +    where <enum 'ConfigStatus'> = configuration.ConfigStatus
+
+tests/test_configuration.py:101: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  openedx_ai_assistant.configuration:configuration.py:45 Malformed ai_assistant Advanced Setting for course course-v1:Example+Course+2026: field model_name
+=========================== short test summary info ============================
+FAILED tests/test_configuration.py::test_missing_required_values_are_incomplete[base_url]
+FAILED tests/test_configuration.py::test_missing_required_values_are_incomplete[model_name]
+2 failed, 44 passed in 0.07s
+
+FINAL GREEN RETRY COMMAND: docker run --rm -v "$PWD:/workspace" -w /workspace python:3.11-slim sh -c 'python -m pip install -e ".[test]" && python -m pytest -q'
+docker: Error response from daemon: create "/home/bench/src/openedx-ai-assistant: "\"/home/bench/src/openedx-ai-assistant" includes invalid characters for a local volume name, only "[a-zA-Z0-9][a-zA-Z0-9_.-]" are allowed. If you intended to pass a host directory, use absolute path
+
+Run 'docker run --help' for more information
+
+FINAL GREEN RETRY AFTER COMMAND QUOTING ERROR
+COMMAND: docker run --rm -v "$PWD:/workspace" -w /workspace python:3.11-slim sh -c 'python -m pip install -e ".[test]" && python -m pytest -q'
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+
+[notice] A new release of pip is available: 24.0 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+..............................................                           [100%]
+46 passed in 0.05s

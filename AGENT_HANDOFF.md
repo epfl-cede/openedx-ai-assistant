@@ -4,7 +4,7 @@
 
 | Repository | Checkout / HEAD | State |
 | --- | --- | --- |
-| `/home/bench/src/openedx-ai-assistant` | branch `glm/init-implementation`, base `347587b0439c2102dda21ad1444bd49e8e1e2a81`; slice 1 parent `a3f05373b4710346f67b0046a136a0a712f12446` | Slice 1 is contained in the commit at current `HEAD`; working tree clean before commit |
+| `/home/bench/src/openedx-ai-assistant` | branch `glm/init-implementation`, base `347587b0439c2102dda21ad1444bd49e8e1e2a81`; slice 2 parent `5abaaf00cc19a96ac25652864ae909a7f4ff56cb` | Slice 2 is contained in the commit at current `HEAD`; working tree clean before commit |
 | `/home/bench/src/edx-platform` | fixed `EDX_PLATFORM_SHA=83d5f8ad8406100c592860326a9b41d0d1ab5933`, branch `open-release/ulmo-sms.master` | Read-only inspection with `git show`/`git grep`; clean; no checkout or pull performed |
 | `/home/bench/src/chatgpt-xblock` | `35c8aeb45c229c2c10c06c42cb1c9afabe18aa82` (`main`) | Read-only inspection; clean |
 
@@ -12,8 +12,8 @@ Target remote: `git@github.com:epfl-cede/openedx-ai-assistant.git`. Default remo
 
 ## Progress
 
-- **Completed:** setup, reconnaissance, architecture, and slice 1 packaging/plugin discovery: pinned dependencies, entry-point loading, LMS app registration, tab identity, migration package and package-data rules. Slice 1 HEAD is the commit containing this handoff (parent `a3f05373b4710346f67b0046a136a0a712f12446`).
-- **Pending:** implementation slices 2–10 in the exact order below, full verification, adversarial reviews/fixes, final QA, documentation/publication.
+- **Completed:** setup, reconnaissance, architecture, slice 1 packaging/plugin discovery, and slice 2 Advanced Settings validation. `resolve_course_config` now returns immutable configured/incomplete/malformed results through the source-backed `lms.get_course_block` adapter; all defaults, type/range/URL checks, placeholder keys, ignored unknown keys, and redacted malformed-setting logs are covered. Slice 2 HEAD is the commit containing this handoff (parent `5abaaf00cc19a96ac25652864ae909a7f4ff56cb`).
+- **Pending:** implementation slices 3–10 in the exact order below, full verification, adversarial reviews/fixes, final QA, documentation/publication.
 - **Slice 1 tests:** RED `docker run --rm -v "$PWD:/workspace" -w /workspace python:3.11-slim sh -c 'python -m pip install pytest && python -m pytest -q tests/test_packaging.py::test_plugin_entry_points_and_independent_metadata'` → **1 failed** (`pyproject.toml` absent). GREEN `docker run --rm -v "$PWD:/workspace" -w /workspace python:3.11-slim sh -c 'python -m pip install -e ".[test]" && python -m pytest -q tests/test_packaging.py'` → **1 passed, 0 failed, 0 skipped**. Full commands/output: `artifacts/tdd/packaging-and-plugin-discovery.log`.
 
 ### Planned interfaces and seams
@@ -35,8 +35,10 @@ Target remote: `git@github.com:epfl-cede/openedx-ai-assistant.git`. Default remo
 8. Legacy accessible browser conversation
 9. Installation, dependency resolution, and operations
 10. Full verification and release documents
+- **Slice 2 tests:** initial RED using the public Python command in the log → **1 failed** (`configuration.py` absent); schema-matrix RED → **37 failed, 6 passed**; required-type SPEC regression RED → **6 failed, 39 passed**. Final GREEN `docker run --rm -v "$PWD:/workspace" -w /workspace python:3.11-slim sh -c 'python -m pip install -e ".[test]" && python -m pytest -q'` → **46 passed, 0 failed, 0 skipped** (45 configuration tests plus 1 packaging regression). Full output: `artifacts/tdd/advanced-settings-validation.log`.
 - **Fix round:** `0/3`.
-- **Slice 1 findings:** no XBlock dependency/import; installed entry points load the minimal app/tab classes. Native tab inheritance/enablement/link/fragment behavior intentionally remains slice 3; configuration starts in slice 2. Distribution build/install and dependency resolution remain slice 9.
+- **Slice 1 findings:** no XBlock dependency/import; installed entry points load the minimal app/tab classes.
+- **Slice 2 findings:** SPEC section 3 controls wrong-type handling, so non-string required values are malformed while missing/blank required values remain incomplete; the conflicting plan sentence was corrected. Native tab inheritance/enablement/link/fragment behavior intentionally remains slice 3. Distribution build/install and dependency resolution remain slice 9.
 
 ## Pinned integration findings
 
@@ -70,11 +72,11 @@ Paths and line numbers in the first subsections refer to the pinned `edx-platfor
 
 ## Artifacts and limitations
 
-- Artifacts: slice 1 RED/GREEN log at `artifacts/tdd/packaging-and-plugin-discovery.log`; public Python image digest `sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34`.
+- Artifacts: slice 1 RED/GREEN log at `artifacts/tdd/packaging-and-plugin-discovery.log`; slice 2 RED/GREEN log at `artifacts/tdd/advanced-settings-validation.log`; public Python image digest `sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34`.
 - Only Docker Python 3.11 tests ran; no live LMS, migration, distribution build, browser, or real-provider checks ran. Both `codebase-design` and `tdd` skills (including `tests.md`/`mocking.md`) were unavailable; the plan and explicit red→green protocol were applied directly. Host tooling was not used as runtime evidence.
 - Reconnaissance verifies APIs in the pinned source, not behavior in a live Ulmo deployment. Staff interaction with `EnrolledTab` and duplicate persisted-tab behavior must be explicitly designed/tested against SPEC 2.2 rather than inherited blindly.
 - Slice 1 commit was pushed immediately; reference SHAs and clean statuses remain fixed as listed above.
 
 ## Exact next action
 
-Start **slice 2: Advanced-settings validation** exactly as specified in `IMPLEMENTATION_PLAN.md`: create the red test `tests/test_configuration.py::test_course_section_is_validated_without_unit_settings`, preserve its failure under `artifacts/tdd/`, implement only `configuration.py` and the course-block LMS adapter, complete the schema/default/malformed and secret-containment matrix one case at a time, then rerun green, commit/push, and update this handoff. Do not implement native tab behavior before slice 3.
+Start **slice 3: Enabled native tab and safe fragment** exactly as specified in `IMPLEMENTATION_PLAN.md`: create the red test `tests/test_tabs.py::test_enrolled_configured_learner_renders_one_ai_assistant_tab`, preserve its failure under `artifacts/tdd/`, implement only the assigned tab/fragment/public-overview adapters and template shell, then add anonymous/unenrolled/staff/config-disabled/link/duplicate/persisted-tab cases. Rerun the full public-Docker suite green, commit/push, and update this handoff. Do not implement persistence, conversations, providers, or HTTP endpoints before their assigned slices.
