@@ -39,6 +39,45 @@ COURSE_OVERVIEW_DESCRIPTION_CHARS = 500
 COURSE_OVERVIEW_BLOCK_NAME_CHARS = 120
 COURSE_OVERVIEW_SYSTEM_PREFIX = "General information about this course:\n"
 
+# SPEC section 4 question bounds (measured after strip).
+QUESTION_MIN_LENGTH = 1
+QUESTION_MAX_LENGTH = 4000
+INVALID_QUESTION_MESSAGE = (
+    "Please enter a question between 1 and 4000 characters."
+)
+
+# SPEC section 4 stored/provider bounds.
+STORED_MESSAGE_MAX_LENGTH = 16000
+STORED_HISTORY_MAX_MESSAGES = 50
+PROVIDER_HISTORY_MAX_MESSAGES = 20
+
+
+class InvalidQuestionError(Exception):
+    """A question is blank, whitespace-only, or longer than 4000 characters.
+
+    The question is rejected before moderation/completion and before any
+    persistence; it is never truncated or coerced (SPEC section 4).
+    """
+
+    def __init__(self, message=INVALID_QUESTION_MESSAGE):
+        super().__init__(message)
+        self.message = message
+
+
+def validate_question(question):
+    """Return the stripped question, or raise :class:`InvalidQuestionError`.
+
+    Length is measured after strip; blank and whitespace-only input is
+    rejected as too short and oversized input is rejected as too long, never
+    truncated.
+    """
+    if not isinstance(question, str):
+        raise InvalidQuestionError()
+    stripped = question.strip()
+    if not QUESTION_MIN_LENGTH <= len(stripped) <= QUESTION_MAX_LENGTH:
+        raise InvalidQuestionError()
+    return stripped
+
 
 def history(user, course_key):
     """Return the stored conversation messages for ``(user, course_key)``.
@@ -80,6 +119,8 @@ def chat(user, course_key, question, provider=None, configuration=None):
             "chat() requires a validated Configuration for prompt construction"
         )
 
+    question = validate_question(question)
+
     messages = _build_messages(user, course_key, question, configuration)
 
     # Provider phase (no transaction open): moderation before completion.
@@ -88,6 +129,10 @@ def chat(user, course_key, question, provider=None, configuration=None):
         assistant_text = provider.complete(messages)
     except Exception as exc:  # noqa: BLE001 - provider boundary, persist nothing
         raise to_provider_error(exc) from None
+
+    # Truncate the assistant reply deterministically before storage (SPEC
+    # section 4). The user question is already bounded by validate_question.
+    assistant_text = assistant_text[:STORED_MESSAGE_MAX_LENGTH]
 
     # Commit phase: short atomic block that locks the head and appends two
     # strictly-increasing rows. Never spans the provider call.
@@ -112,7 +157,7 @@ def _build_messages(user, course_key, question, configuration):
                 {"role": "system", "content": COURSE_OVERVIEW_SYSTEM_PREFIX + overview}
             )
 
-    messages.extend(history(user, course_key))
+    messages.extend(history(user, course_key)[-PROVIDER_HISTORY_MAX_MESSAGES:])
     messages.append({"role": "user", "content": question})
     return messages
 
@@ -252,8 +297,26 @@ def _append_turn(user, course_key, question, assistant_text):
                 )
                 conversation.next_seq = seq + 2
                 conversation.save(update_fields=["next_seq"])
+                _trim_history(user, course_key)
             return
         except IntegrityError:
             # Unique head-row race on first write; retry once.
             continue
     raise RuntimeError("could not persist the conversation turn")
+
+
+def _trim_history(user, course_key):
+    """Drop all but the last ``STORED_HISTORY_MAX_MESSAGES`` stored messages.
+
+    Called inside the commit-phase lock right after a successful turn, so the
+    storage invariant (a ``(user, course_key)`` never exceeds 50 rows) holds
+    even under serialized concurrent appends.
+    """
+    keep = list(
+        ConversationMessage.objects.filter(user=user, course_key=course_key)
+        .order_by("-seq")
+        .values_list("seq", flat=True)[:STORED_HISTORY_MAX_MESSAGES]
+    )
+    ConversationMessage.objects.filter(
+        user=user, course_key=course_key
+    ).exclude(seq__in=keep).delete()
