@@ -24,7 +24,7 @@ from __future__ import annotations
 import json
 
 from django.http import Http404, JsonResponse
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
 from opaque_keys.edx.keys import CourseKey
 
 from openedx_ai_assistant import access
@@ -37,6 +37,7 @@ from openedx_ai_assistant.conversations import (
     INVALID_QUESTION_MESSAGE,
     InvalidQuestionError,
     chat,
+    history as conversation_history,
     validate_question,
 )
 from openedx_ai_assistant.providers import (
@@ -53,7 +54,7 @@ NOT_CONFIGURED_MESSAGE = "The AI assistant is not configured for this course."
 CONFIGURATION_ERROR_MESSAGE = "The AI assistant is not available for this course."
 INVALID_JSON_MESSAGE = "Invalid JSON body."
 
-__all__ = ["ask"]
+__all__ = ["ask", "history"]
 
 
 def _course_key_or_404(course_key_string):
@@ -62,6 +63,23 @@ def _course_key_or_404(course_key_string):
         return CourseKey.from_string(course_key_string)
     except Exception:  # noqa: BLE001 - invalid URL key is simply not found
         raise Http404() from None
+
+
+@require_GET
+def history(request, course_key_string):
+    """Return the stored server-side conversation for the URL course key.
+
+    The course key comes only from the URL; the request body (if any) is
+    deliberately ignored, so browser-supplied history can never reach this
+    endpoint. Authorization is still mandatory for the read-only GET, and
+    unauthorized users receive a plain 404 (SPEC section 2 / plan section 5).
+    """
+    course_key = _course_key_or_404(course_key_string)
+    access.authorize(request.user, course_key)
+
+    return JsonResponse(
+        {"messages": conversation_history(request.user, course_key)}
+    )
 
 
 @require_POST

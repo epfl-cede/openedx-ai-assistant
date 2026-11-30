@@ -14,5 +14,6 @@ from openedx_ai_assistant import views
 app_name = "openedx_ai_assistant"
 
 urlpatterns = [
+    path("history/", views.history, name="history"),
     path("ask/", views.ask, name="ask"),
 ]

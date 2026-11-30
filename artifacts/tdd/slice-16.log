@@ -1,0 +1,209 @@
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+
+[notice] A new release of pip is available: 24.0 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+...FFFFFFF                                                               [100%]
+=================================== FAILURES ===================================
+_____________ test_history_enrolled_learner_returns_server_history _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f41973349d0>
+learner = <User: learner>
+course_key = CourseLocator('Test', 'Course', '2024', None, None)
+
+    @pytest.mark.django_db
+    def test_history_enrolled_learner_returns_server_history(
+        monkeypatch, learner, course_key
+    ):
+        _install_lms(monkeypatch, enrolled=(course_key,))
+        ConversationMessage.objects.create(
+            user=learner, course_key=course_key, seq=2, role="assistant", content="second"
+        )
+        ConversationMessage.objects.create(
+            user=learner, course_key=course_key, seq=1, role="user", content="first"
+        )
+        client = Client()
+        client.force_login(learner)
+    
+        response = _get(client, str(course_key))
+    
+>       assert response.status_code == 200
+E       assert 404 == 200
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+
+tests/test_history.py:150: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Not Found: /courses/course-v1:Test+Course+2024/ai_assistant/history/
+________________ test_history_staff_succeeds_without_enrollment ________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f41971cd950>
+staff_user = <User: staff>
+course_key = CourseLocator('Test', 'Course', '2024', None, None)
+
+    @pytest.mark.django_db
+    def test_history_staff_succeeds_without_enrollment(
+        monkeypatch, staff_user, course_key
+    ):
+        _install_lms(monkeypatch, staff=(course_key,))
+        ConversationMessage.objects.create(
+            user=staff_user, course_key=course_key, seq=1, role="user", content="hello"
+        )
+        client = Client()
+        client.force_login(staff_user)
+    
+        response = _get(client, str(course_key))
+    
+>       assert response.status_code == 200
+E       assert 404 == 200
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+
+tests/test_history.py:172: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Not Found: /courses/course-v1:Test+Course+2024/ai_assistant/history/
+_____________ test_history_new_conversation_returns_empty_messages _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4197271450>
+learner = <User: learner>
+course_key = CourseLocator('Test', 'Course', '2024', None, None)
+
+    @pytest.mark.django_db
+    def test_history_new_conversation_returns_empty_messages(
+        monkeypatch, learner, course_key
+    ):
+        _install_lms(monkeypatch, enrolled=(course_key,))
+        client = Client()
+        client.force_login(learner)
+    
+        response = _get(client, str(course_key))
+    
+>       assert response.status_code == 200
+E       assert 404 == 200
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+
+tests/test_history.py:186: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Not Found: /courses/course-v1:Test+Course+2024/ai_assistant/history/
+________________ test_history_never_returns_other_user_messages ________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f419732bf90>
+learner = <User: learner>, other_learner = <User: other-learner>
+course_key = CourseLocator('Test', 'Course', '2024', None, None)
+
+    @pytest.mark.django_db
+    def test_history_never_returns_other_user_messages(
+        monkeypatch, learner, other_learner, course_key
+    ):
+        _install_lms(monkeypatch, enrolled=(course_key,))
+        ConversationMessage.objects.create(
+            user=learner, course_key=course_key, seq=1, role="user", content="learner msg"
+        )
+        ConversationMessage.objects.create(
+            user=other_learner,
+            course_key=course_key,
+            seq=1,
+            role="user",
+            content="other learner secret",
+        )
+    
+        learner_client = Client()
+        learner_client.force_login(learner)
+        other_client = Client()
+        other_client.force_login(other_learner)
+    
+        learner_response = _get(learner_client, str(course_key))
+        other_response = _get(other_client, str(course_key))
+    
+>       assert learner_response.status_code == 200
+E       assert 404 == 200
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+
+tests/test_history.py:217: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Not Found: /courses/course-v1:Test+Course+2024/ai_assistant/history/
+WARNING  django.request:log.py:293 Not Found: /courses/course-v1:Test+Course+2024/ai_assistant/history/
+___________________ test_history_never_leaks_across_courses ____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4197270ed0>
+learner = <User: learner>
+course_key = CourseLocator('Test', 'Course', '2024', None, None)
+other_course_key = CourseLocator('Other', 'Course', '2024', None, None)
+
+    @pytest.mark.django_db
+    def test_history_never_leaks_across_courses(
+        monkeypatch, learner, course_key, other_course_key
+    ):
+        _install_lms(monkeypatch, enrolled=(course_key, other_course_key))
+        ConversationMessage.objects.create(
+            user=learner, course_key=course_key, seq=1, role="user", content="course A msg"
+        )
+        ConversationMessage.objects.create(
+            user=learner,
+            course_key=other_course_key,
+            seq=1,
+            role="user",
+            content="course B msg",
+        )
+        client = Client()
+        client.force_login(learner)
+    
+        course_a_response = _get(client, str(course_key))
+        course_b_response = _get(client, str(other_course_key))
+    
+>       assert course_a_response.status_code == 200
+E       assert 404 == 200
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+
+tests/test_history.py:251: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Not Found: /courses/course-v1:Test+Course+2024/ai_assistant/history/
+WARNING  django.request:log.py:293 Not Found: /courses/course-v1:Other+Course+2024/ai_assistant/history/
+___________________ test_history_get_requires_no_csrf_token ____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4197261890>
+learner = <User: learner>
+course_key = CourseLocator('Test', 'Course', '2024', None, None)
+
+    @pytest.mark.django_db
+    def test_history_get_requires_no_csrf_token(monkeypatch, learner, course_key):
+        _install_lms(monkeypatch, enrolled=(course_key,))
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(learner)
+    
+        response = _get(client, str(course_key))
+    
+>       assert response.status_code == 200
+E       assert 404 == 200
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+
+tests/test_history.py:275: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Not Found: /courses/course-v1:Test+Course+2024/ai_assistant/history/
+___________________ test_history_non_get_method_returns_405 ____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4198df4990>
+learner = <User: learner>
+course_key = CourseLocator('Test', 'Course', '2024', None, None)
+
+    @pytest.mark.django_db
+    def test_history_non_get_method_returns_405(monkeypatch, learner, course_key):
+        _install_lms(monkeypatch, enrolled=(course_key,))
+        client = Client()
+        client.force_login(learner)
+    
+        response = client.post(f"/courses/{course_key}/ai_assistant/history/")
+    
+>       assert response.status_code == 405
+E       assert 404 == 405
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+
+tests/test_history.py:287: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Not Found: /courses/course-v1:Test+Course+2024/ai_assistant/history/
+=========================== short test summary info ============================
+FAILED tests/test_history.py::test_history_enrolled_learner_returns_server_history
+FAILED tests/test_history.py::test_history_staff_succeeds_without_enrollment
+FAILED tests/test_history.py::test_history_new_conversation_returns_empty_messages
+FAILED tests/test_history.py::test_history_never_returns_other_user_messages
+FAILED tests/test_history.py::test_history_never_leaks_across_courses - asser...
+FAILED tests/test_history.py::test_history_get_requires_no_csrf_token - asser...
+FAILED tests/test_history.py::test_history_non_get_method_returns_405 - asser...
+7 failed, 3 passed in 1.12s
