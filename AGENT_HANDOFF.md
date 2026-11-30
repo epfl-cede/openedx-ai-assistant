@@ -3,7 +3,7 @@
 ## State
 - Checkout: `/home/bench/src/openedx-ai-assistant` (origin `git@github.com:epfl-cede/openedx-ai-assistant.git`)
 - Host: `staging-bench-claude`; branch: `claude/init-implementation` (created from BASE_SHA, no worktrees)
-- HEAD: slice-17 commit `8598f2c` (+ this handoff commit); check `git log --oneline -1`
+- HEAD: slice-18 commit `9a966d4` (+ this handoff commit); check `git log --oneline -1`
 - BASE_SHA: `347587b0439c2102dda21ad1444bd49e8e1e2a81` (master; PROMPT.md + SPEC.md committed, tree clean)
 - EDX_PLATFORM_SHA: `83d5f8ad8406100c592860326a9b41d0d1ab5933`, branch `open-release/ulmo-sms.master`, status_clean: true. Read via `git -C ~/src/edx-platform show <SHA>:<path>`.
 - chatgpt-xblock HEAD: `35c8aeb45c229c2c10c06c42cb1c9afabe18aa82` (branch `main`), status_clean: true
@@ -47,18 +47,19 @@
 - Completed: 15 browser-chat-ui (`scripts/test.sh`: python stage 346 passed, DOM stage 20 passed; 0 failed, 0 skipped; `static/openedx_ai_assistant/assistant.{js,css}` (history/empty state, ask, one request at a time, 75 s fetch timeout, failure restores the question and drops the unsent bubble, Enter/Shift+Enter, user text as text), `scripts/test.sh` stage 4 (Playwright image pinned by digest, `dom` extra), `tests/dom/{conftest,test_chat_ui}.py` (20 cases, `page.route` harness over the real fragment + static files); red/mutation/green in `artifacts/tdd/browser-chat-ui.log`; notes in plan "Slice 15 implementation notes")
 - Completed: 16 browser-reset-sanitize-legacy (`scripts/test.sh`: python stage 346 passed, DOM stage 44 passed; 0 failed, 0 skipped; `assistant.js` reset (New conversation enabled only with a conversation, confirm/cancel with focus handling, CSRF POST, one request at a time, failure keeps history), `assistant.css` toolbar/confirm; `tests/dom/{test_reset,test_sanitization,test_legacy_requirejs,test_layout}.py` (24 cases), harness: reset route, `extra_files`, console errors; RequireJS 2.3.7 npm tarball pinned by sha256 (cached `.cache/requirejs/`), baseline `RequireJS-namespace-undefine.js` exported + `/baseline` mounted in the DOM stage; screenshot `artifacts/ai-assistant.png`; red/mutation/green in `artifacts/tdd/browser-reset-sanitize-legacy.log`; notes in plan "Slice 16 implementation notes")
 - Completed: 17 dist-install-independence (`scripts/test.sh`: python stage 346 passed, dist stage 100 passed for the wheel and 100 for the sdist (32 install cases + 68 configuration tests each), DOM stage 44 passed; 0 failed, 0 skipped; `MANIFEST.in`, `scripts/test.sh` `run_dist_suite` (clean `git ls-files` export -> `python -m build`; fresh container per artifact mounting only `dist/`, `tests/install/`, `tests/test_configuration.py`), `tests/install/test_installed_distribution.py`; logs `artifacts/test/dist.log`, `dist-{wheel,sdist}-junit.xml`; red/mutation/green in `artifacts/tdd/dist-install-independence.log`; notes in plan "Slice 17 implementation notes")
-- Pending (in order): 18 operator-docs
+- Completed: 18 operator-docs (`scripts/test.sh`: python stage 361 passed, dist stage 100 + 100 passed, DOM stage 44 passed; 0 failed, 0 skipped; `README.md` (operator docs), `tests/test_readme.py` (15 cases: README JSON parsed by `parse_assistant_settings`, openai upgrade vs `pyproject.toml`, install/migrate/collectstatic/restart, rollback, `ENABLE_OTHER_COURSE_SETTINGS`, tab visibility, limits, DEBUG-logging note, manual real-LMS checks, no XBlock install line, no MFE rebuild); red/green/mutation in `artifacts/tdd/operator-docs.log`; notes in plan "Slice 18 implementation notes")
+- Pending: none (all 18 slices done)
 - Fix round: 0/3
 
 ## Logs / artifacts
 - `artifacts/recon.md` (step 1 reconnaissance)
 - `artifacts/tdd/<slice>.log` (red/green per slice); `artifacts/ai-assistant.png` (DOM screenshot, rewritten by every DOM run); `artifacts/test/python.log`, `python-junit.xml`, `dom.log`, `dom-junit.xml` (last `scripts/test.sh` run)
-- Push: slice 17 (`8598f2c`) pushed first try with the workaround below. Slice 16 (`bf4839a`) pushed first try with the workaround below; slices 11-15 pushed with the same workaround (see below). Slice 10 commits pushed to origin/claude/init-implementation (see `git log`); failures: 0 final. Slice 10: two `git push` attempts hung on the ssh-agent socket (`SSH_AUTH_SOCK`); works with `SSH_AUTH_SOCK= GIT_SSH_COMMAND="ssh -o BatchMode=yes -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519" git push -u origin claude/init-implementation`.
+- Push: slice 18 (`9a966d4`) pushed first try with the workaround below. Slice 17 (`8598f2c`) pushed first try with the workaround below. Slice 16 (`bf4839a`) pushed first try with the workaround below; slices 11-15 pushed with the same workaround (see below). Slice 10 commits pushed to origin/claude/init-implementation (see `git log`); failures: 0 final. Slice 10: two `git push` attempts hung on the ssh-agent socket (`SSH_AUTH_SOCK`); works with `SSH_AUTH_SOCK= GIT_SSH_COMMAND="ssh -o BatchMode=yes -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519" git push -u origin claude/init-implementation`.
 - No git identity is configured on this VM; commit with `git -c user.name=cede-bench-claude -c user.email=cede-bench-claude commit ...` (do not change git config).
 
 ## Known limitations
 - Real-LMS integration is not runnable here (manual post-deploy check).
-- DEBUG-level `openai`/`httpcore` logging names the gateway URL and payloads (operator-controlled; INFO is clean; README note due in slice 18).
+- DEBUG-level `openai`/`httpcore` logging names the gateway URL and payloads (operator-controlled; INFO is clean; documented in README "Logging").
 
 ## Next action
-step 3: implement slice 18 operator-docs (`tests/test_readme.py`: README Advanced Settings JSON parses via `parse_assistant_settings`; README states openai upgrade, migrations, rollback, `ENABLE_OTHER_COURSE_SETTINGS`, no XBlock/MFE requirement, manual real-LMS checks, DEBUG-logging note; no XBlock install instruction; `README.md`)
+step 4: verification subagent runs `scripts/test.sh` (full matrix, SPEC sections 8-9), writes `TEST_RESULTS.md` (incl. the README manual real-LMS checks as not run), updates this handoff.
