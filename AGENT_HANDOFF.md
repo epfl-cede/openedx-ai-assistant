@@ -3,7 +3,7 @@
 ## State
 - Checkout: `/home/bench/src/openedx-ai-assistant` (origin `git@github.com:epfl-cede/openedx-ai-assistant.git`)
 - Host: `staging-bench-claude`; branch: `claude/init-implementation` (created from BASE_SHA, no worktrees)
-- HEAD: slice-18 commit `9a966d4` (+ this handoff commit); check `git log --oneline -1`
+- HEAD: step-4 verification commit (tested HEAD `99bb48e`); check `git log --oneline -1`
 - BASE_SHA: `347587b0439c2102dda21ad1444bd49e8e1e2a81` (master; PROMPT.md + SPEC.md committed, tree clean)
 - EDX_PLATFORM_SHA: `83d5f8ad8406100c592860326a9b41d0d1ab5933`, branch `open-release/ulmo-sms.master`, status_clean: true. Read via `git -C ~/src/edx-platform show <SHA>:<path>`.
 - chatgpt-xblock HEAD: `35c8aeb45c229c2c10c06c42cb1c9afabe18aa82` (branch `main`), status_clean: true
@@ -50,10 +50,11 @@
 - Completed: 18 operator-docs (`scripts/test.sh`: python stage 361 passed, dist stage 100 + 100 passed, DOM stage 44 passed; 0 failed, 0 skipped; `README.md` (operator docs), `tests/test_readme.py` (15 cases: README JSON parsed by `parse_assistant_settings`, openai upgrade vs `pyproject.toml`, install/migrate/collectstatic/restart, rollback, `ENABLE_OTHER_COURSE_SETTINGS`, tab visibility, limits, DEBUG-logging note, manual real-LMS checks, no XBlock install line, no MFE rebuild); red/green/mutation in `artifacts/tdd/operator-docs.log`; notes in plan "Slice 18 implementation notes")
 - Pending: none (all 18 slices done)
 - Fix round: 0/3
+- Step 4 verification (initial) on `99bb48e`: GREEN. `scripts/test.sh` exit 0: python 361, wheel 100, sdist 100, DOM 44 passed; 0 failed, 0 skipped. Details in `TEST_RESULTS.md`. Reference checkouts clean, HEADs unchanged.
 
 ## Logs / artifacts
 - `artifacts/recon.md` (step 1 reconnaissance)
-- `artifacts/tdd/<slice>.log` (red/green per slice); `artifacts/ai-assistant.png` (DOM screenshot, rewritten by every DOM run); `artifacts/test/python.log`, `python-junit.xml`, `dom.log`, `dom-junit.xml` (last `scripts/test.sh` run)
+- `artifacts/tdd/<slice>.log` (red/green per slice); `artifacts/ai-assistant.png` (DOM screenshot, rewritten by every DOM run); `artifacts/test/python.log`, `python-junit.xml`, `dom.log`, `dom-junit.xml`, `dist.log`, `dist-{wheel,sdist}-junit.xml`, `python-deps.txt` (last `scripts/test.sh` run); `TEST_RESULTS.md`
 - Push: slice 18 (`9a966d4`) pushed first try with the workaround below. Slice 17 (`8598f2c`) pushed first try with the workaround below. Slice 16 (`bf4839a`) pushed first try with the workaround below; slices 11-15 pushed with the same workaround (see below). Slice 10 commits pushed to origin/claude/init-implementation (see `git log`); failures: 0 final. Slice 10: two `git push` attempts hung on the ssh-agent socket (`SSH_AUTH_SOCK`); works with `SSH_AUTH_SOCK= GIT_SSH_COMMAND="ssh -o BatchMode=yes -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519" git push -u origin claude/init-implementation`.
 - No git identity is configured on this VM; commit with `git -c user.name=cede-bench-claude -c user.email=cede-bench-claude commit ...` (do not change git config).
 
@@ -62,4 +63,4 @@
 - DEBUG-level `openai`/`httpcore` logging names the gateway URL and payloads (operator-controlled; INFO is clean; documented in README "Logging").
 
 ## Next action
-step 4: verification subagent runs `scripts/test.sh` (full matrix, SPEC sections 8-9), writes `TEST_RESULTS.md` (incl. the README manual real-LMS checks as not run), updates this handoff.
+step 5: review round 1 (standards + spec reviewers in parallel -> `artifacts/review/{standards,spec}-round-1.md`).
