@@ -6,7 +6,7 @@ Cross-subagent state file for the autonomous `openedx-ai-assistant` run.
 
 - Checkout path: `/home/bench/src/openedx-ai-assistant`
 - Branch: `deepseek/init-implementation`
-- HEAD: `407c63f` (slice 7 history green)
+- HEAD: `8405c8c` (slice 8 provider client green)
 - Remote: `git@github.com:epfl-cede/openedx-ai-assistant.git`
 - Hostname: `staging-bench-deepseek`
 
@@ -24,8 +24,8 @@ Cross-subagent state file for the autonomous `openedx-ai-assistant` run.
 
 ## Slices (from IMPLEMENTATION_PLAN.md §6)
 
-- Completed: 1 (packaging: 10/10 tests green; red evidence `artifacts/tdd/slice-01.log`), 2 (lms seam: 15/15 tests green; red evidence `artifacts/tdd/slice-02.log`), 3 (config: 37/37 tests green; red evidence `artifacts/tdd/slice-03.log`), 4 (tab attrs + entry-point discovery: 55/55 tests green; red evidence `artifacts/tdd/slice-04.log`), 5 (tab enablement matrix: 71/71 tests green; red evidence `artifacts/tdd/slice-05.log`), 6 (persistence: 78/78 tests green; red evidence `artifacts/tdd/slice-06.log`), 7 (conversation history: 80/80 tests green; red evidence `artifacts/tdd/slice-07.log`).
-- Pending: 8..28 (provider client → chat happy path → failure → moderation → prompt → limits → concurrency → ask → history → reset → isolation → page fragment → DOM render → DOM ask → DOM reset → legacy smoke → wheel/sdist → independence scan → deps → security → docs).
+- Completed: 1 (packaging: 10/10 tests green; red evidence `artifacts/tdd/slice-01.log`), 2 (lms seam: 15/15 tests green; red evidence `artifacts/tdd/slice-02.log`), 3 (config: 37/37 tests green; red evidence `artifacts/tdd/slice-03.log`), 4 (tab attrs + entry-point discovery: 55/55 tests green; red evidence `artifacts/tdd/slice-04.log`), 5 (tab enablement matrix: 71/71 tests green; red evidence `artifacts/tdd/slice-05.log`), 6 (persistence: 78/78 tests green; red evidence `artifacts/tdd/slice-06.log`), 7 (conversation history: 80/80 tests green; red evidence `artifacts/tdd/slice-07.log`), 8 (provider client: 90/90 tests green; red evidence `artifacts/tdd/slice-08.log`).
+- Pending: 9..28 (chat happy path → failure → moderation → prompt → limits → concurrency → ask → history → reset → isolation → page fragment → DOM render → DOM ask → DOM reset → legacy smoke → wheel/sdist → independence scan → deps → security → docs).
 
 ## Interfaces / seams summary
 
@@ -49,6 +49,7 @@ Cross-subagent state file for the autonomous `openedx-ai-assistant` run.
 - `artifacts/tdd/slice-05.log`: slice 5 red evidence (`AIAssistantTab.is_enabled` inherited the always-True fake; 14 matrix cases failed). Slice 5 green: 71 passed via `scripts/test.sh`.
 - `artifacts/tdd/slice-06.log`: slice 6 red evidence (`ModuleNotFoundError: openedx_ai_assistant.models`). Slice 6 green: 78 passed via `scripts/test.sh`. Adds `pytest-django>=4.11` (test extra) + `DJANGO_SETTINGS_MODULE` ini option; test settings now also install `django.contrib.contenttypes`/`auth` for the user FK.
 - `artifacts/tdd/slice-07.log`: slice 7 red evidence (`ModuleNotFoundError: openedx_ai_assistant.conversations`). Slice 7 green: 80 passed via `scripts/test.sh`.
+- `artifacts/tdd/slice-08.log`: slice 8 red evidence (`ModuleNotFoundError: openedx_ai_assistant.providers`). Slice 8 green: 90 passed via `scripts/test.sh`. `providers.AssistantProvider` builds `openai.OpenAI(base_url, api_key or "EMPTY", timeout=30, max_retries=0)`; `complete()` forwards `model`/`messages`/`max_tokens`. No network (fake + real SDK construction only).
 
 ## Known limitations
 
@@ -56,4 +57,4 @@ Cross-subagent state file for the autonomous `openedx-ai-assistant` run.
 
 ## Next action
 
-Implementation slice 8 (PROMPT.md step 3): real OpenAI adapter is configured with the right URL/model/empty-key/timeout(30)/`max_retries=0`/`max_tokens`, observable via SDK config (no network).
+Implementation slice 9 (PROMPT.md step 3): `chat` happy path with a fake provider — moderation runs before completion, success persists exactly the user + assistant messages, and returns the assistant text.
