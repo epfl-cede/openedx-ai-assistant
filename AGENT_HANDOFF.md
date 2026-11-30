@@ -4,7 +4,7 @@
 
 | Repository | Checkout / HEAD | State |
 | --- | --- | --- |
-| `/home/bench/src/openedx-ai-assistant` | branch `glm/init-implementation` (from hostname `staging-bench-glm`), base/HEAD at branch creation `347587b0439c2102dda21ad1444bd49e8e1e2a81` (`master`) | Only this handoff added during reconnaissance; no worktree or clone |
+| `/home/bench/src/openedx-ai-assistant` | branch `glm/init-implementation`, current HEAD before architecture commit `67bd7b6eca16b30f690a0f04d362025dd2ef3599`; base `347587b0439c2102dda21ad1444bd49e8e1e2a81` | Reconnaissance handoff committed; no prior plan or partial failed-run artifact existed; no worktree or clone |
 | `/home/bench/src/edx-platform` | fixed `EDX_PLATFORM_SHA=83d5f8ad8406100c592860326a9b41d0d1ab5933`, branch `open-release/ulmo-sms.master` | Read-only inspection with `git show`/`git grep`; clean; no checkout or pull performed |
 | `/home/bench/src/chatgpt-xblock` | `35c8aeb45c229c2c10c06c42cb1c9afabe18aa82` (`main`) | Read-only inspection; clean |
 
@@ -12,10 +12,30 @@ Target remote: `git@github.com:epfl-cede/openedx-ai-assistant.git`. Default remo
 
 ## Progress
 
-- **Completed:** setup validation and reconnaissance (PROMPT steps 2.1–2.6); no inspectable baseline implementation existed beyond `README.md`, `SPEC.md`, and `PROMPT.md`.
-- **Pending:** architecture/plan, implementation slices (slice 1 package/shell, slice 2 tabs/backend, slice 3 frontend/aggregation), adversarial review and required fixes, final QA, documentation/publication.
+- **Completed:** setup validation and reconnaissance; architecture and `IMPLEMENTATION_PLAN.md` with concrete interfaces, source-pinned LMS adapters, schema, concurrency, security, operations, full requirements mapping, and vertical TDD evidence targets.
+- **Pending:** implementation slices 1–10 in the exact order below, full verification, adversarial reviews/fixes, final QA, documentation/publication.
+
+### Planned interfaces and seams
+
+- `configuration.resolve_course_config(course_key)` returns explicit configured/incomplete/malformed results and owns all Advanced Settings validation.
+- `lms.py` exclusively wraps `EnrolledTab`, `TabFragmentViewMixin`, `get_course_with_access`, modulestore `get_course`, `CourseOverview`, course-key fields, fragments/templates/static assets, and plugin URL constants at the pinned source pointers below.
+- `conversations.get_history/ask/reset` owns bounded history/provider payload and reset generations; success appends a pair under a short row lock after the provider call, reset increments the generation, and no lock crosses the provider boundary.
+- `providers.OpenAIProvider.moderate/complete` is the only SDK boundary; views are thin authorized course-scoped JSON adapters and the browser receives only same-course URLs and safe history.
+
+### Ordered slices
+
+1. Packaging and plugin discovery
+2. Advanced-settings validation
+3. Enabled native tab and safe fragment
+4. Isolated persistent history and reset
+5. Moderated successful multi-turn ask
+6. Real OpenAI SDK guardrails and safe failures
+7. Authorized course-scoped HTTP API
+8. Legacy accessible browser conversation
+9. Installation, dependency resolution, and operations
+10. Full verification and release documents
 - **Fix round:** `0/3`.
-- **Slice 1 findings:** implement marketing per current `SPEC.md` only. No pre-existing handoff or implementation decisions to preserve.
+- **Slice 1 findings:** packaging and plugin discovery per `IMPLEMENTATION_PLAN.md` only; no pre-existing implementation decisions to preserve.
 
 ## Pinned integration findings
 
@@ -49,11 +69,11 @@ Paths and line numbers in the first subsections refer to the pinned `edx-platfor
 
 ## Artifacts and limitations
 
-- Artifact: this `AGENT_HANDOFF.md` only; no implementation code, tests, build outputs, logs, or review report yet.
-- No LMS process, dependency installation, migration, JavaScript build, or tests were run during reconnaissance. Host Python is 3.13.5; this is not evidence of a matching Open edX runtime.
+- Artifacts: `AGENT_HANDOFF.md`, `IMPLEMENTATION_PLAN.md`; no implementation code, tests, build outputs, logs, or review report yet.
+- No LMS process, dependency installation, migration, JavaScript build, or tests were run. The `codebase-design` skill required by PROMPT 2.8 is unavailable, so the plan directly applies SPEC's smallest-deep-module/best-locality rule; no architecture scope was expanded. Host Python is 3.13.5; this is not evidence of a matching Open edX runtime.
 - Reconnaissance verifies APIs in the pinned source, not behavior in a live Ulmo deployment. Staff interaction with `EnrolledTab` and duplicate persisted-tab behavior must be explicitly designed/tested against SPEC 2.2 rather than inherited blindly.
-- Branch-local handoff commit and push are pending this file's creation. Reference SHAs remain fixed as listed above.
+- Reconnaissance handoff was committed and pushed; architecture commit and push are pending at this writing. Reference SHAs remain fixed as listed above.
 
 ## Exact next action
 
-Run **architecture/plan** (PROMPT 3.1 step 2): inspect `SPEC.md` for conflicts and produce `IMPLEMENTATION_PLAN.md` with concrete files/APIs, compatibility notes, persistent schema, message/aggregation algorithms, prompt/merkle formatting, security controls, bounded implementation slices, and unit/integration/negative/E2E test coverage. Include an architecture self-review and required fixes before any implementation code.
+Start **slice 1: Packaging and plugin discovery** exactly as specified in `IMPLEMENTATION_PLAN.md`: create the red test `tests/test_packaging.py::test_plugin_entry_points_and_independent_metadata`, retain its failure in `artifacts/tdd/packaging-and-plugin-discovery.log`, implement only the minimal green package registration, run the same test green, commit/push, and update this handoff with the resulting HEAD and next slice. Do not begin feature configuration before this slice is green.
