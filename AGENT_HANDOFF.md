@@ -46,7 +46,7 @@
 ## Logs / artifacts
 - `artifacts/recon.md` (step 1 reconnaissance)
 - `artifacts/tdd/<slice>.log` (red/green per slice); `artifacts/test/python.log`, `python-junit.xml` (last `scripts/test.sh` run)
-- Push: slice 10 commit pushed to origin/claude/init-implementation (see `git log`); failures: 0
+- Push: slice 10 commits pushed to origin/claude/init-implementation (see `git log`); failures: 0 final. Slice 10: two `git push` attempts hung on the ssh-agent socket (`SSH_AUTH_SOCK`); works with `SSH_AUTH_SOCK= GIT_SSH_COMMAND="ssh -o BatchMode=yes -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519" git push -u origin claude/init-implementation`.
 - No git identity is configured on this VM; commit with `git -c user.name=cede-bench-claude -c user.email=cede-bench-claude commit ...` (do not change git config).
 
 ## Known limitations
