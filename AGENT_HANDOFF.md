@@ -6,7 +6,7 @@ Cross-subagent state file for the autonomous `openedx-ai-assistant` run.
 
 - Checkout path: `/home/bench/src/openedx-ai-assistant`
 - Branch: `deepseek/init-implementation`
-- HEAD: `9d42a42` (slice 1 packaging green)
+- HEAD: `4e4f49b` (slice 2 lms seam green)
 - Remote: `git@github.com:epfl-cede/openedx-ai-assistant.git`
 - Hostname: `staging-bench-deepseek`
 
@@ -24,8 +24,8 @@ Cross-subagent state file for the autonomous `openedx-ai-assistant` run.
 
 ## Slices (from IMPLEMENTATION_PLAN.md §6)
 
-- Completed: 1 (packaging: 10/10 tests green; red evidence `artifacts/tdd/slice-01.log`).
-- Pending: 2..28 (lms seam → config → tab attrs → tab enablement → models → history → provider client → chat happy path → failure → moderation → prompt → limits → concurrency → ask → history → reset → isolation → page fragment → DOM render → DOM ask → DOM reset → legacy smoke → wheel/sdist → independence scan → deps → security → docs).
+- Completed: 1 (packaging: 10/10 tests green; red evidence `artifacts/tdd/slice-01.log`), 2 (lms seam: 15/15 tests green; red evidence `artifacts/tdd/slice-02.log`).
+- Pending: 3..28 (config → tab attrs → tab enablement → models → history → provider client → chat happy path → failure → moderation → prompt → limits → concurrency → ask → history → reset → isolation → page fragment → DOM render → DOM ask → DOM reset → legacy smoke → wheel/sdist → independence scan → deps → security → docs).
 
 ## Interfaces / seams summary
 
@@ -43,6 +43,7 @@ Cross-subagent state file for the autonomous `openedx-ai-assistant` run.
 ## Logs
 
 - `artifacts/tdd/slice-01.log`: slice 1 red evidence (10 failed before implementation). Slice 1 green: 10 passed via `scripts/test.sh`.
+- `artifacts/tdd/slice-02.log`: slice 2 red evidence (`ModuleNotFoundError: openedx_ai_assistant.lms`). Slice 2 green: 15 passed via `scripts/test.sh`. Signature test parses pinned fixtures at `tests/fixtures/edx_platform/` (never on `sys.path`); `scripts/test.sh` passes `EDX_PLATFORM_SHA` explicitly.
 
 ## Known limitations
 
@@ -50,4 +51,4 @@ Cross-subagent state file for the autonomous `openedx-ai-assistant` run.
 
 ## Next action
 
-Implementation slice 2 (PROMPT.md step 3): `lms.py` seam + signature-verification test against `EDX_PLATFORM_SHA`.
+Implementation slice 3 (PROMPT.md step 3): `configuration.py` pure `validate_ai_assistant` with the full §3 key/type/rule/default table (red → green).
