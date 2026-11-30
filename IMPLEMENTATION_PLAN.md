@@ -74,7 +74,7 @@ openedx_ai_assistant/
 | `fragments.AIAssistantFragmentView` | `render_to_fragment(request, course_id=None, **kwargs) -> web_fragments.Fragment` | `TabFragmentViewMixin.fragment_view` via `fragment_view_name` |
 | `urls.py` | Django URLconf with `history/`, `ask/`, `reset/` | `PluginURLs` (LMS) |
 | `views.*` | Django views returning JSON | the LMS router |
-| `conversations.*` | `chat(user, course_key, question)`, `history(user, course_key)`, `reset(user, course_key)` | `views.py` only |
+| `conversations.*` | `chat(user, course_key, question, provider=None, configuration=None)`, `history(user, course_key)`, `reset(user, course_key)` | `views.py` only |
 | `configuration.*` | `validate_ai_assistant(raw) -> Configuration`, `resolve(course_key) -> Configuration`, error types | `tabs.py` (pure validator), `views.py`/`fragments.py` (resolve) |
 | `providers.AssistantProvider` | `moderate(text)`, `complete(messages)`, error mapping | `conversations.py` only |
 | `access.authorize(user, course_key) -> raises` and `access.is_enrolled_or_staff(user, course_key) -> bool` | package authz rule | `views.py`, `fragments.py` |

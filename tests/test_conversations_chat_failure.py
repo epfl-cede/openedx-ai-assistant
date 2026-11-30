@@ -16,6 +16,7 @@ from __future__ import annotations
 import pytest
 from opaque_keys.edx.keys import CourseKey
 
+from openedx_ai_assistant.configuration import Configuration
 from openedx_ai_assistant.conversations import chat, history
 from openedx_ai_assistant.providers import (
     PROVIDER_ERROR_MESSAGE,
@@ -23,6 +24,17 @@ from openedx_ai_assistant.providers import (
 )
 
 COURSE_ID = "course-v1:Test+Course+2024"
+
+
+def _config():
+    return Configuration(
+        base_url="https://gateway.example.com/v1",
+        model_name="provider-model-id",
+        api_key="",
+        max_tokens=500,
+        context_text="You are a helpful teaching assistant.",
+        include_course_overview=False,
+    )
 
 
 class WorkingProvider:
@@ -68,7 +80,7 @@ def test_chat_provider_failure_raises_stable_safe_error(learner, course_key):
     )
 
     with pytest.raises(ProviderError) as exc_info:
-        chat(learner, course_key, "hello", provider=provider)
+        chat(learner, course_key, "hello", provider=provider, configuration=_config())
 
     assert str(exc_info.value) == PROVIDER_ERROR_MESSAGE
     # The stable boundary must never leak the raw class/message/body.
@@ -87,6 +99,7 @@ def test_chat_provider_failure_persists_nothing_and_question_is_repeatable(
         course_key,
         "prior question",
         provider=WorkingProvider("prior reply"),
+        configuration=_config(),
     )
     before = history(learner, course_key)
 
@@ -96,6 +109,7 @@ def test_chat_provider_failure_persists_nothing_and_question_is_repeatable(
             course_key,
             "repeatable question",
             provider=FailingProvider(RuntimeError("boom")),
+            configuration=_config(),
         )
 
     # Nothing changed: no fabricated assistant message and no orphaned user
@@ -108,6 +122,7 @@ def test_chat_provider_failure_persists_nothing_and_question_is_repeatable(
         course_key,
         "repeatable question",
         provider=WorkingProvider("repeatable reply"),
+        configuration=_config(),
     )
     assert answer == "repeatable reply"
     assert history(learner, course_key) == [

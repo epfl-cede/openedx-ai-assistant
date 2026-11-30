@@ -207,7 +207,13 @@ def test_chat_flagged_input_blocks_completion_and_persists_nothing(
     provider, fake = make_provider(lambda input: _moderation_response(True))
 
     with pytest.raises(FlaggedInputError):
-        chat(learner, course_key, "flagged question", provider=provider)
+        chat(
+            learner,
+            course_key,
+            "flagged question",
+            provider=provider,
+            configuration=_config(),
+        )
 
     # Blocked: completion never ran and nothing was persisted.
     assert fake.chat.completions.calls == []
@@ -227,7 +233,9 @@ def test_chat_disabled_moderation_fails_open_and_completion_runs(
 
     provider, fake = make_provider(disabled)
 
-    answer = chat(learner, course_key, "hello", provider=provider)
+    answer = chat(
+        learner, course_key, "hello", provider=provider, configuration=_config()
+    )
 
     # Moderation was unavailable and completion still ran and persisted.
     assert answer == "assistant reply"

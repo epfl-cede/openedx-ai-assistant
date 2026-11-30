@@ -1,0 +1,109 @@
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+
+[notice] A new release of pip is available: 24.0 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+_________ test_system_prompt_contains_context_text_and_public_overview _________
+
+learner = <User: learner>
+course_key = CourseLocator('Test', 'Course', '2024', None, None)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fc169ed9990>
+
+    @pytest.mark.django_db(transaction=True)
+    def test_system_prompt_contains_context_text_and_public_overview(
+        learner, course_key, monkeypatch
+    ):
+        _fake_overview_adapters(monkeypatch)
+        # Seed one prior turn so the built payload includes history.
+>       chat(
+            learner,
+            course_key,
+            "earlier question",
+            provider=CapturingProvider("earlier reply"),
+            configuration=_config(include_course_overview=False),
+        )
+E       TypeError: chat() got an unexpected keyword argument 'configuration'
+
+tests/test_prompt.py:120: TypeError
+________ test_system_prompt_never_contains_credentials_or_settings_json ________
+
+learner = <User: learner>
+course_key = CourseLocator('Test', 'Course', '2024', None, None)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fc169ec63d0>
+
+    @pytest.mark.django_db(transaction=True)
+    def test_system_prompt_never_contains_credentials_or_settings_json(
+        learner, course_key, monkeypatch
+    ):
+        _fake_overview_adapters(monkeypatch)
+    
+        provider = CapturingProvider("assistant reply")
+>       chat(
+            learner,
+            course_key,
+            "Explain photosynthesis",
+            provider=provider,
+            configuration=_config(),
+        )
+E       TypeError: chat() got an unexpected keyword argument 'configuration'
+
+tests/test_prompt.py:179: TypeError
+____________________ test_overview_is_omitted_when_disabled ____________________
+
+learner = <User: learner>
+course_key = CourseLocator('Test', 'Course', '2024', None, None)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fc169d1ed90>
+
+    @pytest.mark.django_db(transaction=True)
+    def test_overview_is_omitted_when_disabled(learner, course_key, monkeypatch):
+        overview_calls = []
+    
+        def fake_overview(user, action, key):
+            overview_calls.append(key)
+            return FakeOverview()
+    
+        monkeypatch.setattr(lms, "get_course_overview_with_access", fake_overview)
+        monkeypatch.setattr(lms, "get_course", lambda key: _fake_course())
+    
+        provider = CapturingProvider("assistant reply")
+>       chat(
+            learner,
+            course_key,
+            "Explain photosynthesis",
+            provider=provider,
+            configuration=_config(include_course_overview=False),
+        )
+E       TypeError: chat() got an unexpected keyword argument 'configuration'
+
+tests/test_prompt.py:219: TypeError
+_________________ test_overview_failure_is_optional_enrichment _________________
+
+learner = <User: learner>
+course_key = CourseLocator('Test', 'Course', '2024', None, None)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fc169d327d0>
+
+    @pytest.mark.django_db(transaction=True)
+    def test_overview_failure_is_optional_enrichment(learner, course_key, monkeypatch):
+        def fail_overview(user, action, key):
+            raise RuntimeError("modulestore unavailable")
+    
+        monkeypatch.setattr(lms, "get_course_overview_with_access", fail_overview)
+    
+        provider = CapturingProvider("assistant reply")
+>       answer = chat(
+            learner,
+            course_key,
+            "Explain photosynthesis",
+            provider=provider,
+            configuration=_config(),
+        )
+E       TypeError: chat() got an unexpected keyword argument 'configuration'
+
+tests/test_prompt.py:245: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_prompt.py::test_system_prompt_contains_context_text_and_public_overview
+FAILED tests/test_prompt.py::test_system_prompt_never_contains_credentials_or_settings_json
+FAILED tests/test_prompt.py::test_overview_is_omitted_when_disabled - TypeErr...
+FAILED tests/test_prompt.py::test_overview_failure_is_optional_enrichment - T...
+4 failed in 0.95s

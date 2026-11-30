@@ -20,10 +20,22 @@ import pytest
 from django.db import connection
 from opaque_keys.edx.keys import CourseKey
 
+from openedx_ai_assistant.configuration import Configuration
 from openedx_ai_assistant.conversations import chat
 from openedx_ai_assistant.models import Conversation, ConversationMessage
 
 COURSE_ID = "course-v1:Test+Course+2024"
+
+
+def _config():
+    return Configuration(
+        base_url="https://gateway.example.com/v1",
+        model_name="provider-model-id",
+        api_key="",
+        max_tokens=500,
+        context_text="You are a helpful teaching assistant.",
+        include_course_overview=False,
+    )
 
 
 class RecordingProvider:
@@ -58,7 +70,9 @@ def test_chat_moderates_before_completion_outside_transaction(
 ):
     provider = RecordingProvider(reply="assistant reply")
 
-    answer = chat(learner, course_key, "hello", provider=provider)
+    answer = chat(
+        learner, course_key, "hello", provider=provider, configuration=_config()
+    )
 
     assert [call[0] for call in provider.calls] == ["moderate", "complete"]
     assert provider.calls[0][1] == "hello"
@@ -73,7 +87,13 @@ def test_chat_persists_exactly_user_and_assistant_messages_in_sequence(
 ):
     provider = RecordingProvider(reply="assistant reply")
 
-    answer = chat(learner, course_key, "user question", provider=provider)
+    answer = chat(
+        learner,
+        course_key,
+        "user question",
+        provider=provider,
+        configuration=_config(),
+    )
 
     assert answer == "assistant reply"
 
@@ -101,8 +121,20 @@ def test_chat_sequences_are_strictly_increasing_across_turns(
     first = RecordingProvider(reply="first reply")
     second = RecordingProvider(reply="second reply")
 
-    chat(learner, course_key, "first question", provider=first)
-    chat(learner, course_key, "second question", provider=second)
+    chat(
+        learner,
+        course_key,
+        "first question",
+        provider=first,
+        configuration=_config(),
+    )
+    chat(
+        learner,
+        course_key,
+        "second question",
+        provider=second,
+        configuration=_config(),
+    )
 
     messages = list(
         ConversationMessage.objects.filter(
