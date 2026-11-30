@@ -6,6 +6,7 @@ Every refusal is an ``AssistantError`` rendered as
 
 import json
 
+from django.db import transaction
 from django.http import JsonResponse
 from django.views.decorators.http import require_GET, require_POST
 
@@ -35,6 +36,9 @@ def history(request, course_id):
     return JsonResponse({"messages": [_message_json(message) for message in messages]})
 
 
+# The LMS wraps requests in a transaction (ATOMIC_REQUESTS); ``conversations.ask``
+# must call the gateway outside one and manages its own short transaction.
+@transaction.non_atomic_requests
 @require_POST
 def ask(request, course_id):
     """POST ``{"question": str}``: answer it and return the stored question/answer pair."""
@@ -48,6 +52,17 @@ def ask(request, course_id):
     return JsonResponse(
         {"question": _message_json(question_message), "answer": _message_json(answer_message)}
     )
+
+
+@require_POST
+def reset(request, course_id):
+    """POST: start a new, empty conversation for the requesting user in the course."""
+    try:
+        access = authorize(request.user, course_id)
+    except AssistantError as error:
+        return _error_response(error)
+    conversations.reset(request.user, access.course_key)
+    return JsonResponse({"messages": []})
 
 
 def _question_from(request):

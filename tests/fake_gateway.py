@@ -31,7 +31,9 @@ class FakeGateway:
     - moderation: ``True``/``False`` (flagged or not), an HTTP error status
       (``int``), a raw ``httpx.Response`` or an ``httpx`` exception to raise;
     - completion: a string (the assistant content), an HTTP error status
-      (``int``), a raw ``httpx.Response`` or an ``httpx`` exception to raise.
+      (``int``), a raw ``httpx.Response``, an ``httpx`` exception to raise, or
+      a callable run with the ``httpx.Request`` while the call is in flight
+      (to interleave other requests) whose return value is one of the above.
 
     Error bodies echo the request URL and an internal detail, as real gateways
     may, so tests can prove neither reaches learners or logs.
@@ -54,7 +56,7 @@ class FakeGateway:
         self._completions.append(status)
 
     def queue_completion_reply(self, reply):
-        """A raw ``httpx.Response`` or an ``httpx`` exception for the next completion."""
+        """A raw ``httpx.Response``, an ``httpx`` exception or an in-flight callable for the next completion."""
         self._completions.append(reply)
 
     def client_factory(self):
@@ -78,6 +80,8 @@ class FakeGateway:
             return self._raw_reply(request, reply)
         if request.method == "POST" and request.url.path.endswith("/chat/completions"):
             reply = self._completions.pop(0) if self._completions else "Fake gateway answer."
+            if callable(reply):
+                reply = reply(request)
             if isinstance(reply, str):
                 return httpx.Response(200, json=_chat_completion(body["model"], reply))
             return self._raw_reply(request, reply)

@@ -1,0 +1,69 @@
+# slice 12 reset-isolation-concurrency — RED (2026-11-30T17:04:08Z); command: scripts/test.sh tests/test_http_reset_isolation.py -q
+# (condensed: assertion lines 'E ...', 404 warnings, then pytest short summary). The 6 passing tests are isolation guards that already hold (history/ask scoped by request.user and course key since slices 6-7); all reset, 409 and non-atomic tests fail.
+E       assert 404 == 200
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+WARNING  django.request:log.py:293 Not Found: /ai_assistant/courses/course-v1:edX+Reset+2025/reset/
+E       AssertionError: assert [{'role': 'us...A molecule.'}] == []
+E         Left contains 2 more items, first extra item: {'role': 'user', 'content': 'What is DNA?'}
+E         Use -v to get more diff
+E       AssertionError: assert [{'role': 'sy...resh start?'}] == [{'role': 'sy...resh start?'}]
+E         At index 1 diff: {'role': 'user', 'content': 'What is DNA?'} != {'role': 'user', 'content': 'Fresh start?'}
+E         Left contains 2 more items, first extra item: {'role': 'assistant', 'content': 'A molecule.'}
+E               ValueError: Content-Type header is "text/html; charset=utf-8", not "application/json"
+E        +    where <HttpResponseNotFound status_code=404, "text/html; charset=utf-8"> = reset(<django.test.client.Client object at 0x7f26ceae6f50>)
+E       assert 404 == 405
+E       assert 404 == 403
+E       assert 404 == 401
+E       AssertionError: assert 'text/html; charset=utf-8' == 'application/json'
+E         - application/json
+E         + text/html; charset=utf-8
+WARNING  django.request:log.py:293 Not Found: /ai_assistant/courses/course-v1:edX+Missing+2025/reset/
+E       assert 404 == 503
+E        +    where <HttpResponseNotFound status_code=404, "text/html; charset=utf-8"> = reset(<django.test.client.Client object at 0x7f26ceba6410>, 'course-v1:edX+Other+2025')
+WARNING  django.request:log.py:293 Not Found: /ai_assistant/courses/course-v1:edX+Other+2025/reset/
+E       assert [404] == [200]
+E         At index 0 diff: 404 != 200
+E       assert 200 == 409
+E        +  where 200 = <JsonResponse status_code=200, "application/json">.status_code
+E        +    where <JsonResponse status_code=200, "application/json"> = ask(<django.test.client.Client object at 0x7f26ceba3b90>, 'Question in flight?')
+E       assert [True] == [False]
+E         At index 0 diff: True != False
+FAILED tests/test_http_reset_isolation.py::test_reset_returns_an_empty_conversation_and_clears_history
+FAILED tests/test_http_reset_isolation.py::test_reset_clears_history_for_a_new_session
+FAILED tests/test_http_reset_isolation.py::test_question_after_reset_starts_a_new_conversation
+FAILED tests/test_http_reset_isolation.py::test_reset_without_a_stored_conversation_is_an_empty_conversation
+FAILED tests/test_http_reset_isolation.py::test_reset_twice_keeps_the_conversation_empty
+FAILED tests/test_http_reset_isolation.py::test_course_staff_who_is_not_enrolled_can_reset
+FAILED tests/test_http_reset_isolation.py::test_get_to_reset_is_method_not_allowed_and_keeps_history
+FAILED tests/test_http_reset_isolation.py::test_reset_without_csrf_token_is_rejected_and_keeps_history
+FAILED tests/test_http_reset_isolation.py::test_reset_with_csrf_token_header_is_accepted
+FAILED tests/test_http_reset_isolation.py::test_anonymous_reset_requires_authentication[private]
+FAILED tests/test_http_reset_isolation.py::test_anonymous_reset_requires_authentication[public]
+FAILED tests/test_http_reset_isolation.py::test_unenrolled_reset_is_forbidden_and_changes_nothing[private]
+FAILED tests/test_http_reset_isolation.py::test_unenrolled_reset_is_forbidden_and_changes_nothing[public]
+FAILED tests/test_http_reset_isolation.py::test_reset_of_an_unknown_course_is_not_found
+FAILED tests/test_http_reset_isolation.py::test_reset_with_unusable_configuration_is_rejected[settings0-not_configured]
+FAILED tests/test_http_reset_isolation.py::test_reset_with_unusable_configuration_is_rejected[settings1-misconfigured]
+FAILED tests/test_http_reset_isolation.py::test_learner_b_reset_does_not_change_learner_a_conversation
+FAILED tests/test_http_reset_isolation.py::test_reset_in_course_b_keeps_course_a_conversation
+FAILED tests/test_http_reset_isolation.py::test_reset_during_an_in_flight_ask_is_a_conflict_and_history_stays_empty
+FAILED tests/test_http_reset_isolation.py::test_question_after_a_conflicting_reset_starts_a_new_conversation
+FAILED tests/test_http_reset_isolation.py::test_gateway_is_called_outside_any_database_transaction
+21 failed, 6 passed in 1.53s
+
+# Note: test_two_interleaved_asks_are_both_persisted and the learner/course isolation guards pass already in RED: append-only inserts (slice 7) and request.user/course-key scoping (slices 6-7). They stay as regression guards.
+
+# MUTATION 1: epoch check disabled ('if conversation.reset_count != epoch' -> 'if False') -> scripts/test.sh tests/test_http_reset_isolation.py -q
+FAILED tests/test_http_reset_isolation.py::test_reset_during_an_in_flight_ask_is_a_conflict_and_history_stays_empty
+FAILED tests/test_http_reset_isolation.py::test_question_after_a_conflicting_reset_starts_a_new_conversation
+2 failed, 25 passed in 1.28s
+
+# MUTATION 2: @transaction.non_atomic_requests removed from views.ask -> scripts/test.sh tests/test_http_reset_isolation.py -q
+FAILED tests/test_http_reset_isolation.py::test_gateway_is_called_outside_any_database_transaction
+1 failed, 26 passed in 1.25s
+
+# GREEN: scripts/test.sh tests/test_http_reset_isolation.py -q
+27 passed in 1.13s
+
+# GREEN full suite: scripts/test.sh -q
+278 passed in 16.06s

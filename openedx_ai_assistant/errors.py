@@ -46,6 +46,10 @@ ERRORS = {
         502,
         "Something went wrong while contacting the AI service. Please try again.",
     ),
+    "conversation_reset": (
+        409,
+        "The conversation was reset while this answer was being prepared. Please ask again.",
+    ),
 }
 
 

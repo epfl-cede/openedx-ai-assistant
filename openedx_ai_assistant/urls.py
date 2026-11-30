@@ -9,4 +9,5 @@ app_name = "openedx_ai_assistant"
 urlpatterns = [
     path("courses/<str:course_id>/history/", views.history, name="history"),
     path("courses/<str:course_id>/ask/", views.ask, name="ask"),
+    path("courses/<str:course_id>/reset/", views.reset, name="reset"),
 ]

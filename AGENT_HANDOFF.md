@@ -3,7 +3,7 @@
 ## State
 - Checkout: `/home/bench/src/openedx-ai-assistant` (origin `git@github.com:epfl-cede/openedx-ai-assistant.git`)
 - Host: `staging-bench-claude`; branch: `claude/init-implementation` (created from BASE_SHA, no worktrees)
-- HEAD: slice-11 commit; check `git log --oneline -1`
+- HEAD: slice-12 commit; check `git log --oneline -1`
 - BASE_SHA: `347587b0439c2102dda21ad1444bd49e8e1e2a81` (master; PROMPT.md + SPEC.md committed, tree clean)
 - EDX_PLATFORM_SHA: `83d5f8ad8406100c592860326a9b41d0d1ab5933`, branch `open-release/ulmo-sms.master`, status_clean: true. Read via `git -C ~/src/edx-platform show <SHA>:<path>`.
 - chatgpt-xblock HEAD: `35c8aeb45c229c2c10c06c42cb1c9afabe18aa82` (branch `main`), status_clean: true
@@ -41,13 +41,14 @@
 - Completed: 9 provider-failures-moderation (`scripts/test.sh`: 225 passed, 0 failed, 0 skipped; `providers.reply` maps flagged -> `content_flagged` 422, moderation 403/404/405/501 fail open, 401/timeout/connection/429/other status/empty or invalid body -> `provider_*`; `errors` rows added; failure log in `conversations.ask` (code + course only); httpx request-URL log suppressed during gateway calls; `tests/test_http_provider_failures.py` (39 cases); red/mutation/green in `artifacts/tdd/provider-failures-moderation.log`; notes in plan "Slice 9 implementation notes")
 - Completed: 10 history-and-payload-bounds (`scripts/test.sh`: 235 passed, 0 failed, 0 skipped; `conversations.ask` payload = system + newest 20 stored + question, answer stored as first 16000 chars, trim to newest 50 in the append transaction; `conversations.history` returns all stored rows (trim is the single bound); `tests/test_http_history_bounds.py` (10 cases); red/mutation/green in `artifacts/tdd/history-and-payload-bounds.log`; notes in plan "Slice 10 implementation notes")
 - Completed: 11 course-overview-context (`scripts/test.sh`: 251 passed, 0 failed, 0 skipped; `openedx_ai_assistant/course_overview.py` (heading, dates w/o 2030 sentinel, about description/instructors, public structure; 2500/30/12 + 200/120/500 caps; staff-only/hidden skipped; Django-cached 3600 s / empty 60 s), `conversations._system_prompt`; `tests/test_course_overview_context.py` (14 cases), fake `FakeBlock` + course date fields, signature checks for those fields and `DEFAULT_START_DATE`; red/mutation/green in `artifacts/tdd/course-overview-context.log`; notes in plan "Slice 11 implementation notes"; open review question: release dates / cohort restrictions not filtered, as in the reference)
-- Pending (in order): 12 reset-isolation-concurrency, 13 assistant-markdown-rendering, 14 tab-fragment-page, 15 browser-chat-ui, 16 browser-reset-sanitize-legacy, 17 dist-install-independence, 18 operator-docs
+- Completed: 12 reset-isolation-concurrency (`scripts/test.sh`: 278 passed, 0 failed, 0 skipped; `conversations.reset` + `reset_count` epoch check in `ask` under `select_for_update` (`conversation_reset` 409), `views.reset` + `reset/` route, `views.ask` `non_atomic_requests`; `tests/test_http_reset_isolation.py` (27 cases, concurrency via in-flight gateway callables in transactional tests), `tests/fake_gateway.py` callable completion entries; red/mutation/green in `artifacts/tdd/reset-isolation-concurrency.log`; notes in plan "Slice 12 implementation notes")
+- Pending (in order): 13 assistant-markdown-rendering, 14 tab-fragment-page, 15 browser-chat-ui, 16 browser-reset-sanitize-legacy, 17 dist-install-independence, 18 operator-docs
 - Fix round: 0/3
 
 ## Logs / artifacts
 - `artifacts/recon.md` (step 1 reconnaissance)
 - `artifacts/tdd/<slice>.log` (red/green per slice); `artifacts/test/python.log`, `python-junit.xml` (last `scripts/test.sh` run)
-- Push: slice 11 commit pushed with the same workaround (see below). Slice 10 commits pushed to origin/claude/init-implementation (see `git log`); failures: 0 final. Slice 10: two `git push` attempts hung on the ssh-agent socket (`SSH_AUTH_SOCK`); works with `SSH_AUTH_SOCK= GIT_SSH_COMMAND="ssh -o BatchMode=yes -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519" git push -u origin claude/init-implementation`.
+- Push: slices 11-12 pushed with the same workaround (see below). Slice 10 commits pushed to origin/claude/init-implementation (see `git log`); failures: 0 final. Slice 10: two `git push` attempts hung on the ssh-agent socket (`SSH_AUTH_SOCK`); works with `SSH_AUTH_SOCK= GIT_SSH_COMMAND="ssh -o BatchMode=yes -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519" git push -u origin claude/init-implementation`.
 - No git identity is configured on this VM; commit with `git -c user.name=cede-bench-claude -c user.email=cede-bench-claude commit ...` (do not change git config).
 
 ## Known limitations
@@ -55,4 +56,4 @@
 - DEBUG-level `openai`/`httpcore` logging names the gateway URL and payloads (operator-controlled; INFO is clean; README note due in slice 18).
 
 ## Next action
-step 3: implement slice 12 reset-isolation-concurrency (POST reset -> empty history; learner/course isolation; reset during in-flight ask -> 409; interleaved asks both persisted; provider called outside atomic blocks under `ATOMIC_REQUESTS`)
+step 3: implement slice 13 assistant-markdown-rendering (history/ask assistant messages carry sanitized `html`; user messages none)

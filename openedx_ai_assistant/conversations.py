@@ -3,6 +3,14 @@
 Callers (the HTTP views) have already authorized the user for the course
 (``access.authorize``); this module owns prompt building, persistence and
 their limits.
+
+Concurrency (IMPLEMENTATION_PLAN.md section 5): messages are append-only and
+``Conversation.reset_count`` is the conversation epoch. ``ask`` calls the
+gateway outside any transaction (its view is ``non_atomic_requests``), then
+appends its pair under the conversation row lock only if no reset happened
+meanwhile; ``reset`` deletes the messages and bumps the epoch under the same
+lock. Concurrent asks therefore both persist, and an answer prepared before a
+reset never reappears in the new conversation.
 """
 
 import logging
@@ -47,7 +55,12 @@ def ask(user, course_key, config, question):
     (``context_text`` plus, if enabled, the public course overview), the last 20
     stored messages and the question — never browser-supplied
     history. The answer is stored (and returned) as its first 16000 characters;
-    only the newest 50 messages of the conversation are kept.
+    only the newest 50 messages of the conversation are kept. Raises
+    ``conversation_reset`` (nothing stored) when the conversation was reset
+    while the gateway was answering.
+
+    Must run outside a transaction: no database lock is held across the
+    gateway call.
     """
     question = question.strip()
     if not question:
@@ -56,6 +69,8 @@ def ask(user, course_key, config, question):
         raise AssistantError("question_too_long")
 
     conversation, _ = Conversation.objects.get_or_create(user=user, course_key=course_key)
+    # The epoch is read before the messages, so a reset after it is always detected below.
+    epoch = conversation.reset_count
     recent = reversed(conversation.messages.order_by("-id")[:PAYLOAD_HISTORY_LIMIT])
     prompt = (
         [{"role": "system", "content": _system_prompt(course_key, config)}]
@@ -71,10 +86,30 @@ def ask(user, course_key, config, question):
     answer = answer[:STORED_MESSAGE_MAX_LENGTH]
 
     with transaction.atomic():
+        conversation = Conversation.objects.select_for_update().get(pk=conversation.pk)
+        if conversation.reset_count != epoch:
+            raise AssistantError("conversation_reset")
         Message.objects.create(conversation=conversation, role=Message.USER, content=question)
         Message.objects.create(conversation=conversation, role=Message.ASSISTANT, content=answer)
         _drop_messages_beyond_limit(conversation)
     return ChatMessage(Message.USER, question), ChatMessage(Message.ASSISTANT, answer)
+
+
+def reset(user, course_key):
+    """Start a new, empty conversation for ``user`` in ``course_key``.
+
+    Deletes the stored messages and bumps the epoch, so an ``ask`` already
+    waiting for the gateway stores nothing (``conversation_reset``).
+    """
+    with transaction.atomic():
+        conversation = (
+            Conversation.objects.select_for_update().filter(user=user, course_key=course_key).first()
+        )
+        if conversation is None:
+            return
+        conversation.messages.all().delete()
+        conversation.reset_count += 1
+        conversation.save(update_fields=["reset_count", "modified"])
 
 
 def _system_prompt(course_key, config):
