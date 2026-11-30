@@ -1,9 +1,14 @@
 """Verify every wrapped Open edX API against the fixed source revision."""
 
 import ast
+from functools import cmp_to_key
+from importlib import metadata
 import os
 from pathlib import Path
 import subprocess
+from types import SimpleNamespace
+
+from openedx_ai_assistant import lms
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -46,6 +51,18 @@ def _definition(path, name, decorators=(), parent=None):
         return []
     arguments = node.args.posonlyargs + node.args.args
     return [argument.arg for argument in arguments]
+
+
+def _execute_definition(path, name, namespace):
+    """Execute one unmodified LMS definition with its external APIs injected."""
+    tree = ast.parse(_source(path), filename=path)
+    definitions = [
+        node for node in tree.body
+        if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name == name
+    ]
+    assert len(definitions) == 1, (path, name)
+    module = ast.fix_missing_locations(ast.Module(body=definitions, type_ignores=[]))
+    exec(compile(module, path, "exec"), namespace)
 
 
 def _keyword(path, function_name, keyword):
@@ -119,3 +136,64 @@ def test_registered_route_uses_the_baseline_course_id_capture():
     adapter_source = (ROOT / "openedx_ai_assistant" / "lms.py").read_text()
     assert "from openedx.core.constants import COURSE_ID_PATTERN" in adapter_source
     assert "course_id_pattern" in adapter_source
+
+
+def test_installed_tab_uses_real_lms_dynamic_menu_assembly(monkeypatch):
+    """Run the pinned collector and menu functions, not a package-owned substitute."""
+    course = SimpleNamespace(
+        id="course-v1:Example+Course+2026",
+        other_course_settings={"ai_assistant": {
+            "base_url": "https://gateway.example.com/v1",
+            "model_name": "provider-model-id",
+        }},
+        tabs=[SimpleNamespace(type="courseware", priority=10)],
+    )
+    learner = SimpleNamespace(is_authenticated=True)
+    monkeypatch.setattr(lms, "is_enrolled_or_staff", lambda user, requested: True)
+    monkeypatch.setattr(lms, "get_course_block", lambda course_key: course)
+
+    class InstalledPlugins:
+        @classmethod
+        def get_available_plugins(cls):
+            entries = metadata.entry_points(group="openedx.course_tab")
+            return {entry.name: entry.load() for entry in entries}
+
+    manager_namespace = {
+        "PluginManager": InstalledPlugins,
+        "cmp_to_key": cmp_to_key,
+        "COURSE_TAB_NAMESPACE": "openedx.course_tab",
+    }
+    _execute_definition(
+        "openedx/core/lib/course_tabs.py", "CourseTabPluginManager", manager_namespace
+    )
+
+    class PersistedTabs:
+        @classmethod
+        def iterate_displayable(cls, requested_course, user):
+            return list(requested_course.tabs)
+
+    menu_namespace = {
+        "CourseTabPluginManager": manager_namespace["CourseTabPluginManager"],
+        "CourseTabList": PersistedTabs,
+        "user_can_skip_entrance_exam": lambda user, requested_course: True,
+        "has_access": lambda *args: False,
+        "_": lambda text: text,
+    }
+    _execute_definition(
+        "lms/djangoapps/courseware/tabs.py", "_get_dynamic_tabs", menu_namespace
+    )
+    _execute_definition(
+        "lms/djangoapps/courseware/tabs.py", "get_course_tab_list", menu_namespace
+    )
+
+    first_menu = menu_namespace["get_course_tab_list"](learner, course)
+    second_menu = menu_namespace["get_course_tab_list"](learner, course)
+
+    assert [tab.type for tab in first_menu] == ["courseware", "ai_assistant"]
+    assert [tab.type for tab in second_menu] == ["courseware", "ai_assistant"]
+    assert [tab.type for tab in course.tabs] == ["courseware"]
+    assistant = first_menu[-1]
+    assert assistant.name == "AI Assistant"
+    assert assistant.link_func(
+        course, lambda name, args: f"/{name}/{'/'.join(args)}/"
+    ) == "/course_tab_view/course-v1:Example+Course+2026/ai_assistant/"

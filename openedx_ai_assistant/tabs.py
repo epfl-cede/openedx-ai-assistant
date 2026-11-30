@@ -9,6 +9,7 @@ class AIAssistantTab(lms.fragment_tab_base(), lms.enrolled_tab_base()):
     title = "AI Assistant"
     type = "ai_assistant"
     priority = 45
+    is_dynamic = True
     allow_multiple = False
     fragment_view_name = (
         "openedx_ai_assistant.fragments.AIAssistantFragmentView"

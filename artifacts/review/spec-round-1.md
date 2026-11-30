@@ -46,3 +46,67 @@ Reflog confirms 12 commits after BASE, oldest first:
 The available review tool cannot inspect committed diffs, so I audited the current tree and supplied evidence rather than claiming an exact `BASE...HEAD` diff review. Reference branch SHAs match the handoff, which records both checkouts clean; independent reference working-tree status could not be rechecked. The `code-review` skill/word budget was unavailable in the accessible configured paths; no broad search was performed. No tests were rerun during review; after fixes, the supervisor must run a fresh canonical `make test`.
 
 - **Merge verdict: BLOCK** — two behavioral/security issues and two mandatory verification omissions remain.
+
+## Fresh final Spec re-review — round 1
+
+# Fresh final Spec re-review — round-1 acceptance fixes
+
+**Review HEAD:** `595c16f16c19a8bd13a120ff10bf8270c7c2d434`  
+**BASE_SHA:** `347587b0439c2102dda21ad1444bd49e8e1e2a81`  
+**Verdict:** **BLOCK**
+
+## Review
+
+- **Correct — all named round-1 acceptance fixes are verified in current source/tests:**
+  - `apps.py` interpolates `lms.course_id_pattern()`, and `tests/test_packaging.py` matches a real course-scoped URL.
+  - `lms.py:73-91` translates real LMS `CourseAccessRedirect` to `PermissionDenied`; `tests/test_lms_regressions.py` exercises that boundary.
+  - `lms.py:114-136` excludes staff-only chapters and subsections; provider-payload coverage proves hidden titles are omitted.
+  - `tests/test_lms_signatures.py` now parses fixed-SHA LMS source for the principal wrapped APIs.
+  - `tests/test_distribution.py` resolves the complete pinned `base.txt`, demonstrates the original OpenAI conflict, changes exactly that pin, and successfully resolves the result.
+  - Conversation/provider fixtures now execute the real configuration resolver while faking only `lms.get_course_block`.
+  - MIT `LICENSE`, SPDX metadata, README license decision, and `.gitignore` are present.
+
+  Authorization checks remain present on fragment/history/ask/reset paths, including authenticated enrollment-or-staff checks and public-course denial. Persistence is scoped by user and canonical course key. Section-4 limits match the specified constants. Production code contains no XBlock import, dependency, copied resolver, or `ai_endpoint.py`; declared runtime dependencies are only Django `5.2.11` and bounded OpenAI. Browser sanitization, CSRF, provider error mapping, distribution assets, and operator documentation were inspected without another concrete omission.
+
+- **Finding — P0: the plugin is not a native dynamic tab, so normal LMS menu assembly omits AI Assistant.**  
+  **Location:** `openedx_ai_assistant/tabs.py:6-15`; hidden by `tests/test_tabs.py:82-89`.  
+  **Controlling SPEC:** “Native dynamic course tab, exposed through Open edX's `openedx.course_tab` plugin entry point” (SPEC.md:39), and “A configured learner sees and renders the enabled tab” (SPEC.md:238).  
+  `AIAssistantTab` never sets `is_dynamic = True`. It therefore inherits `CourseTab.is_dynamic = False` (`xmodule/tabs.py:61-65`). The pinned LMS dynamic-tab collector explicitly skips such plugin classes:
+  ```python
+  if getattr(tab_type, "is_dynamic", False):
+  ```
+  (`lms/djangoapps/courseware/tabs.py:361-366`). Thus configuring a course does not make the native dynamic tab appear through the required path. The green test manually executes `course.tabs.append(tab)`, bypassing the collector and masking this behavior.  
+  **Smallest fix:** set `is_dynamic = True` and add a regression that exercises the pinned collector’s actual dynamic/non-dynamic selection contract rather than manually persisting the tab. Re-run the canonical full matrix afterward.
+
+- **Merge verdict: BLOCK.** The previously reported fixes are verified, but this newly identified omission prevents the primary native-tab acceptance behavior.
+
+## Fixed-point and evidence
+
+The checked-out branch ref resolves to the requested review HEAD and the working tree was clean. `.git/logs/HEAD` confirms non-empty `BASE..HEAD` history with these commits, oldest first:
+
+```text
+67bd7b6 docs: record pinned integration reconnaissance
+a3f0537 docs: define implementation architecture and TDD slices
+5abaaf0 feat: register AI Assistant plugin
+65d78e3 feat: validate course assistant settings
+19bd561 feat: enable native assistant course tab
+b10580c feat: isolate persistent assistant history
+e670b15 feat: orchestrate moderated multi-turn asks
+f367b6b feat: harden OpenAI provider failures
+924ca77 feat: secure course-scoped assistant HTTP API
+077efa3 feat: add accessible legacy assistant conversation
+2718edf test: verify independent distribution installation
+0c1ef1e test: record fresh full verification evidence
+256bc4b fix: close review-round-1 LMS and verification gaps
+ae175a7 docs: disposition review-round-1 findings
+595c16f test: verify review-round-1 full matrix
+```
+
+The implementation files and subsequent commits confirm a non-empty range, but available tooling cannot materialize a committed `BASE...HEAD` patch; this was a current-tree review, not a claimed hunk-by-hunk diff inspection. Edx-platform and XBlock refs still resolve to their recorded SHAs and were accessed read-only. Independent reference working-tree status was unavailable.
+
+The `code-review` skill and its word budget were not available in accessible paths. Tests were not rerun during this review; after the fix, the supervisor must rerun canonical `make test`.
+
+## Report/commit/push status
+
+**Requested report path:** `artifacts/review/spec-round-1.md`  
+Available tools provide no append/write, Git commit, or push operation. Consequently this section was not physically appended, no commit SHA was created, and no push was attempted. The checkout remains clean at review HEAD `595c16f16c19a8bd13a120ff10bf8270c7c2d434`; no persistent push failure was observed or claimed.

@@ -11,7 +11,7 @@ The codebase-design skill is unavailable. Apply SPEC's smallest-deep-module/best
 ## 2. Modules, interfaces, and seams
 
 - `apps.py`: LMS `AppConfig`; `lms.djangoapp` and `PluginURLs` registration, URL regex `^courses/{COURSE_ID_PATTERN}/ai-assistant/`, namespace `ai_assistant`. Packaging also registers `openedx.course_tab: ai_assistant = openedx_ai_assistant.tabs.AIAssistantTab`.
-- `tabs.py`: `AIAssistantTab(TabFragmentViewMixin, EnrolledTab)`, title exactly `AI Assistant`, `type=ai_assistant`, `priority=45`, generic tab link and `fragment_view_name=openedx_ai_assistant.fragments.AIAssistantFragmentView`. `is_enabled(course,user)` requires the inherited enrolled/staff result and successful configuration. A persisted `course.tabs` item with the same type is ignored for generated-menu purposes; test that the plugin never adds a second generated entry.
+- `tabs.py`: `AIAssistantTab(TabFragmentViewMixin, EnrolledTab)`, title exactly `AI Assistant`, `type=ai_assistant`, `priority=45`, `is_dynamic=True`, generic tab link and `fragment_view_name=openedx_ai_assistant.fragments.AIAssistantFragmentView`. `is_enabled(course,user)` requires the inherited enrolled/staff result and successful configuration. The LMS dynamic collector instantiates the entry point with `{}` and adds it to the menu without persisting it in `course.tabs`; a source-executed regression runs the pinned collector/menu assembly through installed entry-point metadata and verifies exactly one usable generic-route entry on repeated assembly.
 - `fragments.py`: `AIAssistantFragmentView.render_to_fragment(request, course_id, **kwargs)` reauthorizes through the LMS adapter, resolves configuration, renders only display-safe course data and same-course endpoint URLs into a `Fragment`, and attaches versioned shipped CSS/JS using `staticfiles_storage.url`. It never returns settings or credentials.
 - `configuration.py`: immutable public `CourseConfig` plus `ConfigStatus` (`configured`, `incomplete`, `malformed`); `resolve_course_config(course_key) -> ConfigResult` fetches the course block through `lms.py` and validates only `other_course_settings["ai_assistant"]`. Secrets stay inside this result and provider boundary.
 - `lms.py`: the sole import location for LMS symbols listed in section 3. Functions return small values or raise package-neutral access/not-found errors. Tests fake this module, never package application modules.
@@ -41,7 +41,7 @@ All pointers are at the pinned SHA. Signature tests parse these sources via `git
 | URL registration constants | `PluginURLs`, `lms/djangoapps/discussion/apps.py:21-26`; registration activation `lms/envs/common.py:3330-3333` |
 | generic page route | `course_tab_view`, `lms/urls.py:735-742`; dispatch/access `lms/djangoapps/courseware/views/views.py:526-604` |
 
-Configuration's course block uses `other_course_settings` (`xmodule/course_block.py:1055-1063`). Dynamic duplicate suppression convention is `xmodule/tabs.py:411-421`.
+Configuration's course block uses `other_course_settings` (`xmodule/course_block.py:1055-1063`). Dynamic discovery and menu assembly use `_get_dynamic_tabs` / `get_course_tab_list` (`lms/djangoapps/courseware/tabs.py:314-368`); generic lookup uses the same dynamic list (`lms/djangoapps/courseware/views/views.py:542-543`). Dynamic tabs are not persisted, so the default persisted-tab duplicate suppression at `xmodule/tabs.py:411-421` is not a substitute for this path.
 
 ## 4. Configuration contract
 

@@ -82,11 +82,9 @@ def enabled_lms(monkeypatch, course):
 def test_enrolled_configured_learner_renders_one_ai_assistant_tab(
     enabled_lms, course, learner
 ):
-    tab = AIAssistantTab({})
-    course.tabs.append(tab)
-
+    assert AIAssistantTab.is_dynamic is True
     assert AIAssistantTab.is_enabled(course, learner)
-    assert [item.type for item in course.tabs].count("ai_assistant") == 1
+    assert course.tabs == []
 
     fragment = AIAssistantFragmentView().render_to_fragment(
         SimpleNamespace(user=learner), COURSE_KEY
@@ -150,22 +148,6 @@ def test_link_uses_the_generic_native_course_tab_route(enabled_lms, course):
     )
     assert calls == [("course_tab_view", [COURSE_KEY, "ai_assistant"])]
     assert getattr(tab, "view_name", None) is None
-
-
-def test_persisted_tab_suppresses_a_second_generated_entry(enabled_lms, course, learner):
-    persisted_tab = AIAssistantTab(
-        {"type": "ai_assistant", "name": "AI Assistant", "tab_id": "saved"}
-    )
-    course.tabs.append(persisted_tab)
-
-    generated_tab = AIAssistantTab({})
-    existing_types = {item.type for item in course.tabs}
-    if generated_tab.type not in existing_types:
-        course.tabs.append(generated_tab)
-
-    assert AIAssistantTab.allow_multiple is False
-    assert persisted_tab.is_enabled(course, learner)
-    assert course.tabs == [persisted_tab]
 
 
 def test_tab_delegates_generic_fragment_rendering(enabled_lms, course, learner):
