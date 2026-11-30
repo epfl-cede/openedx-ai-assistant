@@ -6,7 +6,7 @@ Cross-subagent state file for the autonomous `openedx-ai-assistant` run.
 
 - Checkout path: `/home/bench/src/openedx-ai-assistant`
 - Branch: `deepseek/init-implementation`
-- HEAD: `d83cc36` (slice 10 chat failure path green)
+- HEAD: `06bd71b` (slice 11 moderation green)
 - Remote: `git@github.com:epfl-cede/openedx-ai-assistant.git`
 - Hostname: `staging-bench-deepseek`
 
@@ -24,8 +24,8 @@ Cross-subagent state file for the autonomous `openedx-ai-assistant` run.
 
 ## Slices (from IMPLEMENTATION_PLAN.md §6)
 
-- Completed: 1 (packaging: 10/10 tests green; red evidence `artifacts/tdd/slice-01.log`), 2 (lms seam: 15/15 tests green; red evidence `artifacts/tdd/slice-02.log`), 3 (config: 37/37 tests green; red evidence `artifacts/tdd/slice-03.log`), 4 (tab attrs + entry-point discovery: 55/55 tests green; red evidence `artifacts/tdd/slice-04.log`), 5 (tab enablement matrix: 71/71 tests green; red evidence `artifacts/tdd/slice-05.log`), 6 (persistence: 78/78 tests green; red evidence `artifacts/tdd/slice-06.log`), 7 (conversation history: 80/80 tests green; red evidence `artifacts/tdd/slice-07.log`), 8 (provider client: 90/90 tests green; red evidence `artifacts/tdd/slice-08.log`), 9 (chat happy path: 93/93 tests green; red evidence `artifacts/tdd/slice-09.log`), 10 (provider failure: 96/96 tests green; red evidence `artifacts/tdd/slice-10.log`).
-- Pending: 11..28 (moderation → prompt → limits → concurrency → ask → history → reset → isolation → page fragment → DOM render → DOM ask → DOM reset → legacy smoke → wheel/sdist → independence scan → deps → security → docs).
+- Completed: 1 (packaging: 10/10 tests green; red evidence `artifacts/tdd/slice-01.log`), 2 (lms seam: 15/15 tests green; red evidence `artifacts/tdd/slice-02.log`), 3 (config: 37/37 tests green; red evidence `artifacts/tdd/slice-03.log`), 4 (tab attrs + entry-point discovery: 55/55 tests green; red evidence `artifacts/tdd/slice-04.log`), 5 (tab enablement matrix: 71/71 tests green; red evidence `artifacts/tdd/slice-05.log`), 6 (persistence: 78/78 tests green; red evidence `artifacts/tdd/slice-06.log`), 7 (conversation history: 80/80 tests green; red evidence `artifacts/tdd/slice-07.log`), 8 (provider client: 90/90 tests green; red evidence `artifacts/tdd/slice-08.log`), 9 (chat happy path: 93/93 tests green; red evidence `artifacts/tdd/slice-09.log`), 10 (provider failure: 96/96 tests green; red evidence `artifacts/tdd/slice-10.log`), 11 (moderation: 102/102 tests green; red evidence `artifacts/tdd/slice-11.log`).
+- Pending: 12..28 (prompt → limits → concurrency → ask → history → reset → isolation → page fragment → DOM render → DOM ask → DOM reset → legacy smoke → wheel/sdist → independence scan → deps → security → docs).
 
 ## Interfaces / seams summary
 
@@ -52,6 +52,7 @@ Cross-subagent state file for the autonomous `openedx-ai-assistant` run.
 - `artifacts/tdd/slice-08.log`: slice 8 red evidence (`ModuleNotFoundError: openedx_ai_assistant.providers`). Slice 8 green: 90 passed via `scripts/test.sh`. `providers.AssistantProvider` builds `openai.OpenAI(base_url, api_key or "EMPTY", timeout=30, max_retries=0)`; `complete()` forwards `model`/`messages`/`max_tokens`. No network (fake + real SDK construction only).
 - `artifacts/tdd/slice-09.log`: slice 9 red evidence (`ImportError: cannot import name 'chat' from openedx_ai_assistant.conversations`). Slice 9 green: 93 passed via `scripts/test.sh`. `conversations.chat(user, course_key, question, provider=...)` runs `moderate` before `complete` (both outside any DB transaction) and persists exactly the user+assistant messages with strictly increasing `seq` via `get_or_create` + `select_for_update` inside a short atomic block. `providers.complete()` now maps the SDK response to assistant text.
 - `artifacts/tdd/slice-10.log`: slice 10 red evidence (`ImportError: cannot import name 'PROVIDER_ERROR_MESSAGE' from openedx_ai_assistant.providers`). Slice 10 green: 96 passed via `scripts/test.sh`. `providers.ProviderError`/`PROVIDER_ERROR_MESSAGE` + `to_provider_error()` are the stable boundary; `providers.complete()` and `conversations.chat()` collapse any provider/SDK failure to that fixed learner-safe error (`raise ... from None`) and persist nothing, leaving `history()` unchanged and the question repeatable.
+- `artifacts/tdd/slice-11.log`: slice 11 red evidence (`ImportError: cannot import name 'FLAGGED_INPUT_MESSAGE' from openedx_ai_assistant.providers`). Slice 11 green: 102 passed via `scripts/test.sh`. `providers.moderate()` calls `client.moderations.create(input=text)`; flagged input raises `FlaggedInputError` (specific blocked message, no completion/persistence); the disabled `/moderations` endpoint fails open (reference `chatgptxblock.py` moderation block: HTTP 403 "passthrough disabled" → `openai.PermissionDeniedError`); every other moderation failure (auth/timeout/connection/rate-limit/malformed) → stable `ProviderError`. Ported fail-open condition: `chatgptxblock.py:555-569` (`except AuthenticationError` → explicit error, `except Exception` → pass; comment at `:555-557` identifies the disabled signal as HTTP 403), narrowed per SPEC section 9 so only that 403 disabled signal fails open.
 
 ## Known limitations
 
@@ -59,4 +60,4 @@ Cross-subagent state file for the autonomous `openedx-ai-assistant` run.
 
 ## Next action
 
-Implementation slice 11 (PROMPT.md step 3): moderation behavior — flagged input blocked, disabled `/moderations` endpoint fails open, and an auth error from moderation surfaces as the stable provider error.
+Implementation slice 12 (PROMPT.md step 3): prompt/context construction — teaching-assistant system text + public course overview, never credentials/settings JSON/instructor-only content; never claims "last unit viewed".
