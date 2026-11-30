@@ -264,6 +264,13 @@ Slice 2 implementation notes (recorded decisions):
 - Resolution uses the live PyPI index from the container (cached in `.cache/pip`); no network -> the test fails, never skips.
 - pip reports one conflict at a time, so "only `openai`" is proven by two runs: all pins -> conflict causes name only `openai` (`openai==0.28.1` constraint); `openai` pin removed -> success with every resolved package on its `base.txt` version (direct deps asserted against the recorded pins) and `openai` 1.x/2.x.
 
+Slice 3 implementation notes (recorded decisions):
+- `null` for an **optional** key (`api_key`, `max_tokens`, `context_text`, `include_course_overview`) means "not set" -> default, consistent with required keys where `null` counts as missing (incomplete). Any other wrong type is malformed.
+- A non-object `other_course_settings` or `ai_assistant` section (incl. `null`) is incomplete with `field="ai_assistant"`; an empty section reports `field="base_url"`.
+- Check order: section -> `base_url` present/string -> `model_name` present/string -> `base_url` scheme/host -> `api_key` -> `max_tokens` -> `context_text` -> `include_course_overview`; the first failure is raised.
+- `api_key` is stripped before the placeholder comparison (reference `_clean_key`). `base_url` is kept as given after strip (no trailing-slash normalisation); scheme check is case-insensitive.
+- `ConfigurationError` message is `"<kind> ai_assistant course setting: <field>"` (never the value). `tests/test_configuration.py` also asserts, in a subprocess, that importing `configuration` loads no `django`/LMS/`openedx_ai_assistant.lms` module.
+
 Acceptance for every slice: its new tests fail first for the stated reason, then pass; full `scripts/test.sh` stages added so far are green; no edits outside this repo.
 
 ## 11. Non-goals
