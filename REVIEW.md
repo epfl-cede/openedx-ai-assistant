@@ -1,4 +1,4 @@
-# Review — fix rounds 1/3 and 2/3
+# Review — final PASS after 2 fix rounds
 
 ## Fixed point and reports
 
@@ -87,4 +87,47 @@ Full command/output is retained in [`artifacts/tdd/review-round-2.log`](artifact
 
 ### Remaining action and limitations
 
-No substantive finding or standards note remains unresolved in this fix round. The exact next action is a **FRESH FULL canonical `make test` at the final round-2 code HEAD**, followed by a fresh final Spec review because native acceptance behavior changed. Real-LMS plugin discovery/menu rendering and real-provider calls still have not been run; source-executed pinned LMS functions plus external-API fakes are not a live LMS deployment test.
+No substantive finding or standards note remains unresolved in this fix round. The fresh full canonical verification and fresh final Spec re-review are now complete and recorded below. Real-LMS plugin discovery/menu rendering and real-provider calls still have not been run; source-executed pinned LMS functions plus external-API fakes are not a live LMS deployment test.
+
+---
+
+## Fresh final Spec re-review — round 2: PASS
+
+- Fixed BASE remains `347587b0439c2102dda21ad1444bd49e8e1e2a81`; final review HEAD is `306e63cefb2c94d22648c24b3fdc4c486f976e14`.
+- The complete reviewer output is appended verbatim to [`artifacts/review/spec-round-2.md`](artifacts/review/spec-round-2.md) as **“Fresh final Spec re-review — round 2”**. Verdict: **PASS / no issues found / merge OK**.
+- All round-1 and round-2 Standards/Spec findings and notes are dispositioned above. The duplicate native dynamic-tab findings were fixed once, all earlier fixes are preserved, no judgment call was waived, and there are **no unresolved findings**.
+- Fresh final full-suite evidence after the last production-code change: `make test` exit 0 with **165 passed, 0 failed, 0 skipped**, plus **2/2 wheel/sdist fresh-container install smokes**. See `TEST_RESULTS.md` and `artifacts/verification/review-round-2-matrix.{json,log}`.
+- Reviewer tooling limitations are retained verbatim: no reviewer tests were rerun; the fresh final review used current-tree inspection rather than claiming committed-hunk access; independent reference status was unavailable to that reviewer. Delivery independently rechecked both pinned references clean and unchanged.
+- `code-review` and `tdd` skills were unavailable in accessible paths; explicit Fowler/spec audits and regression-first red/green evidence were used instead.
+
+## Final commit inventory
+
+All commits from fixed BASE through verified HEAD `306e63c`, oldest first:
+
+```text
+67bd7b6 docs: record pinned integration reconnaissance
+a3f0537 docs: define implementation architecture and TDD slices
+5abaaf0 feat: register AI Assistant plugin
+65d78e3 feat: validate course assistant settings
+19bd561 feat: enable native assistant course tab
+b10580c feat: isolate persistent assistant history
+e670b15 feat: orchestrate moderated multi-turn asks
+f367b6b feat: harden OpenAI provider failures
+924ca77 feat: secure course-scoped assistant HTTP API
+077efa3 feat: add accessible legacy assistant conversation
+2718edf test: verify independent distribution installation
+0c1ef1e test: record fresh full verification evidence
+256bc4b fix: close review-round-1 LMS and verification gaps
+ae175a7 docs: disposition review-round-1 findings
+595c16f test: verify review-round-1 full matrix
+1c03713 fix: register assistant through native dynamic tabs
+df4c16b docs: disposition review-round-2 native tab findings
+306e63c test: verify review-round-2 full matrix
+<this commit> docs: finalize delivery artifacts
+```
+
+The final entry is the metadata-only delivery commit containing this inventory; its actual SHA is available from Git and reported separately because embedding it here would be self-referential. The verified implementation SHA in `RESULT.json.final_sha` remains `306e63cefb2c94d22648c24b3fdc4c486f976e14`.
+
+## Final outcome
+
+**PASS — fix rounds used: 2 of 3. No unresolved Spec, Standards, correctness, authorization/isolation, secret-leak, reference-boundary, or skipped-as-proof findings.** Real-LMS and real-provider checks remain explicitly unrun manual post-deploy limitations.

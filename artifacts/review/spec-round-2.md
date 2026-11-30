@@ -73,3 +73,54 @@ Recorded references remain edx-platform `83d5f8ad8406100c592860326a9b41d0d1ab593
 Available tools provide no file-writing capability, so `artifacts/review/spec-round-2.md` was not physically written. No code edits, commits, or pushes were performed.
 
 **Final merge verdict: BLOCK** — the primary native dynamic-tab acceptance behavior is absent despite the otherwise comprehensive passing matrix.
+
+# Fresh final Spec re-review — round 2
+
+**Repository:** `/home/bench/src/openedx-ai-assistant`  
+**Branch:** `glm/init-implementation`  
+**BASE:** `347587b0439c2102dda21ad1444bd49e8e1e2a81`  
+**Review HEAD:** `306e63cefb2c94d22648c24b3fdc4c486f976e14`  
+**Verdict:** **PASS**
+
+## Review
+
+### Correct
+
+- **Native dynamic-tab acceptance now follows the pinned LMS path.** `AIAssistantTab` declares `is_dynamic = True`, `allow_multiple = False`, title `AI Assistant`, type `ai_assistant`, priority `45`, and the fragment view (`openedx_ai_assistant/tabs.py:6-20`). `tests/test_lms_signatures.py:143-200` loads the installed `openedx.course_tab` entry point, executes the pinned `CourseTabPluginManager`, `_get_dynamic_tabs`, and `get_course_tab_list` definitions, and confirms:
+  - exactly one assistant entry appears alongside the persisted courseware tab;
+  - repeated menu assembly still produces exactly one;
+  - `course.tabs` remains unchanged;
+  - the link uses `course_tab_view/<course>/ai_assistant/`.
+  
+  Direct inspection confirms the pinned collector selects classes with `is_dynamic` (`/home/bench/src/edx-platform/lms/djangoapps/courseware/tabs.py:352-371`), while `CourseTabView.get` resolves `course.tabs + _get_dynamic_tabs(...)` (`/home/bench/src/edx-platform/lms/djangoapps/courseware/views/views.py:533-551`). `TabFragmentViewMixin` supplies the generic route when no `view_name` is set (`/home/bench/src/edx-platform/xmodule/tabs.py:246-265`).
+
+- **All previously reported fixes remain present.** Real `COURSE_ID_PATTERN` registration, `CourseAccessRedirect` normalization, staff-only chapter/subsection exclusion, fixed-SHA adapter signature checks, full pinned-baseline dependency resolution, licensing, and ignore policy were independently inspected. The installed-menu regression now tests the behavior that previously exposed the dynamic-tab omission rather than manually persisting a tab.
+
+- **Authorization, public-course behavior, and isolation satisfy the contract.** Fragment, history, ask, and reset paths independently authorize through the LMS adapter (`openedx_ai_assistant/fragments.py:10-30`; `views.py:32-78`). Anonymous and unenrolled users remain denied even when a course is publicly visible. Configuration, conversations, provider context, and generated endpoint URLs use the authorized course’s canonical key. Persistence is uniquely scoped by user and course; tests cover cross-user/cross-course isolation, staff/instructor access, malformed/incomplete configuration, CSRF, JSON validation, and unauthorized direct requests.
+
+- **Persistence and reset behavior are bounded and race-safe.** No transaction remains open across moderation or completion. A generation snapshot prevents a pre-reset response from restoring cleared history; locked append/reset transactions and sequence allocation protect concurrent updates (`openedx_ai_assistant/conversations.py:38-110,159-220`). Questions are stripped and restricted to `1..4000` characters, replies to `16000`, stored history to 50 messages, and provider history to 20. Overview bounds are `2500/30/12`; context text is at most 4000 characters and configured `max_tokens` is `1..4000`.
+
+- **Provider behavior is safe and specification-compliant.** The client uses a 30-second timeout, zero retries, configured URL/model/token values, and empty/placeholder-key handling. Moderation precedes completion; only moderation HTTP 403 fails open. Authentication, timeout, connection, rate-limit, malformed-response, and other failures map to stable redacted learner errors. Failed requests do not persist fabricated messages (`openedx_ai_assistant/providers.py:15-131`).
+
+- **Browser security and accessibility remain intact.** Requests retain same-origin credentials and CSRF headers. Learner text uses text nodes; assistant Markdown is constructed through sanitizing DOM APIs without an unsafe HTML sink. Tests exercise keyboard behavior, one-flight controls, recoverable errors, reset confirmation/cancellation, reload/history, malicious HTML and URLs, accessible labels/live regions, responsive layout, and RequireJS load order.
+
+- **Distribution and independence requirements are met.** Runtime dependencies are exactly `Django==5.2.11` and `openai>=1,<3`. No XBlock dependency, import, copied `ai_endpoint.py`, XBlock runtime, or usage-ID coupling was found. The full pinned `base.txt` resolution demonstrates the original `openai==0.28.1` conflict and successful resolution after changing only that pin. Wheel/sdist checks cover migrations, templates, JS/CSS/vendor assets, forbidden-source scans, and fresh installations where `chatgptxblock` is absent. Installation, migration, rollback, configuration remediation, security limits, OpenAI upgrade, and manual real-LMS limitations are documented.
+
+### Fixed
+
+- **Previous P0 native dynamic-tab omission:** resolved by `is_dynamic = True` and the installed-entry-point regression described above. The earlier route, authorization, confidential-context, signature-verification, resolver, license, and ignore-policy findings also remain resolved.
+
+### Finding
+
+**No issues found.** No unresolved Spec, security, or correctness omission qualifies at the required review HEAD.
+
+### Verification and tooling limitations
+
+- The checkout has no working-tree changes against review HEAD `306e63cefb2c94d22648c24b3fdc4c486f976e14`. Reflog records a non-empty target-branch history from the specified BASE through that HEAD, including the native dynamic-tab fix and subsequent verification commits.
+- The retained canonical `make test` run at disposition HEAD `df4c16b98a07a31ba7cfe982c19aaa4ed082839a` exited 0 with **165 passed, 0 failed, 0 skipped**, plus **2/2 fresh-install smoke checks** (`artifacts/verification/review-round-2-matrix.json`). Tests were not rerun during this read-only review.
+- Available tooling cannot materialize committed `BASE...HEAD` hunks. This was a direct current-tree audit against the pinned sources, not a claimed hunk-by-hunk committed-range review; consequently, exact path-level target-only attribution for every commit is unavailable. Current target and reference source showed no out-of-scope implementation coupling.
+- Edx-platform remains pinned at `83d5f8ad8406100c592860326a9b41d0d1ab5933`; chatgpt-xblock at `35c8aeb45c229c2c10c06c42cb1c9afabe18aa82`. They were inspected read-only. Independent current reference working-tree status was unavailable.
+- The code-review skill and its word budget were unavailable. Real-LMS and real-provider checks remain explicitly documented manual post-deployment checks, not skipped automated requirements or claimed executions.
+- No file-writing tool was available, so this report could not be physically appended to `artifacts/review/spec-round-2.md`. No code edits, commits, or pushes were performed.
+
+- **Merge verdict: OK**

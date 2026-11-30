@@ -134,9 +134,11 @@ ae175a7 docs: disposition review-round-1 findings
 595c16f test: verify review-round-1 full matrix
 1c03713 fix: register assistant through native dynamic tabs
 df4c16b docs: disposition review-round-2 native tab findings
+306e63c test: verify review-round-2 full matrix
+<this commit> docs: finalize delivery artifacts
 ```
 
-This new evidence commit contains only this report, the handoff update, `artifacts/verification/review-round-2-*`, and the regenerated required screenshot. **Next required action:** a fresh final Spec re-review (PROMPT step 3.7), because round-2 changed native dynamic-tab acceptance behavior.
+The `306e63c` evidence commit contains only this report, the handoff update, `artifacts/verification/review-round-2-*`, and the regenerated required screenshot. The fresh final Spec re-review is now **PASS**, preserved verbatim in `artifacts/review/spec-round-2.md`. The final `<this commit>` inventory entry is the metadata-only delivery commit; its actual SHA is reported by Git because a committed file cannot contain its own commit hash.
 
 ## Limitations and checkout boundaries
 
@@ -144,3 +146,11 @@ This new evidence commit contains only this report, the handoff update, `artifac
 - **Not run:** manual real-provider authentication, moderation and completion calls. Automated provider tests use mocked SDK/network boundaries; browser HTTP is mocked.
 - Playwright's public noble image supplies Python 3.12; its DOM result is not Python 3.11 product compatibility evidence. All product, build, resolver and fresh-install checks used Python 3.11.
 - At verification, the target had only evidence/generated-test output changes; both read-only reference checkouts remained at the pinned SHAs above with empty `git status --short`. No reference file was changed.
+
+## Final delivery status
+
+- **PASS:** fresh final Spec re-review at `306e63cefb2c94d22648c24b3fdc4c486f976e14` found no issues. Both Standards and Spec axes, all rounds and all dispositions, are aggregated in `REVIEW.md`; **2 fix rounds** were used and no finding remains unresolved.
+- Final verified implementation HEAD is `306e63cefb2c94d22648c24b3fdc4c486f976e14`; delivery documentation is a metadata-only descendant. No product or test code changed after the green matrix above.
+- Final delivery inspection rechecked the target on `glm/init-implementation`, the origin URL and branch push, the non-empty fixed-BASE diff and full log, the sole target worktree and expected local/remote refs, committed package/evidence presence, and both reference checkouts at their pinned SHAs with empty status/diff.
+- `RESULT.json` records `status: complete`, exact suites/commands/counts, fixed reference pins, zero push failures, empty unresolved findings, and the manual not-run checks. The `pr` skill was unavailable in the accessible configured paths, so `PR_BODY.md` follows SPEC section 11 directly.
+- Final `git status --short`: target clean after the delivery commit; edx-platform clean at `83d5f8ad8406100c592860326a9b41d0d1ab5933`; chatgpt-xblock clean at `35c8aeb45c229c2c10c06c42cb1c9afabe18aa82`.
