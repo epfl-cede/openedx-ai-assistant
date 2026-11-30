@@ -29,4 +29,4 @@ tests/test_providers.py ..........                                       [ 98%]
 tests/test_tab.py ......                                                 [100%]
 
 -------- generated xml file: /workspace/artifacts/test/python-junit.xml --------
-============================= 346 passed in 17.05s =============================
+============================= 346 passed in 16.96s =============================

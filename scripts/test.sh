@@ -41,6 +41,8 @@ BASELINE_FILES=(
     xmodule/modulestore/inheritance.py
     openedx/core/djangoapps/plugins/constants.py
     openedx/envs/common.py
+    # tests/dom/test_legacy_requirejs.py: loaded after require.js on legacy LMS pages.
+    common/static/js/RequireJS-namespace-undefine.js
 )
 
 mkdir -p "${RESULTS_DIR}" "${REPO_DIR}/.cache/pip"
@@ -90,7 +92,9 @@ run_dom_suite() {
         --env PIP_CACHE_DIR=/workspace/.cache/pip \
         --env PIP_DISABLE_PIP_VERSION_CHECK=1 \
         --env PYTHONDONTWRITEBYTECODE=1 \
+        --env EDX_PLATFORM_BASELINE=/baseline \
         --volume "${REPO_DIR}:/workspace" \
+        --volume "${BASELINE_DIR}:/baseline:ro" \
         --workdir /workspace \
         "${PLAYWRIGHT_IMAGE}" \
         bash -c '

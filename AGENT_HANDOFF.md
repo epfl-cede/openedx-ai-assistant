@@ -3,7 +3,7 @@
 ## State
 - Checkout: `/home/bench/src/openedx-ai-assistant` (origin `git@github.com:epfl-cede/openedx-ai-assistant.git`)
 - Host: `staging-bench-claude`; branch: `claude/init-implementation` (created from BASE_SHA, no worktrees)
-- HEAD: slice-15 commit; check `git log --oneline -1`
+- HEAD: slice-16 commit; check `git log --oneline -1`
 - BASE_SHA: `347587b0439c2102dda21ad1444bd49e8e1e2a81` (master; PROMPT.md + SPEC.md committed, tree clean)
 - EDX_PLATFORM_SHA: `83d5f8ad8406100c592860326a9b41d0d1ab5933`, branch `open-release/ulmo-sms.master`, status_clean: true. Read via `git -C ~/src/edx-platform show <SHA>:<path>`.
 - chatgpt-xblock HEAD: `35c8aeb45c229c2c10c06c42cb1c9afabe18aa82` (branch `main`), status_clean: true
@@ -45,7 +45,8 @@
 - Completed: 13 assistant-markdown-rendering (`scripts/test.sh`: 318 passed, 0 failed, 0 skipped; `openedx_ai_assistant/rendering.py` (markdown fenced_code+tables -> nh3 allowlist, http/https/mailto, `rel=noopener noreferrer nofollow`, no `img`), `views._message_json` adds `html` to assistant messages only; `tests/test_markdown_rendering.py` (40 cases); older endpoint tests updated for the `html` field; red/mutation/green in `artifacts/tdd/assistant-markdown-rendering.log`; notes in plan "Slice 13 implementation notes")
 - Completed: 14 tab-fragment-page (`scripts/test.sh`: 346 passed, 0 failed, 0 skipped; `openedx_ai_assistant/fragments.py` (re-authorizes, `Http404` on any refusal), `templates/openedx_ai_assistant/assistant.html` (DOM contract for slices 15/16 in plan "Slice 14 implementation notes"), comment-only `static/openedx_ai_assistant/assistant.{css,js}`, `tabs.fragment_view_name`; `tests/settings.py` templates/staticfiles; `tests/test_tab_fragment.py` (28 cases); red/mutation/green in `artifacts/tdd/tab-fragment-page.log`)
 - Completed: 15 browser-chat-ui (`scripts/test.sh`: python stage 346 passed, DOM stage 20 passed; 0 failed, 0 skipped; `static/openedx_ai_assistant/assistant.{js,css}` (history/empty state, ask, one request at a time, 75 s fetch timeout, failure restores the question and drops the unsent bubble, Enter/Shift+Enter, user text as text), `scripts/test.sh` stage 4 (Playwright image pinned by digest, `dom` extra), `tests/dom/{conftest,test_chat_ui}.py` (20 cases, `page.route` harness over the real fragment + static files); red/mutation/green in `artifacts/tdd/browser-chat-ui.log`; notes in plan "Slice 15 implementation notes")
-- Pending (in order): 16 browser-reset-sanitize-legacy, 17 dist-install-independence, 18 operator-docs
+- Completed: 16 browser-reset-sanitize-legacy (`scripts/test.sh`: python stage 346 passed, DOM stage 44 passed; 0 failed, 0 skipped; `assistant.js` reset (New conversation enabled only with a conversation, confirm/cancel with focus handling, CSRF POST, one request at a time, failure keeps history), `assistant.css` toolbar/confirm; `tests/dom/{test_reset,test_sanitization,test_legacy_requirejs,test_layout}.py` (24 cases), harness: reset route, `extra_files`, console errors; RequireJS 2.3.7 npm tarball pinned by sha256 (cached `.cache/requirejs/`), baseline `RequireJS-namespace-undefine.js` exported + `/baseline` mounted in the DOM stage; screenshot `artifacts/ai-assistant.png`; red/mutation/green in `artifacts/tdd/browser-reset-sanitize-legacy.log`; notes in plan "Slice 16 implementation notes")
+- Pending (in order): 17 dist-install-independence, 18 operator-docs
 - Fix round: 0/3
 
 ## Logs / artifacts
@@ -59,4 +60,4 @@
 - DEBUG-level `openai`/`httpcore` logging names the gateway URL and payloads (operator-controlled; INFO is clean; README note due in slice 18).
 
 ## Next action
-step 3: implement slice 16 browser-reset-sanitize-legacy (reset confirm/cancel in `assistant.js`, malicious real-renderer payloads, RequireJS-first smoke with no console errors, transcript height/scroll, screenshot `artifacts/ai-assistant.png`; extend `tests/dom/`)
+step 3: implement slice 17 dist-install-independence (stage 3 of `scripts/test.sh`: wheel/sdist contents incl. templates/static/migrations, fresh-container install without the XBlock, `import chatgptxblock` fails, config tests + entry points from the installed dist, forbidden-dependency scan; `MANIFEST.in`, `tests/install/`)

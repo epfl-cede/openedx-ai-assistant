@@ -1,0 +1,753 @@
+# Slice 16 browser-reset-sanitize-legacy — RED (2026-11-30T17:45:38Z, HEAD e6cc260 + uncommitted tests)
+# Command: scripts/test.sh (stage 4 = DOM suite, mcr.microsoft.com/playwright/python:v1.58.0-noble); assistant.js has no reset behaviour yet (New conversation stays disabled)
+# Sanitization, legacy RequireJS and layout tests pass already at red: their behaviour shipped with slices 13 (server-side sanitizer) and 15 (IIFE JS, bounded CSS). Mutation checks below prove they can fail.
+# python stage: ============================= 346 passed in 17.52s =============================
+
+== stage: DOM suite (mcr.microsoft.com/playwright/python:v1.58.0-noble@sha256:678457c4c323b981d8b4befc57b95366bb1bb6aa30057b1269f6b171e8d9975a)
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0
+django: version: 5.2.19, settings: tests.settings (from ini)
+rootdir: /workspace
+configfile: pyproject.toml
+plugins: base-url-2.1.0, anyio-4.16.0, django-4.14.0, playwright-0.7.2
+collected 44 items
+
+tests/dom/test_chat_ui.py ....................                           [ 45%]
+tests/dom/test_layout.py ....                                            [ 54%]
+tests/dom/test_legacy_requirejs.py ..                                    [ 59%]
+tests/dom/test_reset.py .FFFFFFFFFFF.FF                                  [ 93%]
+tests/dom/test_sanitization.py ...                                       [100%]
+
+=================================== FAILURES ===================================
+______ test_new_conversation_is_offered_once_history_is_loaded[chromium] _______
+
+with_history = <tests.dom.conftest.AssistantPage object at 0x7f9bf5d54aa0>
+
+    def test_new_conversation_is_offered_once_history_is_loaded(with_history):
+>       expect(with_history.new_conversation).to_be_enabled()
+E       AssertionError: Locator expected to be enabled
+E       Actual value: disabled 
+E       Call log:
+E         - Expect "to_be_enabled" with timeout 5000ms
+E         - waiting for get_by_role("button", name="New conversation")
+E           9 × locator resolved to <button disabled type="button" class="openedx-ai-assistant__new">New conversation</button>
+E             - unexpected value "disabled"
+
+tests/dom/test_reset.py:44: AssertionError
+_ test_new_conversation_asks_for_confirmation_without_sending_anything[chromium] _
+
+with_history = <tests.dom.conftest.AssistantPage object at 0x7f9bf5474f20>
+
+    def test_new_conversation_asks_for_confirmation_without_sending_anything(with_history):
+>       with_history.new_conversation.click()
+
+tests/dom/test_reset.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/tmp/venv/lib/python3.12/site-packages/playwright/sync_api/_generated.py:15631: in click
+    self._sync(
+/tmp/venv/lib/python3.12/site-packages/playwright/_impl/_locator.py:162: in click
+    return await self._frame._click(self._selector, strict=True, **params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/tmp/venv/lib/python3.12/site-packages/playwright/_impl/_frame.py:566: in _click
+    await self._channel.send("click", self._timeout, locals_to_params(locals()))
+/tmp/venv/lib/python3.12/site-packages/playwright/_impl/_connection.py:69: in send
+    return await self._connection.wrap_api_call(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl._connection.Connection object at 0x7f9bf63d49e0>
+cb = <function Channel.send.<locals>.<lambda> at 0x7f9bf5439d00>
+is_internal = False, title = None
+
+    async def wrap_api_call(
+        self, cb: Callable[[], Any], is_internal: bool = False, title: str = None
+    ) -> Any:
+        if self._api_zone.get():
+            return await cb()
+        task = asyncio.current_task(self._loop)
+        st: List[inspect.FrameInfo] = getattr(
+            task, "__pw_stack__", None
+        ) or inspect.stack(0)
+    
+        parsed_st = _extract_stack_trace_information_from_stack(st, is_internal, title)
+        self._api_zone.set(parsed_st)
+        try:
+            return await cb()
+        except Exception as error:
+>           raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E           playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.
+E           Call log:
+E             - waiting for get_by_role("button", name="New conversation")
+E               - locator resolved to <button disabled type="button" class="openedx-ai-assistant__new">New conversation</button>
+E             - attempting click action
+E               2 × waiting for element to be visible, enabled and stable
+E                 - element is not enabled
+E               - retrying click action
+E               - waiting 20ms
+E               2 × waiting for element to be visible, enabled and stable
+E                 - element is not enabled
+E               - retrying click action
+E                 - waiting 100ms
+E               58 × waiting for element to be visible, enabled and stable
+E                  - element is not enabled
+E                - retrying click action
+E                  - waiting 500ms
+
+/tmp/venv/lib/python3.12/site-packages/playwright/_impl/_connection.py:559: TimeoutError
+_________________ test_cancel_keeps_the_conversation[chromium] _________________
+
+with_history = <tests.dom.conftest.AssistantPage object at 0x7f9bf6173320>
+
+    def test_cancel_keeps_the_conversation(with_history):
+>       with_history.new_conversation.click()
+
+tests/dom/test_reset.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/tmp/venv/lib/python3.12/site-packages/playwright/sync_api/_generated.py:15631: in click
+    self._sync(
+/tmp/venv/lib/python3.12/site-packages/playwright/_impl/_locator.py:162: in click
+    return await self._frame._click(self._selector, strict=True, **params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/tmp/venv/lib/python3.12/site-packages/playwright/_impl/_frame.py:566: in _click
+    await self._channel.send("click", self._timeout, locals_to_params(locals()))
+/tmp/venv/lib/python3.12/site-packages/playwright/_impl/_connection.py:69: in send
+    return await self._connection.wrap_api_call(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl._connection.Connection object at 0x7f9bf63d49e0>
+cb = <function Channel.send.<locals>.<lambda> at 0x7f9bf5d31800>
+is_internal = False, title = None
+
+    async def wrap_api_call(
+        self, cb: Callable[[], Any], is_internal: bool = False, title: str = None
+    ) -> Any:
+        if self._api_zone.get():
+            return await cb()
+        task = asyncio.current_task(self._loop)
+        st: List[inspect.FrameInfo] = getattr(
+            task, "__pw_stack__", None
+        ) or inspect.stack(0)
+    
+        parsed_st = _extract_stack_trace_information_from_stack(st, is_internal, title)
+        self._api_zone.set(parsed_st)
+        try:
+            return await cb()
+        except Exception as error:
+>           raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E           playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.
+E           Call log:
+E             - waiting for get_by_role("button", name="New conversation")
+E               - locator resolved to <button disabled type="button" class="openedx-ai-assistant__new">New conversation</button>
+E             - attempting click action
+E               2 × waiting for element to be visible, enabled and stable
+E                 - element is not enabled
+E               - retrying click action
+E               - waiting 20ms
+E               2 × waiting for element to be visible, enabled and stable
+E                 - element is not enabled
+E               - retrying click action
+E                 - waiting 100ms
+E               58 × waiting for element to be visible, enabled and stable
+E                  - element is not enabled
+E                - retrying click action
+E                  - waiting 500ms
+
+/tmp/venv/lib/python3.12/site-packages/playwright/_impl/_connection.py:559: TimeoutError
+_______ test_confirm_resets_the_conversation_and_starts_empty[chromium] ________
+
+with_history = <tests.dom.conftest.AssistantPage object at 0x7f9bf5d15e80>
+
+    def test_confirm_resets_the_conversation_and_starts_empty(with_history):
+>       with_history.new_conversation.click()
+
+tests/dom/test_reset.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/tmp/venv/lib/python3.12/site-packages/playwright/sync_api/_generated.py:15631: in click
+    self._sync(
+/tmp/venv/lib/python3.12/site-packages/playwright/_impl/_locator.py:162: in click
+    return await self._frame._click(self._selector, strict=True, **params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/tmp/venv/lib/python3.12/site-packages/playwright/_impl/_frame.py:566: in _click
+    await self._channel.send("click", self._timeout, locals_to_params(locals()))
+/tmp/venv/lib/python3.12/site-packages/playwright/_impl/_connection.py:69: in send
+    return await self._connection.wrap_api_call(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl._connection.Connection object at 0x7f9bf63d49e0>
+cb = <function Channel.send.<locals>.<lambda> at 0x7f9bf5419800>
+is_internal = False, title = None
+
+    async def wrap_api_call(
+        self, cb: Callable[[], Any], is_internal: bool = False, title: str = None
+    ) -> Any:
+        if self._api_zone.get():
+            return await cb()
+        task = asyncio.current_task(self._loop)
+        st: List[inspect.FrameInfo] = getattr(
+            task, "__pw_stack__", None
+        ) or inspect.stack(0)
+    
+        parsed_st = _extract_stack_trace_information_from_stack(st, is_internal, title)
+        self._api_zone.set(parsed_st)
+        try:
+            return await cb()
+        except Exception as error:
+>           raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E           playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.
+E           Call log:
+E             - waiting for get_by_role("button", name="New conversation")
+E               - locator resolved to <button disabled type="button" class="openedx-ai-assistant__new">New conversation</button>
+E             - attempting click action
+E               2 × waiting for element to be visible, enabled and stable
+E                 - element is not enabled
+E               - retrying click action
+E               - waiting 20ms
+E               2 × waiting for element to be visible, enabled and stable
+E                 - element is not enabled
+E               - retrying click action
+E                 - waiting 100ms
+E               58 × waiting for element to be visible, enabled and stable
+E                  - element is not enabled
+E                - retrying click action
+E                  - waiting 500ms
+
+/tmp/venv/lib/python3.12/site-packages/playwright/_impl/_connection.py:559: TimeoutError
+__________________ test_reset_is_keyboard_operable[chromium] ___________________
+
+with_history = <tests.dom.conftest.AssistantPage object at 0x7f9bf5e31310>
+
+    def test_reset_is_keyboard_operable(with_history):
+        keyboard = with_history.page.keyboard
+        with_history.new_conversation.focus()
+    
+        keyboard.press("Enter")
+>       expect(with_history.cancel_reset).to_be_focused()
+E       AssertionError: Locator expected to be focused
+E       Actual value: None
+E       Error: element(s) not found 
+E       Call log:
+E         - Expect "to_be_focused" with timeout 5000ms
+E         - waiting for get_by_role("button", name="Cancel")
+
+tests/dom/test_reset.py:97: AssertionError
+_______ test_one_request_at_a_time_while_the_reset_is_pending[chromium] ________
+
+with_history = <tests.dom.conftest.AssistantPage object at 0x7f9bf5e31430>
+
+    def test_one_request_at_a_time_while_the_reset_is_pending(with_history):
+        with_history.lms.reset_replies.append("hold")
+>       with_history.new_conversation.click()
+
+tests/dom/test_reset.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/tmp/venv/lib/python3.12/site-packages/playwright/sync_api/_generated.py:15631: in click
+    self._sync(
+/tmp/venv/lib/python3.12/site-packages/playwright/_impl/_locator.py:162: in click
+    return await self._frame._click(self._selector, strict=True, **params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/tmp/venv/lib/python3.12/site-packages/playwright/_impl/_frame.py:566: in _click
+    await self._channel.send("click", self._timeout, locals_to_params(locals()))
+/tmp/venv/lib/python3.12/site-packages/playwright/_impl/_connection.py:69: in send
+    return await self._connection.wrap_api_call(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl._connection.Connection object at 0x7f9bf63d49e0>
+cb = <function Channel.send.<locals>.<lambda> at 0x7f9bf5d111c0>
+is_internal = False, title = None
+
+    async def wrap_api_call(
+        self, cb: Callable[[], Any], is_internal: bool = False, title: str = None
+    ) -> Any:
+        if self._api_zone.get():
+            return await cb()
+        task = asyncio.current_task(self._loop)
+        st: List[inspect.FrameInfo] = getattr(
+            task, "__pw_stack__", None
+        ) or inspect.stack(0)
+    
+        parsed_st = _extract_stack_trace_information_from_stack(st, is_internal, title)
+        self._api_zone.set(parsed_st)
+        try:
+            return await cb()
+        except Exception as error:
+>           raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E           playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.
+E           Call log:
+E             - waiting for get_by_role("button", name="New conversation")
+E               - locator resolved to <button disabled type="button" class="openedx-ai-assistant__new">New conversation</button>
+E             - attempting click action
+E               2 × waiting for element to be visible, enabled and stable
+E                 - element is not enabled
+E               - retrying click action
+E               - waiting 20ms
+E               2 × waiting for element to be visible, enabled and stable
+E                 - element is not enabled
+E               - retrying click action
+E                 - waiting 100ms
+E               58 × waiting for element to be visible, enabled and stable
+E                  - element is not enabled
+E                - retrying click action
+E                  - waiting 500ms
+
+/tmp/venv/lib/python3.12/site-packages/playwright/_impl/_connection.py:559: TimeoutError
+_ test_failed_reset_keeps_the_conversation_and_shows_the_error[chromium-forbidden] _
+
+with_history = <tests.dom.conftest.AssistantPage object at 0x7f9bf5d17770>
+reply = (403, {'error': {'code': 'forbidden', 'message': 'You do not have access to the AI Assistant for this course.'}})
+message = 'You do not have access to the AI Assistant for this course.'
+
+    @pytest.mark.parametrize(
+        "reply, message",
+        [
+            (error_reply("forbidden"), "You do not have access to the AI Assistant for this course."),
+            ((403, "<h1>Forbidden (403)</h1><p>CSRF verification failed.</p>"), RESET_FAILED),
+            ("abort", RESET_FAILED),
+        ],
+        ids=["forbidden", "csrf-html", "network"],
+    )
+    def test_failed_reset_keeps_the_conversation_and_shows_the_error(with_history, reply, message):
+        with_history.lms.reset_replies.append(reply)
+>       with_history.new_conversation.click()
+
+tests/dom/test_reset.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/tmp/venv/lib/python3.12/site-packages/playwright/sync_api/_generated.py:15631: in click
+    self._sync(
+/tmp/venv/lib/python3.12/site-packages/playwright/_impl/_locator.py:162: in click
+    return await self._frame._click(self._selector, strict=True, **params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/tmp/venv/lib/python3.12/site-packages/playwright/_impl/_frame.py:566: in _click
+    await self._channel.send("click", self._timeout, locals_to_params(locals()))
+/tmp/venv/lib/python3.12/site-packages/playwright/_impl/_connection.py:69: in send
+    return await self._connection.wrap_api_call(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl._connection.Connection object at 0x7f9bf63d49e0>
+cb = <function Channel.send.<locals>.<lambda> at 0x7f9bf5d12d40>
+is_internal = False, title = None
+
+    async def wrap_api_call(
+        self, cb: Callable[[], Any], is_internal: bool = False, title: str = None
+    ) -> Any:
+        if self._api_zone.get():
+            return await cb()
+        task = asyncio.current_task(self._loop)
+        st: List[inspect.FrameInfo] = getattr(
+            task, "__pw_stack__", None
+        ) or inspect.stack(0)
+    
+        parsed_st = _extract_stack_trace_information_from_stack(st, is_internal, title)
+        self._api_zone.set(parsed_st)
+        try:
+            return await cb()
+        except Exception as error:
+>           raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E           playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.
+E           Call log:
+E             - waiting for get_by_role("button", name="New conversation")
+E               - locator resolved to <button disabled type="button" class="openedx-ai-assistant__new">New conversation</button>
+E             - attempting click action
+E               2 × waiting for element to be visible, enabled and stable
+E                 - element is not enabled
+E               - retrying click action
+E               - waiting 20ms
+E               2 × waiting for element to be visible, enabled and stable
+E                 - element is not enabled
+E               - retrying click action
+E                 - waiting 100ms
+E               58 × waiting for element to be visible, enabled and stable
+E                  - element is not enabled
+E                - retrying click action
+E                  - waiting 500ms
+
+/tmp/venv/lib/python3.12/site-packages/playwright/_impl/_connection.py:559: TimeoutError
+_ test_failed_reset_keeps_the_conversation_and_shows_the_error[chromium-csrf-html] _
+
+with_history = <tests.dom.conftest.AssistantPage object at 0x7f9bf5f74740>
+reply = (403, '<h1>Forbidden (403)</h1><p>CSRF verification failed.</p>')
+message = 'Could not start a new conversation. Please try again.'
+
+    @pytest.mark.parametrize(
+        "reply, message",
+        [
+            (error_reply("forbidden"), "You do not have access to the AI Assistant for this course."),
+            ((403, "<h1>Forbidden (403)</h1><p>CSRF verification failed.</p>"), RESET_FAILED),
+            ("abort", RESET_FAILED),
+        ],
+        ids=["forbidden", "csrf-html", "network"],
+    )
+    def test_failed_reset_keeps_the_conversation_and_shows_the_error(with_history, reply, message):
+        with_history.lms.reset_replies.append(reply)
+>       with_history.new_conversation.click()
+
+tests/dom/test_reset.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/tmp/venv/lib/python3.12/site-packages/playwright/sync_api/_generated.py:15631: in click
+    self._sync(
+/tmp/venv/lib/python3.12/site-packages/playwright/_impl/_locator.py:162: in click
+    return await self._frame._click(self._selector, strict=True, **params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/tmp/venv/lib/python3.12/site-packages/playwright/_impl/_frame.py:566: in _click
+    await self._channel.send("click", self._timeout, locals_to_params(locals()))
+/tmp/venv/lib/python3.12/site-packages/playwright/_impl/_connection.py:69: in send
+    return await self._connection.wrap_api_call(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl._connection.Connection object at 0x7f9bf63d49e0>
+cb = <function Channel.send.<locals>.<lambda> at 0x7f9bf5ebede0>
+is_internal = False, title = None
+
+    async def wrap_api_call(
+        self, cb: Callable[[], Any], is_internal: bool = False, title: str = None
+    ) -> Any:
+        if self._api_zone.get():
+            return await cb()
+        task = asyncio.current_task(self._loop)
+        st: List[inspect.FrameInfo] = getattr(
+            task, "__pw_stack__", None
+        ) or inspect.stack(0)
+    
+        parsed_st = _extract_stack_trace_information_from_stack(st, is_internal, title)
+        self._api_zone.set(parsed_st)
+        try:
+            return await cb()
+        except Exception as error:
+>           raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E           playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.
+E           Call log:
+E             - waiting for get_by_role("button", name="New conversation")
+E               - locator resolved to <button disabled type="button" class="openedx-ai-assistant__new">New conversation</button>
+E             - attempting click action
+E               2 × waiting for element to be visible, enabled and stable
+E                 - element is not enabled
+E               - retrying click action
+E               - waiting 20ms
+E               2 × waiting for element to be visible, enabled and stable
+E                 - element is not enabled
+E               - retrying click action
+E                 - waiting 100ms
+E               58 × waiting for element to be visible, enabled and stable
+E                  - element is not enabled
+E                - retrying click action
+E                  - waiting 500ms
+
+/tmp/venv/lib/python3.12/site-packages/playwright/_impl/_connection.py:559: TimeoutError
+_ test_failed_reset_keeps_the_conversation_and_shows_the_error[chromium-network] _
+
+with_history = <tests.dom.conftest.AssistantPage object at 0x7f9bf61910d0>
+reply = 'abort'
+message = 'Could not start a new conversation. Please try again.'
+
+    @pytest.mark.parametrize(
+        "reply, message",
+        [
+            (error_reply("forbidden"), "You do not have access to the AI Assistant for this course."),
+            ((403, "<h1>Forbidden (403)</h1><p>CSRF verification failed.</p>"), RESET_FAILED),
+            ("abort", RESET_FAILED),
+        ],
+        ids=["forbidden", "csrf-html", "network"],
+    )
+    def test_failed_reset_keeps_the_conversation_and_shows_the_error(with_history, reply, message):
+        with_history.lms.reset_replies.append(reply)
+>       with_history.new_conversation.click()
+
+tests/dom/test_reset.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/tmp/venv/lib/python3.12/site-packages/playwright/sync_api/_generated.py:15631: in click
+    self._sync(
+/tmp/venv/lib/python3.12/site-packages/playwright/_impl/_locator.py:162: in click
+    return await self._frame._click(self._selector, strict=True, **params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/tmp/venv/lib/python3.12/site-packages/playwright/_impl/_frame.py:566: in _click
+    await self._channel.send("click", self._timeout, locals_to_params(locals()))
+/tmp/venv/lib/python3.12/site-packages/playwright/_impl/_connection.py:69: in send
+    return await self._connection.wrap_api_call(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl._connection.Connection object at 0x7f9bf63d49e0>
+cb = <function Channel.send.<locals>.<lambda> at 0x7f9bf5e95c60>
+is_internal = False, title = None
+
+    async def wrap_api_call(
+        self, cb: Callable[[], Any], is_internal: bool = False, title: str = None
+    ) -> Any:
+        if self._api_zone.get():
+            return await cb()
+        task = asyncio.current_task(self._loop)
+        st: List[inspect.FrameInfo] = getattr(
+            task, "__pw_stack__", None
+        ) or inspect.stack(0)
+    
+        parsed_st = _extract_stack_trace_information_from_stack(st, is_internal, title)
+        self._api_zone.set(parsed_st)
+        try:
+            return await cb()
+        except Exception as error:
+>           raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E           playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.
+E           Call log:
+E             - waiting for get_by_role("button", name="New conversation")
+E               - locator resolved to <button disabled type="button" class="openedx-ai-assistant__new">New conversation</button>
+E             - attempting click action
+E               2 × waiting for element to be visible, enabled and stable
+E                 - element is not enabled
+E               - retrying click action
+E               - waiting 20ms
+E               2 × waiting for element to be visible, enabled and stable
+E                 - element is not enabled
+E               - retrying click action
+E                 - waiting 100ms
+E               58 × waiting for element to be visible, enabled and stable
+E                  - element is not enabled
+E                - retrying click action
+E                  - waiting 500ms
+
+/tmp/venv/lib/python3.12/site-packages/playwright/_impl/_connection.py:559: TimeoutError
+______ test_new_conversation_is_offered_after_the_first_answer[chromium] _______
+
+assistant = <tests.dom.conftest.AssistantPage object at 0x7f9bf5e80380>
+
+    def test_new_conversation_is_offered_after_the_first_answer(assistant):
+        assistant.lms.ask_replies.append(answer_reply("First question", "First answer"))
+        assistant.open()
+        expect(assistant.new_conversation).to_be_disabled()
+    
+        assistant.question.fill("First question")
+        assistant.send.click()
+    
+        expect(assistant.bubbles).to_have_count(2)
+>       expect(assistant.new_conversation).to_be_enabled()
+E       AssertionError: Locator expected to be enabled
+E       Actual value: disabled 
+E       Call log:
+E         - Expect "to_be_enabled" with timeout 5000ms
+E         - waiting for get_by_role("button", name="New conversation")
+E           9 × locator resolved to <button disabled type="button" class="openedx-ai-assistant__new">New conversation</button>
+E             - unexpected value "disabled"
+
+tests/dom/test_reset.py:162: AssertionError
+__ test_new_conversation_is_unavailable_while_an_answer_is_pending[chromium] ___
+
+with_history = <tests.dom.conftest.AssistantPage object at 0x7f9bf60f3140>
+
+    def test_new_conversation_is_unavailable_while_an_answer_is_pending(with_history):
+        with_history.lms.ask_replies.append("hold")
+>       with_history.new_conversation.click()
+
+tests/dom/test_reset.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/tmp/venv/lib/python3.12/site-packages/playwright/sync_api/_generated.py:15631: in click
+    self._sync(
+/tmp/venv/lib/python3.12/site-packages/playwright/_impl/_locator.py:162: in click
+    return await self._frame._click(self._selector, strict=True, **params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/tmp/venv/lib/python3.12/site-packages/playwright/_impl/_frame.py:566: in _click
+    await self._channel.send("click", self._timeout, locals_to_params(locals()))
+/tmp/venv/lib/python3.12/site-packages/playwright/_impl/_connection.py:69: in send
+    return await self._connection.wrap_api_call(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl._connection.Connection object at 0x7f9bf63d49e0>
+cb = <function Channel.send.<locals>.<lambda> at 0x7f9bf5df3100>
+is_internal = False, title = None
+
+    async def wrap_api_call(
+        self, cb: Callable[[], Any], is_internal: bool = False, title: str = None
+    ) -> Any:
+        if self._api_zone.get():
+            return await cb()
+        task = asyncio.current_task(self._loop)
+        st: List[inspect.FrameInfo] = getattr(
+            task, "__pw_stack__", None
+        ) or inspect.stack(0)
+    
+        parsed_st = _extract_stack_trace_information_from_stack(st, is_internal, title)
+        self._api_zone.set(parsed_st)
+        try:
+            return await cb()
+        except Exception as error:
+>           raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E           playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.
+E           Call log:
+E             - waiting for get_by_role("button", name="New conversation")
+E               - locator resolved to <button disabled type="button" class="openedx-ai-assistant__new">New conversation</button>
+E             - attempting click action
+E               2 × waiting for element to be visible, enabled and stable
+E                 - element is not enabled
+E               - retrying click action
+E               - waiting 20ms
+E               2 × waiting for element to be visible, enabled and stable
+E                 - element is not enabled
+E               - retrying click action
+E                 - waiting 100ms
+E               58 × waiting for element to be visible, enabled and stable
+E                  - element is not enabled
+E                - retrying click action
+E                  - waiting 500ms
+
+/tmp/venv/lib/python3.12/site-packages/playwright/_impl/_connection.py:559: TimeoutError
+____________ test_reload_restores_the_stored_conversation[chromium] ____________
+
+assistant = <tests.dom.conftest.AssistantPage object at 0x7f9bf5e81160>
+
+    def test_reload_restores_the_stored_conversation(assistant):
+        assistant.lms.ask_replies.append(answer_reply("Keep this?", "Kept."))
+        assistant.open()
+        assistant.question.fill("Keep this?")
+        assistant.send.click()
+        expect(assistant.bubbles).to_have_text(["Keep this?", "Kept."])
+    
+        # What the history endpoint returns after the successful ask.
+        assistant.lms.history_reply = (
+            200,
+            {"messages": [user_message("Keep this?"), assistant_message("Kept.")]},
+        )
+        assistant.page.reload()
+    
+        expect(assistant.bubbles).to_have_text(["Keep this?", "Kept."])
+>       expect(assistant.new_conversation).to_be_enabled()
+E       AssertionError: Locator expected to be enabled
+E       Actual value: disabled 
+E       Call log:
+E         - Expect "to_be_enabled" with timeout 5000ms
+E         - waiting for get_by_role("button", name="New conversation")
+E           9 × locator resolved to <button disabled type="button" class="openedx-ai-assistant__new">New conversation</button>
+E             - unexpected value "disabled"
+
+tests/dom/test_reset.py:209: AssertionError
+________________ test_reload_after_reset_starts_empty[chromium] ________________
+
+with_history = <tests.dom.conftest.AssistantPage object at 0x7f9bf6171940>
+
+    def test_reload_after_reset_starts_empty(with_history):
+>       with_history.new_conversation.click()
+
+tests/dom/test_reset.py:213: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/tmp/venv/lib/python3.12/site-packages/playwright/sync_api/_generated.py:15631: in click
+    self._sync(
+/tmp/venv/lib/python3.12/site-packages/playwright/_impl/_locator.py:162: in click
+    return await self._frame._click(self._selector, strict=True, **params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/tmp/venv/lib/python3.12/site-packages/playwright/_impl/_frame.py:566: in _click
+    await self._channel.send("click", self._timeout, locals_to_params(locals()))
+/tmp/venv/lib/python3.12/site-packages/playwright/_impl/_connection.py:69: in send
+    return await self._connection.wrap_api_call(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl._connection.Connection object at 0x7f9bf63d49e0>
+cb = <function Channel.send.<locals>.<lambda> at 0x7f9bf5df3ce0>
+is_internal = False, title = None
+
+    async def wrap_api_call(
+        self, cb: Callable[[], Any], is_internal: bool = False, title: str = None
+    ) -> Any:
+        if self._api_zone.get():
+            return await cb()
+        task = asyncio.current_task(self._loop)
+        st: List[inspect.FrameInfo] = getattr(
+            task, "__pw_stack__", None
+        ) or inspect.stack(0)
+    
+        parsed_st = _extract_stack_trace_information_from_stack(st, is_internal, title)
+        self._api_zone.set(parsed_st)
+        try:
+            return await cb()
+        except Exception as error:
+>           raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E           playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.
+E           Call log:
+E             - waiting for get_by_role("button", name="New conversation")
+E               - locator resolved to <button disabled type="button" class="openedx-ai-assistant__new">New conversation</button>
+E             - attempting click action
+E               2 × waiting for element to be visible, enabled and stable
+E                 - element is not enabled
+E               - retrying click action
+E               - waiting 20ms
+E               2 × waiting for element to be visible, enabled and stable
+E                 - element is not enabled
+E               - retrying click action
+E                 - waiting 100ms
+E               58 × waiting for element to be visible, enabled and stable
+E                  - element is not enabled
+E                - retrying click action
+E                  - waiting 500ms
+
+/tmp/venv/lib/python3.12/site-packages/playwright/_impl/_connection.py:559: TimeoutError
+--------- generated xml file: /workspace/artifacts/test/dom-junit.xml ----------
+=========================== short test summary info ============================
+FAILED tests/dom/test_reset.py::test_new_conversation_is_offered_once_history_is_loaded[chromium]
+FAILED tests/dom/test_reset.py::test_new_conversation_asks_for_confirmation_without_sending_anything[chromium]
+FAILED tests/dom/test_reset.py::test_cancel_keeps_the_conversation[chromium]
+FAILED tests/dom/test_reset.py::test_confirm_resets_the_conversation_and_starts_empty[chromium]
+FAILED tests/dom/test_reset.py::test_reset_is_keyboard_operable[chromium] - A...
+FAILED tests/dom/test_reset.py::test_one_request_at_a_time_while_the_reset_is_pending[chromium]
+FAILED tests/dom/test_reset.py::test_failed_reset_keeps_the_conversation_and_shows_the_error[chromium-forbidden]
+FAILED tests/dom/test_reset.py::test_failed_reset_keeps_the_conversation_and_shows_the_error[chromium-csrf-html]
+FAILED tests/dom/test_reset.py::test_failed_reset_keeps_the_conversation_and_shows_the_error[chromium-network]
+FAILED tests/dom/test_reset.py::test_new_conversation_is_offered_after_the_first_answer[chromium]
+FAILED tests/dom/test_reset.py::test_new_conversation_is_unavailable_while_an_answer_is_pending[chromium]
+FAILED tests/dom/test_reset.py::test_reload_restores_the_stored_conversation[chromium]
+FAILED tests/dom/test_reset.py::test_reload_after_reset_starts_empty[chromium]
+================== 13 failed, 31 passed in 304.09s (0:05:04) ===================
+
+# ---------------------------------------------------------------------------
+# MUTATION checks (tests that passed at red), command: scripts/test.sh -k 'sanitization or legacy or layout' (python stage: no tests selected); each mutation reverted afterwards
+
+## M1: assistant.js inserts raw message.content as HTML instead of the server html
+FAILED tests/dom/test_legacy_requirejs.py::test_assistant_works_after_requirejs_without_console_errors[chromium-requirejs-globals]
+FAILED tests/dom/test_legacy_requirejs.py::test_assistant_works_after_requirejs_without_console_errors[chromium-requirejs-namespaced]
+FAILED tests/dom/test_sanitization.py::test_malicious_assistant_markdown_in_history_is_inert[chromium]
+FAILED tests/dom/test_sanitization.py::test_malicious_assistant_answer_to_an_ask_is_inert[chromium]
+E       AssertionError: Locator expected to have text '['Does it work?', 'It works.']'
+E       Actual value: ['Does it work?', 'It **works**.'] 
+E       AssertionError: Locator expected to have text '['Does it work?', 'It works.']'
+E       Actual value: ['Does it work?', 'It **works**.'] 
+E       AssertionError: Locator expected to have count '0'
+E       Actual value: 15 
+
+## M2: assistant.js ends with a UMD block (anonymous define under RequireJS, else window.openedxAiAssistant)
+ERROR tests/dom/test_legacy_requirejs.py::test_assistant_works_after_requirejs_without_console_errors[chromium-requirejs-globals]
+FAILED tests/dom/test_legacy_requirejs.py::test_assistant_works_after_requirejs_without_console_errors[chromium-requirejs-globals]
+FAILED tests/dom/test_legacy_requirejs.py::test_assistant_works_after_requirejs_without_console_errors[chromium-requirejs-namespaced]
+============= 2 failed, 7 passed, 35 deselected, 1 error in 34.86s =============
+E       AssertionError: assert ['Mismatched ...tml#mismatch'] == []
+E         Left contains one more item: 'Mismatched anonymous define() module: function () { return {}; }\nhttps://requirejs.org/docs/errors.html#mismatch'
+E         Use -v to get more diff
+E           playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 30000ms exceeded.
+E       AssertionError: assert ['openedxAiAssistant'] == []
+E         Left contains one more item: 'openedxAiAssistant'
+
+## M3: assistant.css: transcript max-height removed
+FAILED tests/dom/test_layout.py::test_long_transcript_scrolls_inside_a_bounded_box[chromium]
+FAILED tests/dom/test_layout.py::test_small_screen_has_no_horizontal_page_overflow[chromium]
+E       assert 5238 <= ((0.6 * 800) + 1)
+E       AssertionError: Locator expected to be in viewport
+E       Actual value: viewport ratio 0 
+
+## M4: assistant.css: overflow-wrap removed from bubbles
+FAILED tests/dom/test_layout.py::test_small_screen_has_no_horizontal_page_overflow[chromium]
+E           AssertionError: assert False
+E            +  where False = evaluate('el => el.scrollWidth <= el.clientWidth')
+E            +    where evaluate = <Locator frame=<Frame name= url='http://lms.test/courses/course-v1:edX+Demo+2025/tab/ai_assistant/'> selector='.openedx-ai-assistant__message--user, .openedx-ai-assistant__message--assistant >> nth=0'>.evaluate
+
+# ---------------------------------------------------------------------------
+# GREEN (2026-11-30T17:54:22Z): scripts/test.sh, exit 0
+# python stage: ============================= 346 passed in 16.96s =============================
+
+== stage: DOM suite (mcr.microsoft.com/playwright/python:v1.58.0-noble@sha256:678457c4c323b981d8b4befc57b95366bb1bb6aa30057b1269f6b171e8d9975a)
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0
+django: version: 5.2.19, settings: tests.settings (from ini)
+rootdir: /workspace
+configfile: pyproject.toml
+plugins: base-url-2.1.0, anyio-4.16.0, django-4.14.0, playwright-0.7.2
+collected 44 items
+
+tests/dom/test_chat_ui.py ....................                           [ 45%]
+tests/dom/test_layout.py ....                                            [ 54%]
+tests/dom/test_legacy_requirejs.py ..                                    [ 59%]
+tests/dom/test_reset.py ...............                                  [ 93%]
+tests/dom/test_sanitization.py ...                                       [100%]
+
+--------- generated xml file: /workspace/artifacts/test/dom-junit.xml ----------
+============================= 44 passed in 14.49s ==============================

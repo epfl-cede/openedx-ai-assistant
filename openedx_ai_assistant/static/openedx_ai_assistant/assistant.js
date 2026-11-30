@@ -19,7 +19,9 @@
         blankQuestion: 'Please enter a question.',
         askFailed: 'Error sending question to server. Please try again.',
         timedOut: 'The request timed out and was cancelled. Please try again.',
-        historyFailed: 'Could not load the conversation history. Please reload the page.'
+        historyFailed: 'Could not load the conversation history. Please reload the page.',
+        resetting: 'Starting a new conversation\u2026',
+        resetFailed: 'Could not start a new conversation. Please try again.'
     };
 
     var MESSAGE_CLASS = 'openedx-ai-assistant__message';
@@ -80,24 +82,38 @@
     function initAssistant(root) {
         var historyUrl = root.getAttribute('data-history-url');
         var askUrl = root.getAttribute('data-ask-url');
+        var resetUrl = root.getAttribute('data-reset-url');
         var csrfToken = root.getAttribute('data-csrf-token');
+        var newConversation = root.querySelector('.openedx-ai-assistant__new');
+        var confirmBar = root.querySelector('.openedx-ai-assistant__confirm');
+        var confirmReset = root.querySelector('.openedx-ai-assistant__confirm-reset');
+        var cancelReset = root.querySelector('.openedx-ai-assistant__cancel-reset');
         var transcript = root.querySelector('.openedx-ai-assistant__messages');
         var form = root.querySelector('.openedx-ai-assistant__form');
         var question = root.querySelector('.openedx-ai-assistant__question');
         var send = root.querySelector('.openedx-ai-assistant__send');
         var status = root.querySelector('.openedx-ai-assistant__status');
         var error = root.querySelector('.openedx-ai-assistant__error');
-        // True while a history or ask request is in flight: one request at a time.
+        // True while a history, ask or reset request is in flight: one request at a time.
         var busy = false;
 
         function setBusy(value) {
             busy = value;
             transcript.setAttribute('aria-busy', value ? 'true' : 'false');
-            updateSend();
+            updateControls();
         }
 
-        function updateSend() {
+        function updateControls() {
             send.disabled = busy || !question.value.trim();
+            // 'New conversation' is only offered once a conversation exists.
+            newConversation.disabled = busy || !hasMessages();
+            confirmReset.disabled = busy;
+        }
+
+        // The confirmation replaces the 'New conversation' button while it is shown.
+        function showConfirm(show) {
+            confirmBar.hidden = !show;
+            newConversation.hidden = show;
         }
 
         function showError(message) {
@@ -170,6 +186,9 @@
                 return;
             }
             setBusy(true);
+            // The question belongs to the current conversation: a pending
+            // 'Start new conversation' would delete it.
+            showConfirm(false);
             showError('');
             status.textContent = TEXT.thinking;
             removeEmptyState();
@@ -205,6 +224,41 @@
             });
         }
 
+        function resetConversation() {
+            if (busy) {
+                return;
+            }
+            setBusy(true);
+            showError('');
+            status.textContent = TEXT.resetting;
+            var reset = false;
+            requestJson(resetUrl, 'POST', {
+                'Accept': 'application/json',
+                'X-CSRFToken': csrfToken
+            }).then(function () {
+                reset = true;
+                showConfirm(false);
+                transcript.textContent = '';
+                showEmptyState();
+            }, function (failure) {
+                // The server kept the conversation: so does the transcript.
+                showError(failure.message || TEXT.resetFailed);
+            }).then(function () {
+                status.textContent = '';
+                setBusy(false);
+                (reset ? question : confirmReset).focus();
+            });
+        }
+
+        newConversation.addEventListener('click', function () {
+            showConfirm(true);
+            cancelReset.focus();
+        });
+        cancelReset.addEventListener('click', function () {
+            showConfirm(false);
+            newConversation.focus();
+        });
+        confirmReset.addEventListener('click', resetConversation);
         form.addEventListener('submit', function (event) {
             event.preventDefault();
             ask();
@@ -216,7 +270,7 @@
                 ask();
             }
         });
-        question.addEventListener('input', updateSend);
+        question.addEventListener('input', updateControls);
 
         loadHistory();
     }

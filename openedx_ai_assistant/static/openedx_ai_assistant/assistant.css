@@ -22,6 +22,29 @@
     color: #454545;
 }
 
+/* 'New conversation' and its confirmation (shown in place of the button). */
+.openedx-ai-assistant__toolbar {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.openedx-ai-assistant__confirm {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #e0c060;
+    border-radius: 0.5rem;
+    background: #fff8e1;
+}
+
+.openedx-ai-assistant__confirm-text {
+    flex: 1 1 16rem;
+    margin: 0;
+}
+
 /* Transcript: bounded height, scrolls inside the page. */
 .openedx-ai-assistant__messages {
     display: flex;
