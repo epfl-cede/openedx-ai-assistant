@@ -1,0 +1,142 @@
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+
+[notice] A new release of pip is available: 24.0 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0
+django: version: 5.2.19, settings: tests.settings (from ini)
+rootdir: /workspace
+configfile: pyproject.toml
+plugins: anyio-4.16.0, django-4.14.0
+collected 6 items
+
+tests/test_build_install.py FFFFFF                                       [100%]
+
+=================================== FAILURES ===================================
+______________ test_build_install_script_exists_and_is_executable ______________
+
+    def test_build_install_script_exists_and_is_executable():
+>       assert SCRIPT.is_file(), "scripts/test-package.sh is missing"
+E       AssertionError: scripts/test-package.sh is missing
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/workspace/scripts/test-package.sh').is_file
+
+tests/test_build_install.py:30: AssertionError
+__________________ test_installed_distribution_checker_exists __________________
+
+    def test_installed_distribution_checker_exists():
+>       assert CHECKER.is_file(), "scripts/package_checks.py is missing"
+E       AssertionError: scripts/package_checks.py is missing
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/workspace/scripts/package_checks.py').is_file
+
+tests/test_build_install.py:37: AssertionError
+______________ test_documented_command_wires_build_install_stage _______________
+
+    def test_documented_command_wires_build_install_stage():
+>       assert "test-package.sh" in TEST_SH.read_text(encoding="utf-8"), (
+            "scripts/test.sh must run the build/install stage"
+        )
+E       AssertionError: scripts/test.sh must run the build/install stage
+E       assert 'test-package.sh' in '#!/usr/bin/env bash\n# Single documented test command: reproduces the whole suite from a clean\n# checkout using publ...".[test]" && python -m pytest\'\n\necho "==> DOM suite (mcr.microsoft.com/playwright/python)"\n./scripts/test-dom.sh\n'
+E        +  where '#!/usr/bin/env bash\n# Single documented test command: reproduces the whole suite from a clean\n# checkout using publ...".[test]" && python -m pytest\'\n\necho "==> DOM suite (mcr.microsoft.com/playwright/python)"\n./scripts/test-dom.sh\n' = read_text(encoding='utf-8')
+E        +    where read_text = PosixPath('/workspace/scripts/test.sh').read_text
+
+tests/test_build_install.py:41: AssertionError
+___________________ test_build_script_builds_wheel_and_sdist ___________________
+
+    def test_build_script_builds_wheel_and_sdist():
+>       text = SCRIPT.read_text(encoding="utf-8")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_build_install.py:47: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.11/pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/workspace/scripts/test-package.sh'), mode = 'r'
+buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/workspace/scripts/test-package.sh'
+
+/usr/local/lib/python3.11/pathlib.py:1044: FileNotFoundError
+____________ test_checker_asserts_no_chatgptxblock_and_entry_points ____________
+
+    def test_checker_asserts_no_chatgptxblock_and_entry_points():
+>       text = CHECKER.read_text(encoding="utf-8")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_build_install.py:54: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.11/pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/workspace/scripts/package_checks.py'), mode = 'r'
+buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/workspace/scripts/package_checks.py'
+
+/usr/local/lib/python3.11/pathlib.py:1044: FileNotFoundError
+______________________ test_checker_asserts_package_data _______________________
+
+    def test_checker_asserts_package_data():
+>       text = CHECKER.read_text(encoding="utf-8")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_build_install.py:61: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.11/pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/workspace/scripts/package_checks.py'), mode = 'r'
+buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/workspace/scripts/package_checks.py'
+
+/usr/local/lib/python3.11/pathlib.py:1044: FileNotFoundError
+=========================== short test summary info ============================
+FAILED tests/test_build_install.py::test_build_install_script_exists_and_is_executable
+FAILED tests/test_build_install.py::test_installed_distribution_checker_exists
+FAILED tests/test_build_install.py::test_documented_command_wires_build_install_stage
+FAILED tests/test_build_install.py::test_build_script_builds_wheel_and_sdist
+FAILED tests/test_build_install.py::test_checker_asserts_no_chatgptxblock_and_entry_points
+FAILED tests/test_build_install.py::test_checker_asserts_package_data - FileN...
+============================== 6 failed in 0.16s ===============================

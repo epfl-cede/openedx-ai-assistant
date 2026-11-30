@@ -21,5 +21,8 @@ docker run --rm \
   python:3.11-slim \
   bash -c 'python -m pip install --no-cache-dir -e ".[test]" && python -m pytest'
 
+echo "==> Packaging build + fresh install (python:3.11-slim)"
+./scripts/test-package.sh
+
 echo "==> DOM suite (mcr.microsoft.com/playwright/python)"
 ./scripts/test-dom.sh

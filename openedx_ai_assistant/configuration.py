@@ -29,8 +29,6 @@ from dataclasses import dataclass
 from typing import Any
 from urllib.parse import urlsplit
 
-import openedx_ai_assistant.lms as lms
-
 PLACEHOLDER_API_KEY = "your-openai-api-key-here"
 DEFAULT_API_KEY = ""
 DEFAULT_MAX_TOKENS = 500
@@ -160,6 +158,12 @@ def resolve(course_key):
     (SPEC section 5). A missing course or an unusable ``other_course_settings``
     is an incomplete configuration (learner-safe "not configured" outcome).
     """
+    # Imported lazily so ``validate_ai_assistant`` (and therefore the
+    # configuration module itself) stays importable in a container without
+    # edx-platform (SPEC section 5 / section 8 seam 5). ``lms.py`` remains the
+    # only module that imports edx-platform modules.
+    import openedx_ai_assistant.lms as lms
+
     try:
         course = lms.get_course(course_key)
     except Exception as exc:  # noqa: BLE001 - resolve to a safe config error
