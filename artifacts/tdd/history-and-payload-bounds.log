@@ -1,0 +1,67 @@
+# slice 10 history-and-payload-bounds — RED 1 (2026-11-30T16:48:49Z); command: scripts/test.sh tests/test_http_history_bounds.py -q
+# (condensed: assertion lines 'E ...' then pytest short summary). The 50-message history test passes here only because conversations.history still capped its read at 50.
+E       AssertionError: assert [{'role': 'sy...ion 3?'}, ...] == [{'role': 'sy...on 23?'}, ...]
+E         
+E         At index 1 diff: {'role': 'user', 'content': 'Question 1?'} != {'role': 'user', 'content': 'Question 21?'}
+E         Left contains 40 more items, first extra item: {'role': 'assistant', 'content': 'Answer 11.'}
+E         Use -v to get more diff
+E       AssertionError: assert {'role': 'ass...ZZZZZZZZZZZZ'} == {'role': 'ass...yzabcdefghij'}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'content': 'abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyza...ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ'} != {'content': 'abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyza...xyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghij'}
+E         Use -v to get more diff
+E       AssertionError: assert {'role': 'ass...dropped tail'} == {'role': 'ass...kkkkkkkkkkkk'}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'content': 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk...kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkdropped tail'} != {'content': 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk...kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'}
+E         Use -v to get more diff
+FAILED tests/test_http_history_bounds.py::test_payload_is_the_system_prompt_the_last_20_stored_messages_and_the_question
+FAILED tests/test_http_history_bounds.py::test_assistant_reply_of_20000_characters_is_stored_as_its_first_16000
+FAILED tests/test_http_history_bounds.py::test_follow_up_payload_carries_the_truncated_reply
+3 failed, 7 passed in 1.68s
+
+# RED 2: conversations.history now reads every stored row (the ask-side trim becomes the single 50-message bound, observable over HTTP)
+E       AssertionError: assert 60 == 50
+E        +  where 60 = len([{'role': 'user', 'content': 'Question 1?'}, {'role': 'assistant', 'content': 'Answer 1.'}, {'role': 'user', 'content'...content': 'Answer 2.'}, {'role': 'user', 'content': 'Question 3?'}, {'role': 'assistant', 'content': 'Answer 3.'}, ...])
+E       AssertionError: assert [{'role': 'sy...ion 3?'}, ...] == [{'role': 'sy...on 23?'}, ...]
+E         
+E         At index 1 diff: {'role': 'user', 'content': 'Question 1?'} != {'role': 'user', 'content': 'Question 21?'}
+E         Left contains 40 more items, first extra item: {'role': 'assistant', 'content': 'Answer 11.'}
+E         Use -v to get more diff
+E       AssertionError: assert {'role': 'ass...ZZZZZZZZZZZZ'} == {'role': 'ass...yzabcdefghij'}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'content': 'abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyza...ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ'} != {'content': 'abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyza...xyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghij'}
+E         Use -v to get more diff
+E       AssertionError: assert {'role': 'ass...dropped tail'} == {'role': 'ass...kkkkkkkkkkkk'}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'content': 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk...kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkdropped tail'} != {'content': 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk...kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'}
+E         Use -v to get more diff
+FAILED tests/test_http_history_bounds.py::test_after_30_exchanges_history_keeps_the_newest_50_messages
+FAILED tests/test_http_history_bounds.py::test_payload_is_the_system_prompt_the_last_20_stored_messages_and_the_question
+FAILED tests/test_http_history_bounds.py::test_assistant_reply_of_20000_characters_is_stored_as_its_first_16000
+FAILED tests/test_http_history_bounds.py::test_follow_up_payload_carries_the_truncated_reply
+4 failed, 6 passed in 1.72s
+
+# MUTATION: trim with id__lte (drops the 50th newest message) -> stored-bound tests fail
+E       AssertionError: assert 49 == 50
+E        +  where 49 = len([{'role': 'assistant', 'content': 'Answer 6.'}, {'role': 'user', 'content': 'Question 7?'}, {'role': 'assistant', 'con...ntent': 'Question 8?'}, {'role': 'assistant', 'content': 'Answer 8.'}, {'role': 'user', 'content': 'Question 9?'}, ...])
+E       AssertionError: assert [{'role': 'as...ion 4?'}, ...] == [{'role': 'us...wer 3.'}, ...]
+E         
+E         At index 0 diff: {'role': 'assistant', 'content': 'Answer 1.'} != {'role': 'user', 'content': 'Question 1?'}
+E         Right contains one more item: {'role': 'assistant', 'content': 'Answer 25.'}
+E         Use -v to get more diff
+FAILED tests/test_http_history_bounds.py::test_after_30_exchanges_history_keeps_the_newest_50_messages
+FAILED tests/test_http_history_bounds.py::test_history_of_exactly_50_messages_is_kept_whole
+2 failed, 8 passed in 1.66s
+
+# GREEN: scripts/test.sh tests/test_http_history_bounds.py -q
+10 passed in 1.45s
+
+# GREEN full suite: scripts/test.sh -q
+235 passed in 15.14s

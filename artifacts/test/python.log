@@ -1,25 +1,5 @@
-============================= test session starts ==============================
-platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0
-django: version: 5.2.19, settings: tests.settings (from ini)
-rootdir: /workspace
-configfile: pyproject.toml
-testpaths: tests
-plugins: anyio-4.16.0, django-4.14.0
-collected 225 items
-
-tests/test_http_access.py ..................                             [  8%]
-tests/test_http_ask.py .................................                 [ 22%]
-tests/test_http_provider_failures.py ................................... [ 38%]
-....                                                                     [ 40%]
-tests/test_migrations.py .                                               [ 40%]
-tests/test_tab.py ....................                                   [ 49%]
-tests/test_configuration.py ............................................ [ 68%]
-........................                                                 [ 79%]
-tests/test_dependency_resolution.py ...                                  [ 80%]
-tests/test_lms_signatures.py ......................                      [ 90%]
-tests/test_packaging.py .....                                            [ 92%]
-tests/test_providers.py ..........                                       [ 97%]
-tests/test_tab.py ......                                                 [100%]
-
--------- generated xml file: /workspace/artifacts/test/python-junit.xml --------
-============================= 225 passed in 14.37s =============================
+........................................................................ [ 30%]
+........................................................................ [ 61%]
+........................................................................ [ 91%]
+...................                                                      [100%]
+235 passed in 15.14s

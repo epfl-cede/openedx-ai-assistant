@@ -312,6 +312,13 @@ Slice 9 implementation notes (recorded decisions):
 - httpx logs `HTTP Request: POST <gateway URL> ...` at INFO, the LMS root logger level (`openedx/core/lib/logsettings.py:251-254`). `providers.py` adds a filter to the `httpx` logger that drops records only while a `providers` gateway call is in progress (a `contextvars` flag, so other threads/callers keep their httpx logs). DEBUG-level SDK/httpcore logging (which names URLs and payloads) stays operator-controlled; README (slice 18) notes it. Tests capture all loggers at INFO.
 - `errors.ERRORS` gains `content_flagged` and the six `provider_*` rows of section 6. Tests: `tests/test_http_provider_failures.py` (39 cases, over the ask/history endpoints); `tests/fake_gateway.FakeGateway` gains `queue_moderation(flagged|status|httpx.Response|exception)` and `queue_completion_reply(httpx.Response|exception)`; its error bodies echo the request URL plus `ERROR_DETAIL` to prove neither leaks.
 
+Slice 10 implementation notes (recorded decisions):
+- `conversations.history` now returns **every** stored row oldest first (supersedes the slice-6 read cap of 50): the trim in `ask` is the single 50-message bound, so the stored bound is observable over the history endpoint instead of by inspecting the model.
+- `ask` trims inside the append `transaction.atomic()`: it reads the id of the 50th-newest message and deletes the conversation's rows with a smaller id (no sliced `IN (... LIMIT)` subquery, which MySQL rejects). Slice 12 puts this under the `select_for_update` row lock.
+- Payload = system `context_text` + the newest `PAYLOAD_HISTORY_LIMIT = 20` stored rows (oldest first) + the question; extra JSON fields of the ask body (e.g. `history`, `messages`, `role`) are ignored, never forwarded (tested).
+- The assistant answer is cut to `answer[:STORED_MESSAGE_MAX_LENGTH]` (16000) after `providers.reply` strips it and before storage; the ask response returns the stored (truncated) text, and later payloads carry the truncated text.
+- Tests: `tests/test_http_history_bounds.py` (10 cases) set `include_course_overview: false` so the system message is exactly `context_text` independent of slice 11.
+
 Acceptance for every slice: its new tests fail first for the stated reason, then pass; full `scripts/test.sh` stages added so far are green; no edits outside this repo.
 
 ## 11. Non-goals
