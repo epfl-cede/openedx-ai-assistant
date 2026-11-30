@@ -21,6 +21,24 @@ BASELINE_DIR="${REPO_DIR}/.baseline/${EDX_PLATFORM_SHA}"
 # edx-platform files the tests read, exported at EDX_PLATFORM_SHA (never put on sys.path).
 BASELINE_FILES=(
     requirements/edx/base.txt
+    # tests/test_lms_signatures.py: symbols wrapped by openedx_ai_assistant/lms.py ...
+    lms/djangoapps/courseware/tabs.py
+    xmodule/tabs.py
+    xmodule/modulestore/django.py
+    xmodule/modulestore/mixed.py
+    xmodule/modulestore/exceptions.py
+    lms/envs/common.py
+    # ... helpers copied into tests/fake_lms.py ...
+    lms/djangoapps/courseware/access.py
+    common/djangoapps/student/models/__init__.py
+    common/djangoapps/student/models/course_enrollment.py
+    # ... and platform contracts relied on without a wrapper.
+    lms/urls.py
+    lms/djangoapps/courseware/views/views.py
+    xmodule/course_block.py
+    xmodule/course_metadata_utils.py
+    openedx/core/djangoapps/plugins/constants.py
+    openedx/envs/common.py
 )
 
 mkdir -p "${RESULTS_DIR}" "${REPO_DIR}/.cache/pip"

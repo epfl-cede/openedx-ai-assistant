@@ -1,0 +1,60 @@
+# slice 4 lms-adapters-signature — RED (2026-11-30T16:15:09Z); command: scripts/test.sh tests/test_lms_signatures.py
+# reason: tests/fake_lms.py and openedx_ai_assistant/lms.py do not exist yet
+== stage: baseline export (edx-platform 83d5f8ad8406100c592860326a9b41d0d1ab5933)
+== stage: python suite (python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34)
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0
+django: version: 5.2.19, settings: tests.settings (from ini)
+rootdir: /workspace
+configfile: pyproject.toml
+plugins: anyio-4.16.0, django-4.14.0
+collected 0 items / 1 error
+
+==================================== ERRORS ====================================
+________________ ERROR collecting tests/test_lms_signatures.py _________________
+ImportError while importing test module '/workspace/tests/test_lms_signatures.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_lms_signatures.py:28: in <module>
+    from tests import fake_lms
+E   ImportError: cannot import name 'fake_lms' from 'tests' (/workspace/tests/__init__.py)
+-------- generated xml file: /workspace/artifacts/test/python-junit.xml --------
+=========================== short test summary info ============================
+ERROR tests/test_lms_signatures.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+=============================== 1 error in 0.22s ===============================
+# exit: 2
+
+# MUTATION CHECK (2026-11-30T16:17:09Z); command: scripts/test.sh tests/test_lms_signatures.py with temporary drift: fake EnrolledTab.is_enabled without has_access, fake get_course depth=1, fake has_access without course_key, lms.py get_item called with 3 positional args (reverted afterwards)
+                                  'but was passed as a keyword'
+FAILED tests/test_lms_signatures.py::test_lms_modulestore_calls_bind_to_baseline_mixed_modulestore
+FAILED tests/test_lms_signatures.py::test_fake_lms_functions_have_the_lms_signatures
+FAILED tests/test_lms_signatures.py::test_fake_platform_class_is_the_baseline_class[EnrolledTab-lms/djangoapps/courseware/tabs.py]
+FAILED tests/test_lms_signatures.py::test_fake_permission_helpers_have_the_baseline_signatures
+========================= 4 failed, 18 passed in 0.33s =========================
+# exit: 1
+
+# GREEN (2026-11-30T16:17:09Z); command: scripts/test.sh (full suite)
+== stage: baseline export (edx-platform 83d5f8ad8406100c592860326a9b41d0d1ab5933)
+== stage: python suite (python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34)
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0
+django: version: 5.2.19, settings: tests.settings (from ini)
+rootdir: /workspace
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0, django-4.14.0
+collected 98 items
+
+tests/test_configuration.py ............................................ [ 44%]
+........................                                                 [ 69%]
+tests/test_dependency_resolution.py ...                                  [ 72%]
+tests/test_lms_signatures.py ......................                      [ 94%]
+tests/test_packaging.py .....                                            [100%]
+
+-------- generated xml file: /workspace/artifacts/test/python-junit.xml --------
+============================= 98 passed in 12.85s ==============================
+# exit: 0
