@@ -1,4 +1,4 @@
-# Review — fix round 1/3
+# Review — fix rounds 1/3 and 2/3
 
 ## Fixed point and reports
 
@@ -51,4 +51,40 @@ Full command/output is retained in [`artifacts/tdd/review-round-1.log`](artifact
 
 ## Unresolved items and limitations
 
-No review finding remains unresolved. Fresh full canonical verification, including Chromium and fresh-container wheel/sdist smoke checks, is the next action and has not been claimed in this fix-round report. Real-LMS and real-provider checks remain manual. The `code-review` and `tdd` skills were unavailable; explicit regression-first red/green TDD and an item-by-item report audit were applied instead.
+No round-1 finding remains unresolved. Fresh full canonical verification, including Chromium and fresh-container wheel/sdist smoke checks, was completed after round 1; round 2 requires another fresh run. Real-LMS and real-provider checks remain manual. The `code-review` and `tdd` skills were unavailable; explicit regression-first red/green TDD and an item-by-item report audit were applied instead.
+
+---
+
+## Fix round 2/3 — reviewed reports and fixed point
+
+- Reviewed HEAD: `595c16f16c19a8bd13a120ff10bf8270c7c2d434`; implementation HEAD: `1c037135574f80048b489b31f78e35fd1b2af17f`.
+- Reports retained verbatim: the original round-1 reports, the appended [fresh final Spec re-review — round 1](artifacts/review/spec-round-1.md), [Standards round 2](artifacts/review/standards-round-2.md), and [Spec round 2](artifacts/review/spec-round-2.md).
+- `git diff 347587b0439c2102dda21ad1444bd49e8e1e2a81...595c16f` was non-empty. The reviewed range contains the 15 commits listed in the retained reports, from `67bd7b6` through `595c16f`; round-2 adds `1c03713`.
+- Both reference checkouts were independently rechecked at their pinned SHAs with clean `git status --short`: edx-platform `83d5f8ad8406100c592860326a9b41d0d1ab5933`, chatgpt-xblock `35c8aeb45c229c2c10c06c42cb1c9afabe18aa82`.
+
+### Per-finding and per-note dispositions
+
+| Report finding/note | Disposition and evidence |
+| --- | --- |
+| Fresh final round-1 Spec P0 and round-2 Spec P0: `AIAssistantTab` lacks `is_dynamic = True`, so the native collector omits it | **Fixed once for both duplicate reports.** `AIAssistantTab` now opts into the native dynamic collector. `test_installed_tab_uses_real_lms_dynamic_menu_assembly` loads the installed `openedx.course_tab` entry point through Python package metadata, executes the pinned `CourseTabPluginManager.get_tab_types`, `_get_dynamic_tabs`, and `get_course_tab_list` definitions, and proves the enabled `ai_assistant` instance appears exactly once beside a persisted native tab on every assembly, retains the generic `course_tab_view` link, and is never persisted into `course.tabs`. This runs the baseline LMS selection/menu code rather than a package-owned or hand-written collector seam. |
+| Round-1 final/round-2 Spec: existing test manually appended a tab and masked discovery | **Fixed.** Removed the manual `course.tabs.append(tab)` acceptance setup and deleted the synthetic persisted-tab suppression test. Dynamic discovery now has a real source-executed LMS regression; no alternate duplicate assembly path was added to production. |
+| Round-2 Spec: prior fixes remain correct (route, access normalization, public-context filtering, signatures, full-baseline resolution, authorization/isolation, limits, provider safety, browser safety, packaging/independence) | **Preserved and regression-tested.** The complete affected non-browser application/security/tab/package/signature suite remains green; no existing assertion was weakened. |
+| Standards round 2: no finding; `OK with notes`; no Fowler maintainability problem | **No code action required.** The report contains no hard violation or judgment call to waive. Its positive correctness, cohesion, security, packaging, and round-1-fix observations were checked against the preserved code; only the one-line native dynamic attribute and focused tests changed. |
+| Standards round 2: review used current-tree inspection and did not rerun tests; prior 165-test evidence was code-identical to `ae175a7` | **Dispositioned with fresh regression-first evidence.** This round's tests were actually run in public Docker; the old matrix is historical only and is not represented as post-fix full verification. |
+| Standards round 2: round-1 route/access/public-context/signature/fake-boundary/license fixes verified | **Preserved.** All associated tests remained in and passed the affected 156-test suite. |
+| Standards round 2: reference status/manual limitations and zero reviewer edits | **Confirmed where observable.** References are clean and unchanged. Read-only reviewers could not write reports, so their complete retained outputs were copied into the repository before triage. Real-LMS and real-provider execution remain unrun manual checks. |
+| Both Spec reports: reviewer report paths were not physically written because reviewers lacked write/commit/push tools | **Resolved by the writer.** The complete reports are now committed, including the appended final round-1 re-review. This disposition has no runtime-code effect. |
+
+### Round-2 RED/GREEN evidence
+
+Full command/output is retained in [`artifacts/tdd/review-round-2.log`](artifacts/tdd/review-round-2.log).
+
+- **Harness setup RED:** the first source-execution attempt failed with missing `COURSE_TAB_NAMESPACE`; this was not accepted as product RED. The source namespace was completed without changing implementation.
+- **Actual product RED:** focused public-Docker command failed **1 test** with the native menu `['courseware']` instead of `['courseware', 'ai_assistant']`, directly reproducing the review finding.
+- **Focused GREEN:** native dynamic assembly plus public tab/package regressions: **15 passed, 0 failed, 0 skipped**.
+- **Affected application/security/tab/package/signature GREEN:** documented `python:3.11-slim` command: **156 passed, 0 failed, 0 skipped**.
+- No tests were skipped, dependency-faked at a package boundary, or replaced with a manual menu-append shortcut. Distribution/full-baseline resolution and Chromium are unchanged by this fix but must be included in the next **FRESH FULL** verification before the round can be called fully verified.
+
+### Remaining action and limitations
+
+No substantive finding or standards note remains unresolved in this fix round. The exact next action is a **FRESH FULL canonical `make test` at the final round-2 code HEAD**, followed by a fresh final Spec review because native acceptance behavior changed. Real-LMS plugin discovery/menu rendering and real-provider calls still have not been run; source-executed pinned LMS functions plus external-API fakes are not a live LMS deployment test.
