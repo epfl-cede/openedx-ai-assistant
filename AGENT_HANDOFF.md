@@ -1,0 +1,39 @@
+# AGENT_HANDOFF
+
+## State
+- Checkout: `/home/bench/src/openedx-ai-assistant` (origin `git@github.com:epfl-cede/openedx-ai-assistant.git`)
+- Host: `staging-bench-claude`; branch: `claude/init-implementation` (created from BASE_SHA, no worktrees)
+- HEAD: the step-1 recon commit (parent = BASE_SHA); check `git log --oneline -1`
+- BASE_SHA: `347587b0439c2102dda21ad1444bd49e8e1e2a81` (master; PROMPT.md + SPEC.md committed, tree clean)
+- EDX_PLATFORM_SHA: `83d5f8ad8406100c592860326a9b41d0d1ab5933`, branch `open-release/ulmo-sms.master`, status_clean: true. Read via `git -C ~/src/edx-platform show <SHA>:<path>`.
+- chatgpt-xblock HEAD: `35c8aeb45c229c2c10c06c42cb1c9afabe18aa82` (branch `main`), status_clean: true
+- Pins (`requirements/edx/base.txt`): `django==5.2.11` (:173), `openai==0.28.1` (:820). Others: edx-django-utils 8.0.1, edx-opaque-keys[django] 3.0.0, web-fragments 3.1.0.
+
+## Integration findings (edx-platform @ EDX_PLATFORM_SHA; details in `artifacts/recon.md`)
+- Tab entry points: `setup.py:65-85`; manager `openedx/core/lib/course_tabs.py:10-46`.
+- `CourseTab` `xmodule/tabs.py:24` (`is_enabled(cls, course, user=None)` :103); `TabFragmentViewMixin` `xmodule/tabs.py:246-293` (generic `course_tab_view` link :256-270; `render_to_fragment(request, course, **kw)` -> `fragment_view.render_to_fragment(request, course_id=str(course.id))` :288-292).
+- `EnrolledTab.is_enabled` `lms/djangoapps/courseware/tabs.py:21-28`; dynamic tabs `_get_dynamic_tabs` :354-368; menu `get_course_tab_list` :319-351; MFE uses it (`course_home_api/course_metadata/serializers.py:27-29`).
+- Route `lms/urls.py:735-743`; `CourseTabView` `lms/djangoapps/courseware/views/views.py:526-715` (`get_course_with_access(...,'load')` :539, `course.tabs + _get_dynamic_tabs` :542, `handle_exceptions` :630). Persisted tab entries skip `is_enabled` -> fragment must re-check auth + config.
+- `EdxFragmentView` `openedx/core/djangoapps/plugin_api/views.py:19` (`add_fragment_resource_urls` :67).
+- Plugin AppConfig pattern `openedx/core/djangoapps/zendesk_proxy/apps.py:13-41`; `ProjectType.LMS='lms.djangoapp'` `openedx/core/djangoapps/plugins/constants.py:21`; wiring `lms/envs/common.py:3330-3333`, `lms/urls.py:999`.
+- `has_access` `lms/djangoapps/courseware/access.py:126`; `CourseEnrollment.is_enrolled` `common/djangoapps/student/models/course_enrollment.py:897`; roles `common/djangoapps/student/roles.py:209,348,365`.
+- `modulestore()` `xmodule/modulestore/django.py:331`; `get_course(course_key, depth=0, **kw)` `xmodule/modulestore/mixed.py:403`; `other_course_settings` `xmodule/course_block.py:1055` (Studio needs `ENABLE_OTHER_COURSE_SETTINGS`, `cms/djangoapps/models/settings/course_metadata.py:109`).
+- `CourseOverview` `openedx/core/djangoapps/content/course_overviews/models.py:45` (`get_from_id` :397); `DEFAULT_START_DATE` `xmodule/course_metadata_utils.py:17`.
+- `CourseKeyField`: `opaque_keys.edx.django.models` (e.g. `lms/djangoapps/support/models.py:9`).
+- Static/templates: `AppDirectoriesFinder` `lms/envs/common.py:1511-1517`; app-dir Django templates via `MakoAppDirectoriesLoader` `lms/envs/common.py:860-886`. RequireJS undefine shim `lms/envs/common.py:1553-1554`; vendor marked/DOMPurify in the reference are UMD (AMD-sensitive).
+- Reference behaviour: `chatgptxblock/ai_endpoint.py:19-106`, `chatgptxblock/chatgptxblock.py:17-73,260-391,457-664`, `static/js/src/chatgptxblock.js`, `static/html/chatgptxblock.html` (see recon "Decisions to settle in step 2").
+
+## Slices
+- Completed: none
+- Pending: all (defined in step 2)
+- Fix round: 0/3
+
+## Logs / artifacts
+- `artifacts/recon.md` (step 1 reconnaissance)
+- Push failures: none so far
+
+## Known limitations
+- Real-LMS integration is not runnable here (manual post-deploy check).
+
+## Next action
+step 2: architecture & IMPLEMENTATION_PLAN.md
