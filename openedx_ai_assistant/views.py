@@ -13,6 +13,8 @@ from django.views.decorators.http import require_GET, require_POST
 from openedx_ai_assistant import conversations
 from openedx_ai_assistant.access import authorize
 from openedx_ai_assistant.errors import AssistantError
+from openedx_ai_assistant.models import Message
+from openedx_ai_assistant.rendering import render_markdown
 
 
 def _error_response(error):
@@ -22,7 +24,11 @@ def _error_response(error):
 
 
 def _message_json(message):
-    return {"role": message.role, "content": message.content}
+    """``{"role", "content"}``; assistant messages add their sanitized ``html`` (user text stays text)."""
+    data = {"role": message.role, "content": message.content}
+    if message.role == Message.ASSISTANT:
+        data["html"] = render_markdown(message.content)
+    return data
 
 
 @require_GET

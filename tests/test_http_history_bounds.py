@@ -50,10 +50,15 @@ def ask(client, question, **extra_fields):
     return response
 
 
+def stored_text(message):
+    """A response message's ``role``/``content`` (its rendered ``html``: tests/test_markdown_rendering.py)."""
+    return {"role": message["role"], "content": message["content"]}
+
+
 def history_messages(client):
     response = client.get(f"/ai_assistant/courses/{COURSE_ID}/history/")
     assert response.status_code == 200
-    return response.json()["messages"]
+    return [stored_text(message) for message in response.json()["messages"]]
 
 
 def exchange(number):
@@ -183,7 +188,7 @@ def test_assistant_reply_of_20000_characters_is_stored_as_its_first_16000(learne
 
     response = ask(learner_client, "Write a very long essay.")
 
-    assert response.json()["answer"] == {"role": "assistant", "content": kept}
+    assert stored_text(response.json()["answer"]) == {"role": "assistant", "content": kept}
     assert history_messages(learner_client) == [
         {"role": "user", "content": "Write a very long essay."},
         {"role": "assistant", "content": kept},

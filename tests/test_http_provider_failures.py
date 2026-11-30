@@ -128,7 +128,7 @@ def test_flagged_question_is_refused_without_a_completion_and_history_is_unchang
     assert len(gateway.completion_requests()) == 1
     assert history_messages(learner_client) == [
         {"role": "user", "content": "What is a cell?"},
-        {"role": "assistant", "content": "Cells are the unit of life."},
+        {"role": "assistant", "content": "Cells are the unit of life.", "html": "<p>Cells are the unit of life.</p>"},
     ]
 
 
@@ -140,12 +140,14 @@ def test_disabled_moderation_endpoint_fails_open(learner_client, gateway, status
     response = ask(learner_client, "Is moderation required?")
 
     assert response.status_code == 200
-    assert response.json()["answer"] == {"role": "assistant", "content": "Answered without moderation."}
+    answer = {
+        "role": "assistant",
+        "content": "Answered without moderation.",
+        "html": "<p>Answered without moderation.</p>",
+    }
+    assert response.json()["answer"] == answer
     assert [r.url for r in gateway.requests] == [f"{BASE_URL}/moderations", f"{BASE_URL}/chat/completions"]
-    assert history_messages(learner_client) == [
-        {"role": "user", "content": "Is moderation required?"},
-        {"role": "assistant", "content": "Answered without moderation."},
-    ]
+    assert history_messages(learner_client) == [{"role": "user", "content": "Is moderation required?"}, answer]
 
 
 # --- failure mapping ---------------------------------------------------------------
@@ -255,7 +257,7 @@ def test_failure_after_an_exchange_keeps_the_earlier_history(learner_client, gat
     assert_learner_error(ask(learner_client, "And ribosomes?"), 502, "provider_error")
     assert history_messages(learner_client) == [
         {"role": "user", "content": "What do mitochondria do?"},
-        {"role": "assistant", "content": "Mitochondria make ATP."},
+        {"role": "assistant", "content": "Mitochondria make ATP.", "html": "<p>Mitochondria make ATP.</p>"},
     ]
 
 

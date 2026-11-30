@@ -71,9 +71,10 @@ def reset(client, course_id=COURSE_ID, **kwargs):
 
 
 def history_messages(client, course_id=COURSE_ID):
+    """``role``/``content`` of each stored message (rendered ``html``: tests/test_markdown_rendering.py)."""
     response = client.get(url("history", course_id))
     assert response.status_code == 200
-    return response.json()["messages"]
+    return [{"role": m["role"], "content": m["content"]} for m in response.json()["messages"]]
 
 
 def exchange(question, answer):

@@ -95,7 +95,11 @@ def test_ask_returns_the_question_and_the_gateway_answer(learner_client, gateway
     assert response["Content-Type"] == "application/json"
     assert response.json() == {
         "question": {"role": "user", "content": "What is photosynthesis?"},
-        "answer": {"role": "assistant", "content": "Photosynthesis turns light into chemical energy."},
+        "answer": {
+            "role": "assistant",
+            "content": "Photosynthesis turns light into chemical energy.",
+            "html": "<p>Photosynthesis turns light into chemical energy.</p>",
+        },
     }
 
 
@@ -106,7 +110,11 @@ def test_successful_ask_persists_exactly_the_question_and_answer(learner_client,
 
     assert history_messages(learner_client) == [
         {"role": "user", "content": "What is a mitochondrion?"},
-        {"role": "assistant", "content": "It is the powerhouse of the cell."},
+        {
+            "role": "assistant",
+            "content": "It is the powerhouse of the cell.",
+            "html": "<p>It is the powerhouse of the cell.</p>",
+        },
     ]
 
 
@@ -121,7 +129,7 @@ def test_history_survives_a_new_session(learner, gateway):
 
     assert history_messages(reloaded) == [
         {"role": "user", "content": "What is the answer?"},
-        {"role": "assistant", "content": "Forty-two."},
+        {"role": "assistant", "content": "Forty-two.", "html": "<p>Forty-two.</p>"},
     ]
 
 
@@ -152,9 +160,9 @@ def test_follow_up_sends_the_stored_conversation_to_the_gateway(learner_client, 
     ]
     assert history_messages(learner_client) == [
         {"role": "user", "content": "What is the capital of France?"},
-        {"role": "assistant", "content": "Paris."},
+        {"role": "assistant", "content": "Paris.", "html": "<p>Paris.</p>"},
         {"role": "user", "content": "How many people live there?"},
-        {"role": "assistant", "content": "About 2.1 million."},
+        {"role": "assistant", "content": "About 2.1 million.", "html": "<p>About 2.1 million.</p>"},
     ]
 
 
@@ -168,7 +176,11 @@ def test_course_staff_who_is_not_enrolled_can_ask(client, django_user_model, gat
     response = ask(client, "Does this work for staff?")
 
     assert response.status_code == 200
-    assert response.json()["answer"] == {"role": "assistant", "content": "Staff answer."}
+    assert response.json()["answer"] == {
+        "role": "assistant",
+        "content": "Staff answer.",
+        "html": "<p>Staff answer.</p>",
+    }
 
 
 # --- question bounds --------------------------------------------------------------

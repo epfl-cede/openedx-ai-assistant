@@ -1,0 +1,119 @@
+# slice 13 assistant-markdown-rendering — RED (2026-11-30T17:09:48Z); command: scripts/test.sh tests/test_markdown_rendering.py -q --tb=line
+# (condensed: one line per failure location, then the pytest short summary). Every html test fails on the missing 'html' field / missing rendering module; the 2 passing tests are guards that already hold (user question has no html; stored content is the raw model text).
+/workspace/tests/test_markdown_rendering.py:93: AssertionError: assert {'role': 'ass... make *ATP*.'} == {'role': 'ass...TP</em>.</p>'}
+/workspace/tests/test_markdown_rendering.py:110: AssertionError: assert [{'role': 'us...t\n2. Water'}] == [{'role': 'us.../li>\n</ol>'}]
+/workspace/tests/test_markdown_rendering.py:63: KeyError: 'html'
+/workspace/tests/test_markdown_rendering.py:63: KeyError: 'html'
+/workspace/tests/test_markdown_rendering.py:63: KeyError: 'html'
+/workspace/tests/test_markdown_rendering.py:63: KeyError: 'html'
+/workspace/tests/test_markdown_rendering.py:63: KeyError: 'html'
+/workspace/tests/test_markdown_rendering.py:63: KeyError: 'html'
+/workspace/tests/test_markdown_rendering.py:63: KeyError: 'html'
+/workspace/tests/test_markdown_rendering.py:63: KeyError: 'html'
+/workspace/tests/test_markdown_rendering.py:63: KeyError: 'html'
+/workspace/tests/test_markdown_rendering.py:63: KeyError: 'html'
+/workspace/tests/test_markdown_rendering.py:63: KeyError: 'html'
+/workspace/tests/test_markdown_rendering.py:63: KeyError: 'html'
+/workspace/tests/test_markdown_rendering.py:63: KeyError: 'html'
+/workspace/tests/test_markdown_rendering.py:63: KeyError: 'html'
+/workspace/tests/test_markdown_rendering.py:63: KeyError: 'html'
+/workspace/tests/test_markdown_rendering.py:63: KeyError: 'html'
+/workspace/tests/test_markdown_rendering.py:63: KeyError: 'html'
+/workspace/tests/test_markdown_rendering.py:63: KeyError: 'html'
+/workspace/tests/test_markdown_rendering.py:63: KeyError: 'html'
+/workspace/tests/test_markdown_rendering.py:63: KeyError: 'html'
+/workspace/tests/test_markdown_rendering.py:63: KeyError: 'html'
+/workspace/tests/test_markdown_rendering.py:63: KeyError: 'html'
+/workspace/tests/test_markdown_rendering.py:63: KeyError: 'html'
+/workspace/tests/test_markdown_rendering.py:63: KeyError: 'html'
+/workspace/tests/test_markdown_rendering.py:63: KeyError: 'html'
+/workspace/tests/test_markdown_rendering.py:63: KeyError: 'html'
+/workspace/tests/test_markdown_rendering.py:63: KeyError: 'html'
+/workspace/tests/test_markdown_rendering.py:63: KeyError: 'html'
+/workspace/tests/test_markdown_rendering.py:63: KeyError: 'html'
+/workspace/tests/test_markdown_rendering.py:63: KeyError: 'html'
+/workspace/tests/test_markdown_rendering.py:63: KeyError: 'html'
+/workspace/tests/test_markdown_rendering.py:63: KeyError: 'html'
+/workspace/tests/test_markdown_rendering.py:63: KeyError: 'html'
+/workspace/tests/test_markdown_rendering.py:63: KeyError: 'html'
+/workspace/tests/test_markdown_rendering.py:231: ModuleNotFoundError: No module named 'openedx_ai_assistant.rendering'
+/usr/local/lib/python3.11/subprocess.py:571: subprocess.CalledProcessError: Command '['/tmp/venv/bin/python', '-c', "import sys\nfrom openedx_ai_assistant.rendering import render_markdown\nprint(render_markdown('*hi*'))\nprint([m for m in sys.modules if m == 'django' or m.startswith(('django.', 'openedx_ai_assistant.lms'))])\n"]' returned non-zero exit status 1.
+FAILED tests/test_markdown_rendering.py::test_ask_answer_carries_rendered_html_next_to_the_raw_markdown
+FAILED tests/test_markdown_rendering.py::test_history_renders_assistant_messages_and_leaves_user_messages_as_text
+FAILED tests/test_markdown_rendering.py::test_history_html_matches_the_ask_html
+FAILED tests/test_markdown_rendering.py::test_assistant_markdown_is_rendered[paragraph]
+FAILED tests/test_markdown_rendering.py::test_assistant_markdown_is_rendered[escaped-text]
+FAILED tests/test_markdown_rendering.py::test_assistant_markdown_is_rendered[heading]
+FAILED tests/test_markdown_rendering.py::test_assistant_markdown_is_rendered[list]
+FAILED tests/test_markdown_rendering.py::test_assistant_markdown_is_rendered[inline-code]
+FAILED tests/test_markdown_rendering.py::test_assistant_markdown_is_rendered[fenced-code]
+FAILED tests/test_markdown_rendering.py::test_assistant_markdown_is_rendered[quote]
+FAILED tests/test_markdown_rendering.py::test_assistant_markdown_is_rendered[table]
+FAILED tests/test_markdown_rendering.py::test_assistant_markdown_is_rendered[link]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[script-tag]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[script-block]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[img-onerror]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[svg-onload]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[inline-handler]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[style-attribute]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[style-tag]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[iframe]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[object-embed]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[form]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[markdown-javascript-link]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[html-javascript-link]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[mixed-case-javascript-link]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[entity-obfuscated-javascript-link]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[markdown-data-link]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[html-data-link]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[markdown-image-data]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[markdown-image-tracker]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[vbscript-link]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[meta-refresh]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[base-tag]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[link-target]
+FAILED tests/test_markdown_rendering.py::test_safe_text_around_removed_markup_is_kept
+FAILED tests/test_markdown_rendering.py::test_mailto_and_http_links_are_kept
+FAILED tests/test_markdown_rendering.py::test_render_markdown_is_the_html_the_endpoints_deliver
+FAILED tests/test_markdown_rendering.py::test_render_markdown_needs_no_django_or_lms
+38 failed, 2 passed in 1.10s
+
+# MUTATION 1: sanitizer bypassed ('return nh3.clean(' -> 'return rendered or nh3.clean(') -> scripts/test.sh tests/test_markdown_rendering.py -q --tb=no
+FAILED tests/test_markdown_rendering.py::test_assistant_markdown_is_rendered[link]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[script-tag]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[script-block]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[img-onerror]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[svg-onload]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[inline-handler]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[style-attribute]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[style-tag]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[iframe]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[object-embed]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[form]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[markdown-javascript-link]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[html-javascript-link]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[mixed-case-javascript-link]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[entity-obfuscated-javascript-link]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[markdown-data-link]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[html-data-link]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[markdown-image-data]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[markdown-image-tracker]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[vbscript-link]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[meta-refresh]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[base-tag]
+FAILED tests/test_markdown_rendering.py::test_malicious_assistant_output_is_sanitized[link-target]
+FAILED tests/test_markdown_rendering.py::test_safe_text_around_removed_markup_is_kept
+24 failed, 16 passed in 1.33s
+
+# MUTATION 2: html added to user messages too ('if message.role == Message.ASSISTANT:' -> 'if True:') -> scripts/test.sh tests/test_markdown_rendering.py -q --tb=no
+FAILED tests/test_markdown_rendering.py::test_ask_question_has_no_html_even_when_it_contains_markup
+FAILED tests/test_markdown_rendering.py::test_history_renders_assistant_messages_and_leaves_user_messages_as_text
+2 failed, 38 passed in 1.42s
+
+# GREEN: scripts/test.sh tests/test_markdown_rendering.py -q
+40 passed in 1.45s
+
+# Full suite before updating older exact-dict expectations: 31 failures in test_http_ask/history_bounds/provider_failures/reset_isolation, all 'assistant message now has html' (contract change of plan section 6). Updated: explicit html values in test_http_ask.py / test_http_provider_failures.py; role/content projection helpers in test_http_history_bounds.py / test_http_reset_isolation.py (their subject is stored text).
+
+# GREEN full suite: scripts/test.sh -q
+318 passed in 17.43s
