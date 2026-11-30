@@ -21,6 +21,20 @@
                 class="ai-assistant-status"
                 role="status"
             ></div>
+            <form id="ai-assistant-composer" class="ai-assistant-composer">
+                <textarea
+                    id="ai-assistant-input"
+                    class="ai-assistant-input"
+                    rows="2"
+                    placeholder="Ask a question&#8230;"
+                    aria-label="Ask a question"
+                ></textarea>
+                <button
+                    id="ai-assistant-send"
+                    class="ai-assistant-send"
+                    type="submit"
+                >Send</button>
+            </form>
         </section>
     {% else %}
         <div class="ai-assistant-status" role="status">{{ message }}</div>

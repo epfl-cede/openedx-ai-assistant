@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import os
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -51,14 +52,34 @@ class _Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         path = self.path.split("?", 1)[0]
         if path.endswith("/ai_assistant/ask/"):
-            self._serve_json(self.server.ask_payload)
+            length = int(self.headers.get("Content-Length") or 0)
+            body = self.rfile.read(length) if length else b""
+            self.server.ask_records.append(
+                {
+                    "path": path,
+                    "content_type": self.headers.get("Content-Type"),
+                    "x_csrftoken": self.headers.get("X-CSRFToken"),
+                    "body": body.decode("utf-8"),
+                }
+            )
+            if self.server.ask_delay:
+                time.sleep(self.server.ask_delay)
+            self._serve_json(self.server.ask_payload, status=self.server.ask_status)
         elif path.endswith("/ai_assistant/reset/"):
             self._serve_json({"reset": True})
         else:
             self.send_error(404, "not found")
 
     def _serve_html(self):
-        self._serve_bytes(self.server.html.encode("utf-8"), "text/html; charset=utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(self.server.html.encode("utf-8"))))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header(
+            "Set-Cookie", f"csrftoken={self.server.csrf_token}; Path=/"
+        )
+        self.end_headers()
+        self.wfile.write(self.server.html.encode("utf-8"))
 
     def _serve_static(self, path):
         relative = path[len("/static/") :]
@@ -74,10 +95,14 @@ class _Handler(BaseHTTPRequestHandler):
         with open(candidate, "rb") as handle:
             self._serve_bytes(handle.read(), content_type)
 
-    def _serve_json(self, payload):
-        self._serve_bytes(
-            json.dumps(payload).encode("utf-8"), "application/json; charset=utf-8"
-        )
+    def _serve_json(self, payload, status=200):
+        body = json.dumps(payload).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
 
     def _serve_bytes(self, body, content_type):
         self.send_response(200)
@@ -95,7 +120,15 @@ class _Handler(BaseHTTPRequestHandler):
 class MockLMSServer:
     """Serve one page state plus a configurable mocked history/ask payload."""
 
-    def __init__(self, html, history_payload=None, ask_payload=None):
+    def __init__(
+        self,
+        html,
+        history_payload=None,
+        ask_payload=None,
+        csrf_token="mock-csrf-token",
+        ask_status=200,
+        ask_delay=0.0,
+    ):
         self.html = html
         self.history_payload = (
             history_payload if history_payload is not None else {"messages": []}
@@ -103,11 +136,19 @@ class MockLMSServer:
         self.ask_payload = (
             ask_payload if ask_payload is not None else {"answer": "mocked answer"}
         )
+        self.csrf_token = csrf_token
+        self.ask_status = ask_status
+        self.ask_delay = ask_delay
+        self.ask_records = []
 
         self._server = ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
         self._server.html = self.html
         self._server.history_payload = self.history_payload
         self._server.ask_payload = self.ask_payload
+        self._server.csrf_token = self.csrf_token
+        self._server.ask_status = self.ask_status
+        self._server.ask_delay = self.ask_delay
+        self._server.ask_records = self.ask_records
         self._thread = threading.Thread(target=self._server.serve_forever, daemon=True)
 
     @property

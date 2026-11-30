@@ -83,3 +83,38 @@
     color: #6c757d;
     font-size: 0.85rem;
 }
+
+.ai-assistant-composer {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-end;
+    margin-top: 0.25rem;
+}
+
+.ai-assistant-input {
+    flex: 1 1 auto;
+    min-height: 2.5rem;
+    resize: vertical;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid #ced4da;
+    border-radius: 0.5rem;
+    font: inherit;
+    line-height: 1.45;
+}
+
+.ai-assistant-send {
+    flex: 0 0 auto;
+    padding: 0.6rem 1rem;
+    border: 1px solid #0d6efd;
+    border-radius: 0.5rem;
+    background-color: #0d6efd;
+    color: #ffffff;
+    font: inherit;
+    cursor: pointer;
+}
+
+.ai-assistant-input:disabled,
+.ai-assistant-send:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}

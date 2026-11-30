@@ -1,0 +1,227 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspace
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collected 4 items
+
+tests_dom/test_dom_ask.py FFFF                                           [100%]
+
+=================================== FAILURES ===================================
+_____ test_ask_success_posts_json_with_csrf_and_renders_sanitized_markdown _____
+
+page = <Page url='http://127.0.0.1:46707/'>
+rendered_html = '\n\n\n\n<link rel="stylesheet" href="/static/openedx_ai_assistant/css/ai-assistant.css">\n<div\n    id="ai-assistant-...assistant/vendor/purify.min.js"></script>\n<script src="/static/openedx_ai_assistant/js/ai-assistant.js"></script>\n\n'
+
+    def test_ask_success_posts_json_with_csrf_and_renders_sanitized_markdown(
+        page, rendered_html
+    ):
+        answer = (
+            "<script>window.__pwned = true;</script>"
+            "**The answer is 4.** "
+            '<a href="javascript:alert(1)">bad</a>'
+        )
+        server = MockLMSServer(
+            rendered_html,
+            ask_payload={"answer": answer},
+            csrf_token="slice-21-csrf-token",
+        ).start()
+        try:
+            _goto_ready(page, server)
+    
+>           page.fill("#ai-assistant-input", "What is 2+2?")
+
+tests_dom/test_dom_ask.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/dist-packages/playwright/sync_api/_generated.py:10124: in fill
+    self._sync(
+/usr/local/lib/python3.12/dist-packages/playwright/_impl/_page.py:866: in fill
+    return await self._main_frame.fill(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/dist-packages/playwright/_impl/_frame.py:527: in fill
+    await self._channel.send("fill", locals_to_params(locals()))
+/usr/local/lib/python3.12/dist-packages/playwright/_impl/_connection.py:61: in send
+    return await self._connection.wrap_api_call(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl._connection.Connection object at 0x7fd481b2d040>
+cb = <function Channel.send.<locals>.<lambda> at 0x7fd481851f80>
+is_internal = False
+
+    async def wrap_api_call(
+        self, cb: Callable[[], Any], is_internal: bool = False
+    ) -> Any:
+        if self._api_zone.get():
+            return await cb()
+        task = asyncio.current_task(self._loop)
+        st: List[inspect.FrameInfo] = getattr(task, "__pw_stack__", inspect.stack())
+        parsed_st = _extract_stack_trace_information_from_stack(st, is_internal)
+        self._api_zone.set(parsed_st)
+        try:
+            return await cb()
+        except Exception as error:
+>           raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E           playwright._impl._errors.TimeoutError: Page.fill: Timeout 30000ms exceeded.
+E           Call log:
+E             - waiting for locator("#ai-assistant-input")
+
+/usr/local/lib/python3.12/dist-packages/playwright/_impl/_connection.py:528: TimeoutError
+________ test_loading_state_disables_controls_and_blocks_second_submit _________
+
+page = <Page url='http://127.0.0.1:42617/'>
+rendered_html = '\n\n\n\n<link rel="stylesheet" href="/static/openedx_ai_assistant/css/ai-assistant.css">\n<div\n    id="ai-assistant-...assistant/vendor/purify.min.js"></script>\n<script src="/static/openedx_ai_assistant/js/ai-assistant.js"></script>\n\n'
+
+    def test_loading_state_disables_controls_and_blocks_second_submit(
+        page, rendered_html
+    ):
+        server = MockLMSServer(
+            rendered_html,
+            ask_payload={"answer": "**done**"},
+            ask_delay=1.0,
+        ).start()
+        try:
+            _goto_ready(page, server)
+    
+>           page.fill("#ai-assistant-input", "first question")
+
+tests_dom/test_dom_ask.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/dist-packages/playwright/sync_api/_generated.py:10124: in fill
+    self._sync(
+/usr/local/lib/python3.12/dist-packages/playwright/_impl/_page.py:866: in fill
+    return await self._main_frame.fill(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/dist-packages/playwright/_impl/_frame.py:527: in fill
+    await self._channel.send("fill", locals_to_params(locals()))
+/usr/local/lib/python3.12/dist-packages/playwright/_impl/_connection.py:61: in send
+    return await self._connection.wrap_api_call(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl._connection.Connection object at 0x7fd481b2d040>
+cb = <function Channel.send.<locals>.<lambda> at 0x7fd480f60fe0>
+is_internal = False
+
+    async def wrap_api_call(
+        self, cb: Callable[[], Any], is_internal: bool = False
+    ) -> Any:
+        if self._api_zone.get():
+            return await cb()
+        task = asyncio.current_task(self._loop)
+        st: List[inspect.FrameInfo] = getattr(task, "__pw_stack__", inspect.stack())
+        parsed_st = _extract_stack_trace_information_from_stack(st, is_internal)
+        self._api_zone.set(parsed_st)
+        try:
+            return await cb()
+        except Exception as error:
+>           raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E           playwright._impl._errors.TimeoutError: Page.fill: Timeout 30000ms exceeded.
+E           Call log:
+E             - waiting for locator("#ai-assistant-input")
+
+/usr/local/lib/python3.12/dist-packages/playwright/_impl/_connection.py:528: TimeoutError
+_______________ test_shift_enter_inserts_newline_without_sending _______________
+
+page = <Page url='http://127.0.0.1:36725/'>
+rendered_html = '\n\n\n\n<link rel="stylesheet" href="/static/openedx_ai_assistant/css/ai-assistant.css">\n<div\n    id="ai-assistant-...assistant/vendor/purify.min.js"></script>\n<script src="/static/openedx_ai_assistant/js/ai-assistant.js"></script>\n\n'
+
+    def test_shift_enter_inserts_newline_without_sending(page, rendered_html):
+        server = MockLMSServer(rendered_html).start()
+        try:
+            _goto_ready(page, server)
+    
+>           page.fill("#ai-assistant-input", "line one")
+
+tests_dom/test_dom_ask.py:118: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/dist-packages/playwright/sync_api/_generated.py:10124: in fill
+    self._sync(
+/usr/local/lib/python3.12/dist-packages/playwright/_impl/_page.py:866: in fill
+    return await self._main_frame.fill(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/dist-packages/playwright/_impl/_frame.py:527: in fill
+    await self._channel.send("fill", locals_to_params(locals()))
+/usr/local/lib/python3.12/dist-packages/playwright/_impl/_connection.py:61: in send
+    return await self._connection.wrap_api_call(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl._connection.Connection object at 0x7fd481b2d040>
+cb = <function Channel.send.<locals>.<lambda> at 0x7fd481850680>
+is_internal = False
+
+    async def wrap_api_call(
+        self, cb: Callable[[], Any], is_internal: bool = False
+    ) -> Any:
+        if self._api_zone.get():
+            return await cb()
+        task = asyncio.current_task(self._loop)
+        st: List[inspect.FrameInfo] = getattr(task, "__pw_stack__", inspect.stack())
+        parsed_st = _extract_stack_trace_information_from_stack(st, is_internal)
+        self._api_zone.set(parsed_st)
+        try:
+            return await cb()
+        except Exception as error:
+>           raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E           playwright._impl._errors.TimeoutError: Page.fill: Timeout 30000ms exceeded.
+E           Call log:
+E             - waiting for locator("#ai-assistant-input")
+
+/usr/local/lib/python3.12/dist-packages/playwright/_impl/_connection.py:528: TimeoutError
+________ test_provider_failure_shows_stable_error_and_restores_question ________
+
+page = <Page url='http://127.0.0.1:36975/'>
+rendered_html = '\n\n\n\n<link rel="stylesheet" href="/static/openedx_ai_assistant/css/ai-assistant.css">\n<div\n    id="ai-assistant-...assistant/vendor/purify.min.js"></script>\n<script src="/static/openedx_ai_assistant/js/ai-assistant.js"></script>\n\n'
+
+    def test_provider_failure_shows_stable_error_and_restores_question(
+        page, rendered_html
+    ):
+        server = MockLMSServer(
+            rendered_html,
+            ask_payload={"error": FAILURE_MESSAGE},
+            ask_status=502,
+        ).start()
+        try:
+            _goto_ready(page, server)
+    
+>           page.fill("#ai-assistant-input", "why did this fail?")
+
+tests_dom/test_dom_ask.py:143: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/dist-packages/playwright/sync_api/_generated.py:10124: in fill
+    self._sync(
+/usr/local/lib/python3.12/dist-packages/playwright/_impl/_page.py:866: in fill
+    return await self._main_frame.fill(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/dist-packages/playwright/_impl/_frame.py:527: in fill
+    await self._channel.send("fill", locals_to_params(locals()))
+/usr/local/lib/python3.12/dist-packages/playwright/_impl/_connection.py:61: in send
+    return await self._connection.wrap_api_call(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl._connection.Connection object at 0x7fd481b2d040>
+cb = <function Channel.send.<locals>.<lambda> at 0x7fd480f81120>
+is_internal = False
+
+    async def wrap_api_call(
+        self, cb: Callable[[], Any], is_internal: bool = False
+    ) -> Any:
+        if self._api_zone.get():
+            return await cb()
+        task = asyncio.current_task(self._loop)
+        st: List[inspect.FrameInfo] = getattr(task, "__pw_stack__", inspect.stack())
+        parsed_st = _extract_stack_trace_information_from_stack(st, is_internal)
+        self._api_zone.set(parsed_st)
+        try:
+            return await cb()
+        except Exception as error:
+>           raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E           playwright._impl._errors.TimeoutError: Page.fill: Timeout 30000ms exceeded.
+E           Call log:
+E             - waiting for locator("#ai-assistant-input")
+
+/usr/local/lib/python3.12/dist-packages/playwright/_impl/_connection.py:528: TimeoutError
+=========================== short test summary info ============================
+FAILED tests_dom/test_dom_ask.py::test_ask_success_posts_json_with_csrf_and_renders_sanitized_markdown
+FAILED tests_dom/test_dom_ask.py::test_loading_state_disables_controls_and_blocks_second_submit
+FAILED tests_dom/test_dom_ask.py::test_shift_enter_inserts_newline_without_sending
+FAILED tests_dom/test_dom_ask.py::test_provider_failure_shows_stable_error_and_restores_question
+======================== 4 failed in 123.58s (0:02:03) =========================
