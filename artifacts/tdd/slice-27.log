@@ -1,0 +1,73 @@
+...........FFFF                                                          [100%]
+=================================== FAILURES ===================================
+_______________________ test_security_scan_script_exists _______________________
+
+    def test_security_scan_script_exists():
+>       assert SCAN.is_file(), "scripts/security_scan.py is missing"
+E       AssertionError: scripts/security_scan.py is missing
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/workspace/scripts/security_scan.py').is_file
+
+tests/test_security.py:411: AssertionError
+_________________ test_documented_command_wires_security_scan __________________
+
+    def test_documented_command_wires_security_scan():
+        text = TEST_SH.read_text(encoding="utf-8")
+>       assert "security_scan.py" in text, (
+            "scripts/test.sh must run the security scan"
+        )
+E       AssertionError: scripts/test.sh must run the security scan
+E       assert 'security_scan.py' in '#!/usr/bin/env bash\n# Single documented test command: reproduces the whole suite from a clean\n# checkout using publ...im)"\n./scripts/test-package.sh\n\necho "==> DOM suite (mcr.microsoft.com/playwright/python)"\n./scripts/test-dom.sh\n'
+
+tests/test_security.py:416: AssertionError
+_________ test_security_scan_covers_shipped_and_committed_test_output __________
+
+    def test_security_scan_covers_shipped_and_committed_test_output():
+>       text = SCAN.read_text(encoding="utf-8")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_security.py:422: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.11/pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/workspace/scripts/security_scan.py'), mode = 'r'
+buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/workspace/scripts/security_scan.py'
+
+/usr/local/lib/python3.11/pathlib.py:1044: FileNotFoundError
+__________________ test_security_scan_passes_on_this_checkout __________________
+
+    def test_security_scan_passes_on_this_checkout():
+        result = _run_scan()
+>       assert result.returncode == 0, (
+            f"security scan failed:\n{result.stderr}\n{result.stdout}"
+        )
+E       AssertionError: security scan failed:
+E         /usr/local/bin/python: can't open file '/workspace/scripts/security_scan.py': [Errno 2] No such file or directory
+E         
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/usr/local/bin/python', '/workspace/scripts/security_scan.py'], returncode=2, stdout='', stderr="/usr/local/bin/python: can't open file '/workspace/scripts/security_scan.py': [Errno 2] No such file or directory\n").returncode
+
+tests/test_security.py:429: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_security.py::test_security_scan_script_exists - AssertionEr...
+FAILED tests/test_security.py::test_documented_command_wires_security_scan - ...
+FAILED tests/test_security.py::test_security_scan_covers_shipped_and_committed_test_output
+FAILED tests/test_security.py::test_security_scan_passes_on_this_checkout - A...
+4 failed, 11 passed in 1.11s
