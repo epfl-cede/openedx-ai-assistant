@@ -15,19 +15,19 @@ Aggregated review record for fix round 1.
 
 | Ref | Finding | Disposition |
 |---|---|---|
-| STANDARDS 1 / SPEC S1 | empty/None/non-string completion content -> TypeError -> 500 | FIXED |
-| SPEC S2 | `tabs.is_enabled` unguarded `other_course_settings` | FIXED |
-| SPEC S3 | `history`/`reset` missing not-configured/malformed errors | FIXED |
-| STANDARDS 8 | missing moderation rate-limit/connection/malformed tests | FIXED (tests added) |
+| STANDARDS 1 / SPEC S1 | empty/None/non-string completion content -> TypeError -> 500 | FIXED (`dd84df2`) |
+| SPEC S2 | `tabs.is_enabled` unguarded `other_course_settings` | FIXED (`dd84df2`) |
+| SPEC S3 | `history`/`reset` missing not-configured/malformed errors | FIXED (`dd84df2`) |
+| STANDARDS 8 | missing moderation rate-limit/connection/malformed tests | FIXED (tests in `dd84df2`) |
 
 ### Standards judgment calls
 
 | Ref | Finding | Disposition |
 |---|---|---|
-| STANDARDS 2 | `moderate()` `results[0]` unguarded | FIXED |
-| STANDARDS 4 | duplicated `_course_key_or_404` | FIXED (single helper in `views.py`) |
-| STANDARDS 6 | unused `model_name`/`max_tokens` properties | FIXED (removed) |
-| STANDARDS 6 | unused `get_course_with_access` adapter | FIXED (dropped; plan §2.4 + signature test + handoff updated) |
+| STANDARDS 2 | `moderate()` `results[0]` unguarded | FIXED (`dd84df2`) |
+| STANDARDS 4 | duplicated `_course_key_or_404` | FIXED (`dd84df2`, single helper in `views.py`) |
+| STANDARDS 6 | unused `model_name`/`max_tokens` properties | FIXED (`dd84df2`, removed) |
+| STANDARDS 6 | unused `get_course_with_access` adapter | FIXED (`dd84df2`, dropped; plan §2.4 + signature test + handoff updated) |
 | STANDARDS 3 | tab authz duplicates `access.py` | JUSTIFIED |
 | STANDARDS 5 | duplicated test fakes | JUSTIFIED |
 | STANDARDS 7 | ~200-line `mount()` + `SEND_ERROR_TEXT` duplicate | JUSTIFIED |
@@ -62,6 +62,10 @@ Aggregated review record for fix round 1.
 
 ## Fix evidence
 
-- Red/green TDD logs: `artifacts/tdd/review-fix-1-*.log`
-- Final test counts and commit SHAs recorded in `AGENT_HANDOFF.md` and the
-  final verification run.
+- Red/green TDD logs: `artifacts/tdd/review-fix-1-red.log` (18 failing new
+  regression tests), `artifacts/tdd/review-fix-1-green.log` (100 passed over
+  the affected files).
+- Full Python stage after fixes: 222 passed (independence + security scans
+  passed); see `AGENT_HANDOFF.md`.
+- Review-report commit: `f19991a`. Fix commit: `dd84df2`. Handoff/HEAD
+  finalized in a follow-up commit.

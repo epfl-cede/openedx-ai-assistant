@@ -6,7 +6,7 @@ Cross-subagent state file for the autonomous `openedx-ai-assistant` run.
 
 - Checkout path: `/home/bench/src/openedx-ai-assistant`
 - Branch: `deepseek/init-implementation`
-- HEAD: `fd77dd6` (slice 28 done; verified green)
+- HEAD: `dd84df2` (review fix round 1 landed; handoff commit may advance)
 - Remote: `git@github.com:epfl-cede/openedx-ai-assistant.git`
 - Hostname: `staging-bench-deepseek`
 
@@ -48,7 +48,19 @@ Cross-subagent state file for the autonomous `openedx-ai-assistant` run.
 
 ## Fix rounds
 
-- Round: 0 / 3
+- Round: 1 / 3
+
+Round 1 dispositions (`REVIEW.md`, reports `artifacts/review/*-round-1.md`):
+- FIXED (`dd84df2`): STANDARDS 1/SPEC S1 (empty/None/non-string completion ->
+  stable `ProviderError`), SPEC S2 (`tabs.is_enabled` guards
+  `other_course_settings`), SPEC S3 (`history`/`reset` return not-configured/
+  malformed errors), STANDARDS 2 (`moderate()` guards malformed results),
+  STANDARDS 4 (single `course_key_or_404` helper), STANDARDS 6 (unused
+  `model_name`/`max_tokens` properties removed; unused `get_course_with_access`
+  adapter dropped with plan §2.4/signature-test consistency), STANDARDS 8
+  (moderation rate-limit/connection/malformed tests added).
+- JUSTIFIED in `REVIEW.md`: STANDARDS 3 (tab authz duplication), STANDARDS 5
+  (test-fake duplication), STANDARDS 7 (single-file front end).
 
 ## Logs
 
@@ -87,4 +99,4 @@ Cross-subagent state file for the autonomous `openedx-ai-assistant` run.
 
 ## Next action
 
-Review (PROMPT.md step 5).
+Verification rerun (PROMPT.md step 4) after review-fix round 1.
