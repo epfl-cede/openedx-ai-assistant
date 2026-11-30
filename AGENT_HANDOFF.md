@@ -4,7 +4,7 @@
 
 | Repository | Checkout / HEAD | State |
 | --- | --- | --- |
-| `/home/bench/src/openedx-ai-assistant` | branch `glm/init-implementation`, current HEAD before architecture commit `67bd7b6eca16b30f690a0f04d362025dd2ef3599`; base `347587b0439c2102dda21ad1444bd49e8e1e2a81` | Reconnaissance handoff committed; no prior plan or partial failed-run artifact existed; no worktree or clone |
+| `/home/bench/src/openedx-ai-assistant` | branch `glm/init-implementation`, base `347587b0439c2102dda21ad1444bd49e8e1e2a81`; slice 1 parent `a3f05373b4710346f67b0046a136a0a712f12446` | Slice 1 is contained in the commit at current `HEAD`; working tree clean before commit |
 | `/home/bench/src/edx-platform` | fixed `EDX_PLATFORM_SHA=83d5f8ad8406100c592860326a9b41d0d1ab5933`, branch `open-release/ulmo-sms.master` | Read-only inspection with `git show`/`git grep`; clean; no checkout or pull performed |
 | `/home/bench/src/chatgpt-xblock` | `35c8aeb45c229c2c10c06c42cb1c9afabe18aa82` (`main`) | Read-only inspection; clean |
 
@@ -12,8 +12,9 @@ Target remote: `git@github.com:epfl-cede/openedx-ai-assistant.git`. Default remo
 
 ## Progress
 
-- **Completed:** setup validation and reconnaissance; architecture and `IMPLEMENTATION_PLAN.md` with concrete interfaces, source-pinned LMS adapters, schema, concurrency, security, operations, full requirements mapping, and vertical TDD evidence targets.
-- **Pending:** implementation slices 1–10 in the exact order below, full verification, adversarial reviews/fixes, final QA, documentation/publication.
+- **Completed:** setup, reconnaissance, architecture, and slice 1 packaging/plugin discovery: pinned dependencies, entry-point loading, LMS app registration, tab identity, migration package and package-data rules. Slice 1 HEAD is the commit containing this handoff (parent `a3f05373b4710346f67b0046a136a0a712f12446`).
+- **Pending:** implementation slices 2–10 in the exact order below, full verification, adversarial reviews/fixes, final QA, documentation/publication.
+- **Slice 1 tests:** RED `docker run --rm -v "$PWD:/workspace" -w /workspace python:3.11-slim sh -c 'python -m pip install pytest && python -m pytest -q tests/test_packaging.py::test_plugin_entry_points_and_independent_metadata'` → **1 failed** (`pyproject.toml` absent). GREEN `docker run --rm -v "$PWD:/workspace" -w /workspace python:3.11-slim sh -c 'python -m pip install -e ".[test]" && python -m pytest -q tests/test_packaging.py'` → **1 passed, 0 failed, 0 skipped**. Full commands/output: `artifacts/tdd/packaging-and-plugin-discovery.log`.
 
 ### Planned interfaces and seams
 
@@ -35,7 +36,7 @@ Target remote: `git@github.com:epfl-cede/openedx-ai-assistant.git`. Default remo
 9. Installation, dependency resolution, and operations
 10. Full verification and release documents
 - **Fix round:** `0/3`.
-- **Slice 1 findings:** packaging and plugin discovery per `IMPLEMENTATION_PLAN.md` only; no pre-existing implementation decisions to preserve.
+- **Slice 1 findings:** no XBlock dependency/import; installed entry points load the minimal app/tab classes. Native tab inheritance/enablement/link/fragment behavior intentionally remains slice 3; configuration starts in slice 2. Distribution build/install and dependency resolution remain slice 9.
 
 ## Pinned integration findings
 
@@ -69,11 +70,11 @@ Paths and line numbers in the first subsections refer to the pinned `edx-platfor
 
 ## Artifacts and limitations
 
-- Artifacts: `AGENT_HANDOFF.md`, `IMPLEMENTATION_PLAN.md`; no implementation code, tests, build outputs, logs, or review report yet.
-- No LMS process, dependency installation, migration, JavaScript build, or tests were run. The `codebase-design` skill required by PROMPT 2.8 is unavailable, so the plan directly applies SPEC's smallest-deep-module/best-locality rule; no architecture scope was expanded. Host Python is 3.13.5; this is not evidence of a matching Open edX runtime.
+- Artifacts: slice 1 RED/GREEN log at `artifacts/tdd/packaging-and-plugin-discovery.log`; public Python image digest `sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34`.
+- Only Docker Python 3.11 tests ran; no live LMS, migration, distribution build, browser, or real-provider checks ran. Both `codebase-design` and `tdd` skills (including `tests.md`/`mocking.md`) were unavailable; the plan and explicit red→green protocol were applied directly. Host tooling was not used as runtime evidence.
 - Reconnaissance verifies APIs in the pinned source, not behavior in a live Ulmo deployment. Staff interaction with `EnrolledTab` and duplicate persisted-tab behavior must be explicitly designed/tested against SPEC 2.2 rather than inherited blindly.
-- Reconnaissance handoff was committed and pushed; architecture commit and push are pending at this writing. Reference SHAs remain fixed as listed above.
+- Slice 1 commit was pushed immediately; reference SHAs and clean statuses remain fixed as listed above.
 
 ## Exact next action
 
-Start **slice 1: Packaging and plugin discovery** exactly as specified in `IMPLEMENTATION_PLAN.md`: create the red test `tests/test_packaging.py::test_plugin_entry_points_and_independent_metadata`, retain its failure in `artifacts/tdd/packaging-and-plugin-discovery.log`, implement only the minimal green package registration, run the same test green, commit/push, and update this handoff with the resulting HEAD and next slice. Do not begin feature configuration before this slice is green.
+Start **slice 2: Advanced-settings validation** exactly as specified in `IMPLEMENTATION_PLAN.md`: create the red test `tests/test_configuration.py::test_course_section_is_validated_without_unit_settings`, preserve its failure under `artifacts/tdd/`, implement only `configuration.py` and the course-block LMS adapter, complete the schema/default/malformed and secret-containment matrix one case at a time, then rerun green, commit/push, and update this handoff. Do not implement native tab behavior before slice 3.

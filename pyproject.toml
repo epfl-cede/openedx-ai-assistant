@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "openedx-ai-assistant"
+version = "0.1.0"
+description = "Open edX native AI Assistant course tab"
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "Django==5.2.11",
+    "openai>=1,<3",
+]
+
+[project.optional-dependencies]
+test = [
+    "pytest>=8,<10",
+]
+
+[project.entry-points."openedx.course_tab"]
+ai_assistant = "openedx_ai_assistant.tabs:AIAssistantTab"
+
+[project.entry-points."lms.djangoapp"]
+openedx_ai_assistant = "openedx_ai_assistant.apps:AIAssistantConfig"
+
+[tool.setuptools.packages.find]
+include = ["openedx_ai_assistant*"]
+
+[tool.setuptools.package-data]
+openedx_ai_assistant = [
+    "migrations/*.py",
+    "templates/**/*",
+    "static/**/*",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
