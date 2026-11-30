@@ -14,6 +14,12 @@ ERRORS = {
         "The AI Assistant is unavailable because of a course configuration problem. "
         "Please contact the course team.",
     ),
+    "invalid_request": (400, "The request could not be understood."),
+    "question_blank": (400, "Please enter a question."),
+    "question_too_long": (
+        400,
+        "Your question is too long. Please keep it under 4000 characters.",
+    ),
 }
 
 

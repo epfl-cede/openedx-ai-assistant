@@ -1,0 +1,154 @@
+# slice 7 ask-persists-history — RED (2026-11-30T16:29:24Z); command: scripts/test.sh tests/test_http_ask.py
+# reason: no ask route/view, no conversations.ask, no providers module (gateway fixture cannot patch openedx_ai_assistant.providers.OpenAI)
+        relative import to an absolute import.
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                msg = ("the 'package' argument is required to perform a relative "
+                       "import for {!r}")
+                raise TypeError(msg.format(name))
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ModuleNotFoundError: No module named 'openedx_ai_assistant.providers'
+/usr/local/lib/python3.11/importlib/__init__.py:126: ModuleNotFoundError
+The above exception was the direct cause of the following exception:
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f52c817fd10>
+    @pytest.fixture
+    def gateway(monkeypatch):
+        """The AI gateway seen by ``providers``: the real SDK over a recorded mock transport."""
+        fake = FakeGateway()
+>       monkeypatch.setattr("openedx_ai_assistant.providers.OpenAI", fake.client_factory())
+E       ImportError: import error in openedx_ai_assistant.providers: No module named 'openedx_ai_assistant.providers'
+tests/conftest.py:30: ImportError
+=========================== short test summary info ============================
+ERROR tests/test_http_ask.py::test_ask_returns_the_question_and_the_gateway_answer
+ERROR tests/test_http_ask.py::test_successful_ask_persists_exactly_the_question_and_answer
+ERROR tests/test_http_ask.py::test_history_survives_a_new_session - ImportErr...
+ERROR tests/test_http_ask.py::test_question_is_stored_without_surrounding_whitespace
+ERROR tests/test_http_ask.py::test_follow_up_sends_the_stored_conversation_to_the_gateway
+ERROR tests/test_http_ask.py::test_course_staff_who_is_not_enrolled_can_ask
+ERROR tests/test_http_ask.py::test_question_of_4000_characters_is_accepted - ...
+ERROR tests/test_http_ask.py::test_question_of_4001_characters_is_rejected_not_truncated
+ERROR tests/test_http_ask.py::test_blank_question_is_rejected[] - ImportError...
+ERROR tests/test_http_ask.py::test_blank_question_is_rejected[ ] - ImportErro...
+ERROR tests/test_http_ask.py::test_blank_question_is_rejected[\n\t  \n] - Imp...
+ERROR tests/test_http_ask.py::test_malformed_json_body_is_an_invalid_request[{not json]
+ERROR tests/test_http_ask.py::test_malformed_json_body_is_an_invalid_request[]
+ERROR tests/test_http_ask.py::test_malformed_json_body_is_an_invalid_request["just a string"]
+ERROR tests/test_http_ask.py::test_malformed_json_body_is_an_invalid_request[["question"]]
+ERROR tests/test_http_ask.py::test_malformed_json_body_is_an_invalid_request[null]
+ERROR tests/test_http_ask.py::test_missing_or_non_string_question_is_an_invalid_request[payload0]
+ERROR tests/test_http_ask.py::test_missing_or_non_string_question_is_an_invalid_request[payload1]
+ERROR tests/test_http_ask.py::test_missing_or_non_string_question_is_an_invalid_request[payload2]
+ERROR tests/test_http_ask.py::test_missing_or_non_string_question_is_an_invalid_request[payload3]
+ERROR tests/test_http_ask.py::test_missing_or_non_string_question_is_an_invalid_request[payload4]
+ERROR tests/test_http_ask.py::test_get_to_ask_is_method_not_allowed - ImportE...
+ERROR tests/test_http_ask.py::test_ask_without_csrf_token_is_rejected - Impor...
+ERROR tests/test_http_ask.py::test_ask_with_csrf_token_header_is_accepted - I...
+ERROR tests/test_http_ask.py::test_anonymous_ask_requires_authentication - Im...
+ERROR tests/test_http_ask.py::test_anonymous_ask_on_a_public_course_requires_authentication
+ERROR tests/test_http_ask.py::test_unenrolled_ask_is_forbidden_even_on_a_public_course
+ERROR tests/test_http_ask.py::test_unenrolled_user_is_forbidden_before_the_body_is_read
+ERROR tests/test_http_ask.py::test_unknown_course_is_not_found - ImportError:...
+ERROR tests/test_http_ask.py::test_unusable_configuration_rejects_ask[settings0-not_configured]
+ERROR tests/test_http_ask.py::test_unusable_configuration_rejects_ask[settings1-not_configured]
+ERROR tests/test_http_ask.py::test_unusable_configuration_rejects_ask[settings2-misconfigured]
+ERROR tests/test_http_ask.py::test_responses_never_contain_course_settings - ...
+33 errors in 0.65s
+# exit: 1
+
+# slice 7 — RED step 2 (2026-11-30T16:29:57Z) after adding providers.reply; command: scripts/test.sh tests/test_http_ask.py
+# reason: no ask route/view or conversations.ask yet (404 Not Found; 405 test passes on the 404)
+E       assert 404 == 200
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+E       AssertionError: assert [] == [{'role': 'us...f the cell.'}]
+E         
+E         Right contains 2 more items, first extra item: {'role': 'user', 'content': 'What is a mitochondrion?'}
+E         Use -v to get more diff
+E       AssertionError: assert [] == [{'role': 'us...'Forty-two.'}]
+E         
+E         Right contains 2 more items, first extra item: {'role': 'user', 'content': 'What is the answer?'}
+E         Use -v to get more diff
+E               ValueError: Content-Type header is "text/html; charset=utf-8", not "application/json"
+E       IndexError: list index out of range
+E       assert 404 == 200
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+E       assert 404 == 200
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+E       assert 404 == 400
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+E       assert 404 == 400
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+E       assert 404 == 400
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+E       assert 404 == 400
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+E       assert 404 == 400
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+E       assert 404 == 400
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+E       assert 404 == 400
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+E       assert 404 == 400
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+E       assert 404 == 400
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+E       assert 404 == 400
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+E       assert 404 == 400
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+E       assert 404 == 400
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+E       assert 404 == 400
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+E       assert 404 == 400
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+E       assert 404 == 405
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+E       assert 404 == 403
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+E       assert 404 == 200
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+E       assert 404 == 401
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+E       assert 404 == 401
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+E       assert 404 == 403
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+E       assert 404 == 403
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+E       AssertionError: assert 'text/html; charset=utf-8' == 'application/json'
+E         
+# exit: 1
+
+# MUTATION (2026-11-30T16:31:42Z): conversations.ask prompt without stored messages + no 4000-char check; command: scripts/test.sh tests/test_http_ask.py -> 2 failed (test_follow_up_sends_the_stored_conversation_to_the_gateway, test_question_of_4001_characters_is_rejected_not_truncated), 31 passed; reverted
+
+# slice 7 ask-persists-history — GREEN (2026-11-30T16:31:42Z); command: scripts/test.sh (full suite)
+== stage: baseline export (edx-platform 83d5f8ad8406100c592860326a9b41d0d1ab5933)
+== stage: python suite (python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34)
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0
+django: version: 5.2.19, settings: tests.settings (from ini)
+rootdir: /workspace
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0, django-4.14.0
+collected 176 items
+tests/test_http_access.py ..................                             [ 10%]
+tests/test_http_ask.py .................................                 [ 28%]
+tests/test_migrations.py .                                               [ 29%]
+tests/test_tab.py ....................                                   [ 40%]
+tests/test_configuration.py ............................................ [ 65%]
+........................                                                 [ 79%]
+tests/test_dependency_resolution.py ...                                  [ 81%]
+tests/test_lms_signatures.py ......................                      [ 93%]
+tests/test_packaging.py .....                                            [ 96%]
+tests/test_tab.py ......                                                 [100%]
+-------- generated xml file: /workspace/artifacts/test/python-junit.xml --------
+============================= 176 passed in 13.88s =============================
+# exit: 0

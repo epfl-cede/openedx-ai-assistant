@@ -5,17 +5,18 @@ rootdir: /workspace
 configfile: pyproject.toml
 testpaths: tests
 plugins: anyio-4.16.0, django-4.14.0
-collected 143 items
+collected 176 items
 
-tests/test_http_access.py ..................                             [ 12%]
-tests/test_migrations.py .                                               [ 13%]
-tests/test_tab.py ....................                                   [ 27%]
-tests/test_configuration.py ............................................ [ 58%]
-........................                                                 [ 74%]
-tests/test_dependency_resolution.py ...                                  [ 76%]
-tests/test_lms_signatures.py ......................                      [ 92%]
-tests/test_packaging.py .....                                            [ 95%]
+tests/test_http_access.py ..................                             [ 10%]
+tests/test_http_ask.py .................................                 [ 28%]
+tests/test_migrations.py .                                               [ 29%]
+tests/test_tab.py ....................                                   [ 40%]
+tests/test_configuration.py ............................................ [ 65%]
+........................                                                 [ 79%]
+tests/test_dependency_resolution.py ...                                  [ 81%]
+tests/test_lms_signatures.py ......................                      [ 93%]
+tests/test_packaging.py .....                                            [ 96%]
 tests/test_tab.py ......                                                 [100%]
 
 -------- generated xml file: /workspace/artifacts/test/python-junit.xml --------
-============================= 143 passed in 13.21s =============================
+============================= 176 passed in 13.88s =============================
