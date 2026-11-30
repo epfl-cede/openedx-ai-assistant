@@ -1,0 +1,25 @@
+"""Safe fragment adapter for the generic Open edX course-tab route."""
+
+from django.core.exceptions import PermissionDenied
+
+from openedx_ai_assistant import configuration, lms
+
+
+class AIAssistantFragmentView:
+    """Reauthorize and render only public course display information."""
+
+    def render_to_fragment(self, request, course_id, **kwargs):
+        course = lms.get_authorized_course(request.user, course_id)
+        result = configuration.resolve_course_config(course.id)
+        if result.status is not configuration.ConfigStatus.CONFIGURED:
+            raise PermissionDenied("AI Assistant is not configured for this course.")
+
+        overview = lms.get_public_course_overview(course.id)
+        content = lms.render_fragment_template(
+            "openedx_ai_assistant/assistant.html",
+            {
+                "course_name": overview.display_name,
+                "course_org": overview.display_org_with_default,
+            },
+        )
+        return lms.make_fragment(content)

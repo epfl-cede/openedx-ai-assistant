@@ -4,7 +4,7 @@
 
 | Repository | Checkout / HEAD | State |
 | --- | --- | --- |
-| `/home/bench/src/openedx-ai-assistant` | branch `glm/init-implementation`, base `347587b0439c2102dda21ad1444bd49e8e1e2a81`; slice 2 parent `5abaaf00cc19a96ac25652864ae909a7f4ff56cb` | Slice 2 is contained in the commit at current `HEAD`; working tree clean before commit |
+| `/home/bench/src/openedx-ai-assistant` | branch `glm/init-implementation`, base `347587b0439c2102dda21ad1444bd49e8e1e2a81`; slice 3 parent `65d78e37b953d921420499316649b76148af1810` | Slice 3 and its RED/GREEN evidence are contained in the commit at current `HEAD`; working tree clean before commit |
 | `/home/bench/src/edx-platform` | fixed `EDX_PLATFORM_SHA=83d5f8ad8406100c592860326a9b41d0d1ab5933`, branch `open-release/ulmo-sms.master` | Read-only inspection with `git show`/`git grep`; clean; no checkout or pull performed |
 | `/home/bench/src/chatgpt-xblock` | `35c8aeb45c229c2c10c06c42cb1c9afabe18aa82` (`main`) | Read-only inspection; clean |
 
@@ -12,8 +12,8 @@ Target remote: `git@github.com:epfl-cede/openedx-ai-assistant.git`. Default remo
 
 ## Progress
 
-- **Completed:** setup, reconnaissance, architecture, slice 1 packaging/plugin discovery, and slice 2 Advanced Settings validation. `resolve_course_config` now returns immutable configured/incomplete/malformed results through the source-backed `lms.get_course_block` adapter; all defaults, type/range/URL checks, placeholder keys, ignored unknown keys, and redacted malformed-setting logs are covered. Slice 2 HEAD is the commit containing this handoff (parent `5abaaf00cc19a96ac25652864ae909a7f4ff56cb`).
-- **Pending:** implementation slices 3–10 in the exact order below, full verification, adversarial reviews/fixes, final QA, documentation/publication.
+- **Completed:** setup, reconnaissance, architecture, and slices 1–3. Configuration validation remains unchanged. Slice 3 adds `AIAssistantTab(TabFragmentViewMixin, EnrolledTab)` with generic-route linking, inherited authenticated enrollment/staff gating combined with valid configuration, persisted-tab duplicate suppression, and a reauthorized Django-escaped fragment exposing only public course name/org. Lightweight LMS adapters preserve import/test behavior without a full LMS; production imports resolve native Open edX bases. Slice 3 HEAD is the commit containing this handoff (parent `65d78e37b953d921420499316649b76148af1810`).
+- **Pending:** implementation slices 4–10 in the exact order below, full verification, adversarial reviews/fixes, final QA, documentation/publication.
 - **Slice 1 tests:** RED `docker run --rm -v "$PWD:/workspace" -w /workspace python:3.11-slim sh -c 'python -m pip install pytest && python -m pytest -q tests/test_packaging.py::test_plugin_entry_points_and_independent_metadata'` → **1 failed** (`pyproject.toml` absent). GREEN `docker run --rm -v "$PWD:/workspace" -w /workspace python:3.11-slim sh -c 'python -m pip install -e ".[test]" && python -m pytest -q tests/test_packaging.py'` → **1 passed, 0 failed, 0 skipped**. Full commands/output: `artifacts/tdd/packaging-and-plugin-discovery.log`.
 
 ### Planned interfaces and seams
@@ -36,9 +36,11 @@ Target remote: `git@github.com:epfl-cede/openedx-ai-assistant.git`. Default remo
 9. Installation, dependency resolution, and operations
 10. Full verification and release documents
 - **Slice 2 tests:** initial RED using the public Python command in the log → **1 failed** (`configuration.py` absent); schema-matrix RED → **37 failed, 6 passed**; required-type SPEC regression RED → **6 failed, 39 passed**. Final GREEN `docker run --rm -v "$PWD:/workspace" -w /workspace python:3.11-slim sh -c 'python -m pip install -e ".[test]" && python -m pytest -q'` → **46 passed, 0 failed, 0 skipped** (45 configuration tests plus 1 packaging regression). Full output: `artifacts/tdd/advanced-settings-validation.log`.
+- **Slice 3 tests:** initial RED `docker run --rm -v "$PWD:/workspace" -w /workspace python:3.11-slim sh -c 'python -m pip install -e ".[test]" && python -m pytest -q tests/test_tabs.py::test_enrolled_configured_learner_renders_one_ai_assistant_tab'` → **1 collection error** (`fragments.py` absent); initial GREEN → **1 passed**; tab/fragment matrix GREEN → **12 passed**; canonical-course-key regression RED → **1 failed**. Final GREEN `docker run --rm -v "$PWD:/workspace" -w /workspace python:3.11-slim sh -c 'python -m pip install -e ".[test]" && python -m pytest -q'` → **59 passed, 0 failed, 0 skipped**. Full commands/output: `artifacts/tdd/enabled-native-tab-and-safe-fragment.log`.
 - **Fix round:** `0/3`.
-- **Slice 1 findings:** no XBlock dependency/import; installed entry points load the minimal app/tab classes.
-- **Slice 2 findings:** SPEC section 3 controls wrong-type handling, so non-string required values are malformed while missing/blank required values remain incomplete; the conflicting plan sentence was corrected. Native tab inheritance/enablement/link/fragment behavior intentionally remains slice 3. Distribution build/install and dependency resolution remain slice 9.
+- **Slice 1 findings:** no XBlock dependency/import; installed entry points load the app/tab classes.
+- **Slice 2 findings:** SPEC section 3 controls wrong-type handling, so non-string required values are malformed while missing/blank required values remain incomplete; the conflicting plan sentence was corrected.
+- **Slice 3 findings:** anonymous/unenrolled/config-disabled cases and enrolled/staff/instructor/generic-link/persisted-tab cases are covered. Fragment tests prove reauthorization, canonical course-key use, escaping of public display fields, and exclusion of provider URLs, keys, model/context values, and settings names. Endpoint URLs and interactive assets intentionally remain in slices 7/8. Distribution build/install and dependency resolution remain slice 9.
 
 ## Pinned integration findings
 
@@ -72,11 +74,11 @@ Paths and line numbers in the first subsections refer to the pinned `edx-platfor
 
 ## Artifacts and limitations
 
-- Artifacts: slice 1 RED/GREEN log at `artifacts/tdd/packaging-and-plugin-discovery.log`; slice 2 RED/GREEN log at `artifacts/tdd/advanced-settings-validation.log`; public Python image digest `sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34`.
+- Artifacts: slice 1 RED/GREEN log at `artifacts/tdd/packaging-and-plugin-discovery.log`; slice 2 RED/GREEN log at `artifacts/tdd/advanced-settings-validation.log`; slice 3 RED/GREEN log at `artifacts/tdd/enabled-native-tab-and-safe-fragment.log`; public Python image digest `sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34`.
 - Only Docker Python 3.11 tests ran; no live LMS, migration, distribution build, browser, or real-provider checks ran. Both `codebase-design` and `tdd` skills (including `tests.md`/`mocking.md`) were unavailable; the plan and explicit red→green protocol were applied directly. Host tooling was not used as runtime evidence.
-- Reconnaissance verifies APIs in the pinned source, not behavior in a live Ulmo deployment. Staff interaction with `EnrolledTab` and duplicate persisted-tab behavior must be explicitly designed/tested against SPEC 2.2 rather than inherited blindly.
+- Reconnaissance verifies APIs in the pinned source, not behavior in a live Ulmo deployment. Slice 3 covers staff and persisted-tab behavior with source-backed fakes; actual native inheritance, role checks, menu assembly, and generic-shell rendering still require the manual real-LMS check.
 - Slice 1 commit was pushed immediately; reference SHAs and clean statuses remain fixed as listed above.
 
 ## Exact next action
 
-Start **slice 3: Enabled native tab and safe fragment** exactly as specified in `IMPLEMENTATION_PLAN.md`: create the red test `tests/test_tabs.py::test_enrolled_configured_learner_renders_one_ai_assistant_tab`, preserve its failure under `artifacts/tdd/`, implement only the assigned tab/fragment/public-overview adapters and template shell, then add anonymous/unenrolled/staff/config-disabled/link/duplicate/persisted-tab cases. Rerun the full public-Docker suite green, commit/push, and update this handoff. Do not implement persistence, conversations, providers, or HTTP endpoints before their assigned slices.
+Start **slice 4: Isolated persistent history and reset** exactly as specified in `IMPLEMENTATION_PLAN.md`: create the red test `tests/test_conversations.py::test_history_is_scoped_and_reset_wins_over_late_completion`, preserve its genuine failure under `artifacts/tdd/`, then implement only the conversation models/migration and history/reset/generation transactions. Add last-50, 16000-character storage, concurrent append, and cross-user/course behavior through the assigned public interfaces. Rerun the full public-Docker suite green, commit/push, and update this handoff. Do not implement ask orchestration, providers, HTTP endpoints, or browser behavior before their assigned slices.
