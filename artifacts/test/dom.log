@@ -13,4 +13,4 @@ tests/dom/test_reset.py ...............                                  [ 93%]
 tests/dom/test_sanitization.py ...                                       [100%]
 
 --------- generated xml file: /workspace/artifacts/test/dom-junit.xml ----------
-============================= 44 passed in 14.13s ==============================
+============================= 44 passed in 14.07s ==============================

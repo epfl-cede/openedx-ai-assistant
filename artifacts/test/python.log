@@ -5,28 +5,29 @@ rootdir: /workspace
 configfile: pyproject.toml
 testpaths: tests
 plugins: anyio-4.16.0, django-4.14.0
-collected 346 items
+collected 361 items
 
-tests/test_course_overview_context.py ..............                     [  4%]
-tests/test_http_access.py ..................                             [  9%]
+tests/test_course_overview_context.py ..............                     [  3%]
+tests/test_http_access.py ..................                             [  8%]
 tests/test_http_ask.py .................................                 [ 18%]
-tests/test_http_history_bounds.py ..........                             [ 21%]
-tests/test_http_provider_failures.py ................................... [ 31%]
-....                                                                     [ 32%]
-tests/test_http_reset_isolation.py .......................               [ 39%]
-tests/test_markdown_rendering.py ....................................... [ 50%]
-.                                                                        [ 51%]
-tests/test_migrations.py .                                               [ 51%]
-tests/test_tab.py ....................                                   [ 57%]
-tests/test_tab_fragment.py ............................                  [ 65%]
-tests/test_http_reset_isolation.py ....                                  [ 66%]
-tests/test_configuration.py ............................................ [ 79%]
-........................                                                 [ 86%]
-tests/test_dependency_resolution.py ...                                  [ 86%]
-tests/test_lms_signatures.py ........................                    [ 93%]
-tests/test_packaging.py .....                                            [ 95%]
-tests/test_providers.py ..........                                       [ 98%]
+tests/test_http_history_bounds.py ..........                             [ 20%]
+tests/test_http_provider_failures.py ................................... [ 30%]
+....                                                                     [ 31%]
+tests/test_http_reset_isolation.py .......................               [ 37%]
+tests/test_markdown_rendering.py ....................................... [ 48%]
+.                                                                        [ 49%]
+tests/test_migrations.py .                                               [ 49%]
+tests/test_tab.py ....................                                   [ 54%]
+tests/test_tab_fragment.py ............................                  [ 62%]
+tests/test_http_reset_isolation.py ....                                  [ 63%]
+tests/test_configuration.py ............................................ [ 75%]
+........................                                                 [ 82%]
+tests/test_dependency_resolution.py ...                                  [ 83%]
+tests/test_lms_signatures.py ........................                    [ 90%]
+tests/test_packaging.py .....                                            [ 91%]
+tests/test_providers.py ..........                                       [ 94%]
+tests/test_readme.py ...............                                     [ 98%]
 tests/test_tab.py ......                                                 [100%]
 
 -------- generated xml file: /workspace/artifacts/test/python-junit.xml --------
-============================= 346 passed in 17.23s =============================
+============================= 361 passed in 17.37s =============================

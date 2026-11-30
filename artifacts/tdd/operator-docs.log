@@ -1,0 +1,295 @@
+# Slice 18 operator-docs: tests/test_readme.py (15 cases) against README.md
+# tdd skill not found on VM (find ~ -path '*skills*' -name SKILL.md | grep -i tdd: no result); strict red->green applied.
+# Command: docker run python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34 ... pip install -e '/workspace[test]'; pytest tests/test_readme.py -q
+# Red: README still the placeholder (14 failed; the negative 'no shared-state claim' check passes trivially).
+# After the first README draft, 2 failures were fixed by: README naming `scripts/test.sh` in prose; the test matching `FEATURES['ENABLE_OTHER_COURSE_SETTINGS']` as written in the README.
+
+## RED: docker run python:3.11-slim@sha256:7032...  pytest tests/test_readme.py (README not yet written)
+FFFFFFFFFF.FFFF                                                          [100%]
+=================================== FAILURES ===================================
+______ test_copyable_advanced_settings_json_is_accepted_by_the_validator _______
+
+    def test_copyable_advanced_settings_json_is_accepted_by_the_validator():
+>       blocks = json_blocks(section("Course configuration (Advanced Settings)"))
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_readme.py:56: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+title = 'Course configuration (Advanced Settings)'
+
+    def section(title):
+        """Body of the README section whose heading is exactly ``title`` (up to the next heading of the same or a higher level)."""
+        heading = re.search(rf"^(#+) {re.escape(title)}\s*$", README, re.MULTILINE)
+>       assert heading, f"README has no section titled {title!r}"
+E       AssertionError: README has no section titled 'Course configuration (Advanced Settings)'
+E       assert None
+
+tests/test_readme.py:36: AssertionError
+_________ test_settings_reference_gives_each_key_its_default_and_rule __________
+
+    def test_settings_reference_gives_each_key_its_default_and_rule():
+>       reference = flat(section("Settings reference"))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_readme.py:76: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+title = 'Settings reference'
+
+    def section(title):
+        """Body of the README section whose heading is exactly ``title`` (up to the next heading of the same or a higher level)."""
+        heading = re.search(rf"^(#+) {re.escape(title)}\s*$", README, re.MULTILINE)
+>       assert heading, f"README has no section titled {title!r}"
+E       AssertionError: README has no section titled 'Settings reference'
+E       assert None
+
+tests/test_readme.py:36: AssertionError
+_______ test_configuration_errors_give_course_staff_a_fix_for_every_key ________
+
+    def test_configuration_errors_give_course_staff_a_fix_for_every_key():
+>       fixes = flat(section("Fixing configuration errors"))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_readme.py:89: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+title = 'Fixing configuration errors'
+
+    def section(title):
+        """Body of the README section whose heading is exactly ``title`` (up to the next heading of the same or a higher level)."""
+        heading = re.search(rf"^(#+) {re.escape(title)}\s*$", README, re.MULTILINE)
+>       assert heading, f"README has no section titled {title!r}"
+E       AssertionError: README has no section titled 'Fixing configuration errors'
+E       assert None
+
+tests/test_readme.py:36: AssertionError
+_______________ test_studio_needs_other_course_settings_enabled ________________
+
+    def test_studio_needs_other_course_settings_enabled():
+>       configuration = flat(section("Course configuration (Advanced Settings)"))
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_readme.py:103: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+title = 'Course configuration (Advanced Settings)'
+
+    def section(title):
+        """Body of the README section whose heading is exactly ``title`` (up to the next heading of the same or a higher level)."""
+        heading = re.search(rf"^(#+) {re.escape(title)}\s*$", README, re.MULTILINE)
+>       assert heading, f"README has no section titled {title!r}"
+E       AssertionError: README has no section titled 'Course configuration (Advanced Settings)'
+E       assert None
+
+tests/test_readme.py:36: AssertionError
+_________ test_when_the_tab_appears_names_membership_and_required_keys _________
+
+    def test_when_the_tab_appears_names_membership_and_required_keys():
+>       when = flat(section("When the tab appears"))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_readme.py:110: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+title = 'When the tab appears'
+
+    def section(title):
+        """Body of the README section whose heading is exactly ``title`` (up to the next heading of the same or a higher level)."""
+        heading = re.search(rf"^(#+) {re.escape(title)}\s*$", README, re.MULTILINE)
+>       assert heading, f"README has no section titled {title!r}"
+E       AssertionError: README has no section titled 'When the tab appears'
+E       assert None
+
+tests/test_readme.py:36: AssertionError
+_____ test_openai_conflict_and_upgrade_step_match_the_declared_dependency ______
+
+    def test_openai_conflict_and_upgrade_step_match_the_declared_dependency():
+>       compatibility = flat(section("Compatibility and dependencies"))
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_readme.py:138: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+title = 'Compatibility and dependencies'
+
+    def section(title):
+        """Body of the README section whose heading is exactly ``title`` (up to the next heading of the same or a higher level)."""
+        heading = re.search(rf"^(#+) {re.escape(title)}\s*$", README, re.MULTILINE)
+>       assert heading, f"README has no section titled {title!r}"
+E       AssertionError: README has no section titled 'Compatibility and dependencies'
+E       assert None
+
+tests/test_readme.py:36: AssertionError
+_________ test_installation_runs_migrations_collectstatic_and_restart __________
+
+    def test_installation_runs_migrations_collectstatic_and_restart():
+>       installation = flat(section("Installation"))
+                            ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_readme.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+title = 'Installation'
+
+    def section(title):
+        """Body of the README section whose heading is exactly ``title`` (up to the next heading of the same or a higher level)."""
+        heading = re.search(rf"^(#+) {re.escape(title)}\s*$", README, re.MULTILINE)
+>       assert heading, f"README has no section titled {title!r}"
+E       AssertionError: README has no section titled 'Installation'
+E       assert None
+
+tests/test_readme.py:36: AssertionError
+_____________ test_rollback_reverses_the_migration_and_uninstalls ______________
+
+    def test_rollback_reverses_the_migration_and_uninstalls():
+>       rollback = flat(section("Rollback"))
+                        ^^^^^^^^^^^^^^^^^^^
+
+tests/test_readme.py:158: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+title = 'Rollback'
+
+    def section(title):
+        """Body of the README section whose heading is exactly ``title`` (up to the next heading of the same or a higher level)."""
+        heading = re.search(rf"^(#+) {re.escape(title)}\s*$", README, re.MULTILINE)
+>       assert heading, f"README has no section titled {title!r}"
+E       AssertionError: README has no section titled 'Rollback'
+E       assert None
+
+tests/test_readme.py:36: AssertionError
+__________________ test_no_xblock_and_no_mfe_rebuild_required __________________
+
+    def test_no_xblock_and_no_mfe_rebuild_required():
+        text = flat(README)
+    
+>       assert "`chatgpt-xblock` is not required" in text
+E       AssertionError: assert '`chatgpt-xblock` is not required' in '# openedx-ai-assistant Open edX LMS plugin that adds an **AI Assistant** course tab with per-user, per-course chat ba...s the spec on its own branch: `glm/init-implementation`, `deepseek/init-implementation`, `claude/init-implementation`.'
+
+tests/test_readme.py:168: AssertionError
+___________________ test_no_instruction_installs_the_xblock ____________________
+
+    def test_no_instruction_installs_the_xblock():
+        install_lines = [
+            line for line in README.splitlines() if re.search(r"pip install|INSTALLED_APPS", line)
+        ]
+    
+>       assert install_lines
+E       assert []
+
+tests/test_readme.py:177: AssertionError
+_________________ test_limits_section_lists_every_fixed_limit __________________
+
+    def test_limits_section_lists_every_fixed_limit():
+>       limits = flat(section("Limits"))
+                      ^^^^^^^^^^^^^^^^^
+
+tests/test_readme.py:192: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+title = 'Limits'
+
+    def section(title):
+        """Body of the README section whose heading is exactly ``title`` (up to the next heading of the same or a higher level)."""
+        heading = re.search(rf"^(#+) {re.escape(title)}\s*$", README, re.MULTILINE)
+>       assert heading, f"README has no section titled {title!r}"
+E       AssertionError: README has no section titled 'Limits'
+E       assert None
+
+tests/test_readme.py:36: AssertionError
+____________ test_logging_note_warns_about_debug_level_sdk_logging _____________
+
+    def test_logging_note_warns_about_debug_level_sdk_logging():
+>       operations = flat(section("Logging"))
+                          ^^^^^^^^^^^^^^^^^^
+
+tests/test_readme.py:209: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+title = 'Logging'
+
+    def section(title):
+        """Body of the README section whose heading is exactly ``title`` (up to the next heading of the same or a higher level)."""
+        heading = re.search(rf"^(#+) {re.escape(title)}\s*$", README, re.MULTILINE)
+>       assert heading, f"README has no section titled {title!r}"
+E       AssertionError: README has no section titled 'Logging'
+E       assert None
+
+tests/test_readme.py:36: AssertionError
+________ test_manual_real_lms_checks_are_listed_and_not_claimed_as_run _________
+
+    def test_manual_real_lms_checks_are_listed_and_not_claimed_as_run():
+>       manual = section("Manual verification in a real LMS")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_readme.py:216: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+title = 'Manual verification in a real LMS'
+
+    def section(title):
+        """Body of the README section whose heading is exactly ``title`` (up to the next heading of the same or a higher level)."""
+        heading = re.search(rf"^(#+) {re.escape(title)}\s*$", README, re.MULTILINE)
+>       assert heading, f"README has no section titled {title!r}"
+E       AssertionError: README has no section titled 'Manual verification in a real LMS'
+E       assert None
+
+tests/test_readme.py:36: AssertionError
+____________________ test_single_test_command_is_documented ____________________
+
+    def test_single_test_command_is_documented():
+>       development = flat(section("Development and tests"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_readme.py:224: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+title = 'Development and tests'
+
+    def section(title):
+        """Body of the README section whose heading is exactly ``title`` (up to the next heading of the same or a higher level)."""
+        heading = re.search(rf"^(#+) {re.escape(title)}\s*$", README, re.MULTILINE)
+>       assert heading, f"README has no section titled {title!r}"
+E       AssertionError: README has no section titled 'Development and tests'
+E       assert None
+
+tests/test_readme.py:36: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_readme.py::test_copyable_advanced_settings_json_is_accepted_by_the_validator
+FAILED tests/test_readme.py::test_settings_reference_gives_each_key_its_default_and_rule
+FAILED tests/test_readme.py::test_configuration_errors_give_course_staff_a_fix_for_every_key
+FAILED tests/test_readme.py::test_studio_needs_other_course_settings_enabled
+FAILED tests/test_readme.py::test_when_the_tab_appears_names_membership_and_required_keys
+FAILED tests/test_readme.py::test_openai_conflict_and_upgrade_step_match_the_declared_dependency
+FAILED tests/test_readme.py::test_installation_runs_migrations_collectstatic_and_restart
+FAILED tests/test_readme.py::test_rollback_reverses_the_migration_and_uninstalls
+FAILED tests/test_readme.py::test_no_xblock_and_no_mfe_rebuild_required - Ass...
+FAILED tests/test_readme.py::test_no_instruction_installs_the_xblock - assert []
+FAILED tests/test_readme.py::test_limits_section_lists_every_fixed_limit - As...
+FAILED tests/test_readme.py::test_logging_note_warns_about_debug_level_sdk_logging
+FAILED tests/test_readme.py::test_manual_real_lms_checks_are_listed_and_not_claimed_as_run
+FAILED tests/test_readme.py::test_single_test_command_is_documented - Asserti...
+14 failed, 1 passed in 0.22s
+exit=1
+
+## GREEN: same command after writing README.md
+...............                                                          [100%]
+15 passed in 0.10s
+exit=0
+
+## MUTATION: README JSON max_tokens quoted ("500") + XBlock added to the pip install line
+E           openedx_ai_assistant.configuration.ConfigurationError: malformed ai_assistant course setting: max_tokens
+E           AssertionError: pip install openedx-ai-assistant chatgpt-xblock
+E           assert not <re.Match object; span=(33, 40), match='chatgpt'>
+E            +  where <re.Match object; span=(33, 40), match='chatgpt'> = <function search at 0x7fd0221eaca0>('chatgpt|xblock', 'pip install openedx-ai-assistant chatgpt-xblock', re.IGNORECASE)
+FAILED tests/test_readme.py::test_copyable_advanced_settings_json_is_accepted_by_the_validator
+FAILED tests/test_readme.py::test_no_instruction_installs_the_xblock - Assert...
+2 failed, 13 passed in 0.19s
+(README restored after the mutation run)
+
+## Full suite: scripts/test.sh exit=0
+============================= 361 passed in 17.37s =============================
+============================= 100 passed in 1.23s ==============================
+============================= 100 passed in 1.37s ==============================
+============================= 44 passed in 14.07s ==============================
