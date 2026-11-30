@@ -249,6 +249,18 @@ def test_fragment_uses_the_authorized_course_key_for_configuration_and_overview(
     ]
 
 
+def test_fragment_exposes_only_same_course_http_endpoint_urls(
+    enabled_lms, learner
+):
+    fragment = AIAssistantFragmentView().render_to_fragment(
+        SimpleNamespace(user=learner), COURSE_KEY
+    )
+
+    expected_prefix = f"/courses/{COURSE_KEY}/ai-assistant/"
+    for action in ("history", "ask", "reset"):
+        assert f'data-{action}-url="{expected_prefix}{action}/"' in fragment.content
+
+
 def test_fragment_reauthorizes_and_refuses_disabled_configuration(
     monkeypatch, enabled_lms, course, learner
 ):
