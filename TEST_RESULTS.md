@@ -236,3 +236,60 @@ Note: `scripts/test.sh`'s DOM stage rewrites the committed screenshot
 that path). The verification run restored it to the committed byte state before
 commit so the tree stays clean; this is a pre-existing test-side behavior, not a
 correctness failure.
+
+---
+
+# Post-review-fix rerun (PROMPT.md step 4, after fix round 1)
+
+Verification rerun after review-fix round 1 (`dd84df2` + `3c26d3c`). Fresh
+subagent; prior counts were not trusted. Whole matrix reproduced through the
+single documented command `scripts/test.sh`. Exit code: **0**.
+
+## Rerun checkout state
+
+| checkout | path | branch | HEAD | status |
+|---|---|---|---|---|
+| target | `/home/bench/src/openedx-ai-assistant` | `deepseek/init-implementation` | `3c26d3c3194f989aa50fa5baf3cbd2c4a3df097f` | clean before run |
+| edx-platform (read-only) | `~/src/edx-platform` | `open-release/ulmo-sms.master` | `83d5f8ad8406100c592860326a9b41d0d1ab5933` | clean (unchanged) |
+| chatgpt-xblock (read-only) | `~/src/chatgpt-xblock` | `main` | `35c8aeb45c229c2c10c06c42cb1c9afabe18aa82` | clean (unchanged) |
+
+- `BASE_SHA` = `347587b0439c2102dda21ad1444bd49e8e1e2a81`
+- `EDX_PLATFORM_SHA` = `83d5f8ad8406100c592860326a9b41d0d1ab5933`
+- `git diff BASE_SHA..HEAD` non-empty: 124 files, +24138/-5 (65 commits).
+- Both reference checkouts verified unchanged before and after the rerun.
+
+## Rerun per-suite counts (fresh, machine-readable)
+
+| suite | passed | failed | skipped | command |
+|---|---|---|---|---|
+| Python (pytest, incl. independence + security scans) | 222 | 0 | 0 | `scripts/test.sh` → `python:3.11-slim` |
+| DOM (Playwright/Chromium) | 12 | 0 | 0 | `scripts/test.sh` → `mcr.microsoft.com/playwright/python:v1.49.1-noble` |
+| Dependency resolution | passed (boolean) | — | — | `scripts/test.sh` → `scripts/test-deps.sh` |
+| Packaging build + fresh install | passed (wheel + sdist) | — | — | `scripts/test.sh` → `scripts/test-package.sh` |
+
+No test failed or was skipped.
+
+Docker image tags + digests (identical to the original run; public images only):
+
+- `python:3.11-slim` → `sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34`
+- `mcr.microsoft.com/playwright/python:v1.49.1-noble` → `sha256:42e251ec3238672c931be6c3565ff279690ae072c3e22058128d0412494f6866`
+
+Fresh machine-readable evidence (rerun- prefix):
+
+- `artifacts/verification/rerun-run.log` — full `scripts/test.sh` output (exit 0)
+- `artifacts/verification/rerun-pytest.json` — pytest JSON report (222 passed / 222 collected)
+- `artifacts/verification/rerun-dom.json` — DOM JSON report (12 passed / 12 collected)
+- `artifacts/verification/rerun-deps.json` — dependency-resolution proof (only `openai` conflicts with `base.txt`)
+- `artifacts/verification/rerun-package.json` — packaging stage summary
+- `artifacts/verification/rerun-pytest-json.log`, `rerun-dom-json.log` — JSON-report console captures
+
+Dependency resolution re-proved: only the documented `openai>=1,<3` vs
+`openai==0.28.1` conflict; every other declared dependency resolves with the
+`base.txt` pins at `EDX_PLATFORM_SHA`. Packaging re-proved for both wheel and
+sdist: fresh install, `import chatgptxblock` fails, plugin imports +
+configuration validation pass, entry points resolve, and the 7 required
+non-Python/migration assets are present.
+
+The rerun's DOM stage rewrote `artifacts/dom-slice-20.png`; it was restored to
+the committed byte state before commit (pre-existing test-side behavior, not a
+correctness failure).
