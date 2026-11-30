@@ -31,6 +31,8 @@ class FakeCourse:
     id: object
     display_name: str = "Demo Course"
     other_course_settings: dict = field(default_factory=dict)
+    # xmodule/course_block.py CourseFields.course_visibility ("private" | "public_outline" | "public").
+    course_visibility: str = "private"
 
 
 def reset():

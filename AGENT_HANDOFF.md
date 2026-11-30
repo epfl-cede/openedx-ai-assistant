@@ -3,7 +3,7 @@
 ## State
 - Checkout: `/home/bench/src/openedx-ai-assistant` (origin `git@github.com:epfl-cede/openedx-ai-assistant.git`)
 - Host: `staging-bench-claude`; branch: `claude/init-implementation` (created from BASE_SHA, no worktrees)
-- HEAD: slice-5 commit; check `git log --oneline -1`
+- HEAD: slice-6 commit; check `git log --oneline -1`
 - BASE_SHA: `347587b0439c2102dda21ad1444bd49e8e1e2a81` (master; PROMPT.md + SPEC.md committed, tree clean)
 - EDX_PLATFORM_SHA: `83d5f8ad8406100c592860326a9b41d0d1ab5933`, branch `open-release/ulmo-sms.master`, status_clean: true. Read via `git -C ~/src/edx-platform show <SHA>:<path>`.
 - chatgpt-xblock HEAD: `35c8aeb45c229c2c10c06c42cb1c9afabe18aa82` (branch `main`), status_clean: true
@@ -35,17 +35,18 @@
 - Completed: 3 configuration-validation (`scripts/test.sh`: 76 passed, 0 failed, 0 skipped; `openedx_ai_assistant/configuration.py` + `tests/test_configuration.py` (68 cases); red/green in `artifacts/tdd/configuration-validation.log`; decisions recorded in plan "Slice 3 implementation notes")
 - Completed: 4 lms-adapters-signature (`scripts/test.sh`: 98 passed, 0 failed, 0 skipped; `openedx_ai_assistant/lms.py`, `tests/fake_lms.py`, `tests/conftest.py` (fake installed via `sys.modules`), `tests/test_lms_signatures.py` (22 cases, AST over 15 exported baseline files); red/mutation/green in `artifacts/tdd/lms-adapters-signature.log`; notes in plan "Slice 4 implementation notes")
 - Completed: 5 tab-enablement (`scripts/test.sh`: 124 passed, 0 failed, 0 skipped; `openedx_ai_assistant/{tabs,access,errors}.py`, `tests/test_tab.py` (26 cases via the `openedx.course_tab` entry point); red/mutation/green in `artifacts/tdd/tab-enablement.log`; notes in plan "Slice 5 implementation notes"; `tdd` skill not found on VM, strict red->green applied)
-- Pending (in order): 6 history-endpoint-access, 7 ask-persists-history, 8 provider-client-config, 9 provider-failures-moderation, 10 history-and-payload-bounds, 11 course-overview-context, 12 reset-isolation-concurrency, 13 assistant-markdown-rendering, 14 tab-fragment-page, 15 browser-chat-ui, 16 browser-reset-sanitize-legacy, 17 dist-install-independence, 18 operator-docs
+- Completed: 6 history-endpoint-access (`scripts/test.sh`: 143 passed, 0 failed, 0 skipped; `openedx_ai_assistant/{models,views,conversations}.py`, `migrations/0001_initial.py`, `urls.py` history route, `access.authorize`, `errors` `not_found`; `tests/test_http_access.py` (18 cases), `tests/test_migrations.py`, `tests/urls.py` (real `get_plugin_url_patterns`); red/mutation/green in `artifacts/tdd/history-endpoint-access.log`; notes in plan "Slice 6 implementation notes")
+- Pending (in order): 7 ask-persists-history, 8 provider-client-config, 9 provider-failures-moderation, 10 history-and-payload-bounds, 11 course-overview-context, 12 reset-isolation-concurrency, 13 assistant-markdown-rendering, 14 tab-fragment-page, 15 browser-chat-ui, 16 browser-reset-sanitize-legacy, 17 dist-install-independence, 18 operator-docs
 - Fix round: 0/3
 
 ## Logs / artifacts
 - `artifacts/recon.md` (step 1 reconnaissance)
 - `artifacts/tdd/<slice>.log` (red/green per slice); `artifacts/test/python.log`, `python-junit.xml` (last `scripts/test.sh` run)
-- Push: slice 5 commit pushed to origin/claude/init-implementation (see `git log`); failures: 0
+- Push: slice 6 commit pushed to origin/claude/init-implementation (see `git log`); failures: 0
 - No git identity is configured on this VM; commit with `git -c user.name=cede-bench-claude -c user.email=cede-bench-claude commit ...` (do not change git config).
 
 ## Known limitations
 - Real-LMS integration is not runnable here (manual post-deploy check).
 
 ## Next action
-step 3: implement slice 6 history-endpoint-access
+step 3: implement slice 7 ask-persists-history (`makemigrations --check` already landed in slice 6)

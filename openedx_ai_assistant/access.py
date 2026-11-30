@@ -6,13 +6,28 @@ rule admits them (authenticated, and enrolled or course staff) and the course's
 non-members never learn the configuration state.
 """
 
+from dataclasses import dataclass
+
+from opaque_keys import InvalidKeyError
+from opaque_keys.edx.keys import CourseKey
+
 from openedx_ai_assistant import lms
 from openedx_ai_assistant.configuration import (
     INCOMPLETE,
     ConfigurationError,
     parse_assistant_settings,
 )
+from openedx_ai_assistant.configuration import AssistantConfig
 from openedx_ai_assistant.errors import AssistantError
+
+
+@dataclass(frozen=True)
+class CourseAccess:
+    """An authorized user's view of one course: its key, block and assistant settings."""
+
+    course_key: CourseKey
+    course: object
+    config: AssistantConfig
 
 
 def assistant_config_for(user, course):
@@ -30,3 +45,21 @@ def assistant_config_for(user, course):
     except ConfigurationError as error:
         code = "not_configured" if error.kind == INCOMPLETE else "misconfigured"
         raise AssistantError(code) from error
+
+
+def authorize(user, course_id):
+    """``CourseAccess`` for ``user`` to the course ``course_id`` (a string), or raise ``AssistantError``.
+
+    Order: course key (``not_found``) -> authenticated -> course exists
+    (``not_found``) -> membership -> configuration, as ``assistant_config_for``.
+    """
+    try:
+        course_key = CourseKey.from_string(course_id)
+    except InvalidKeyError as error:
+        raise AssistantError("not_found") from error
+    if user is None or not user.is_authenticated:
+        raise AssistantError("authentication_required")
+    course = lms.get_course(course_key)
+    if course is None:
+        raise AssistantError("not_found")
+    return CourseAccess(course_key, course, assistant_config_for(user, course))

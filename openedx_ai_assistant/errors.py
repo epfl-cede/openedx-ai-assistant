@@ -7,6 +7,7 @@ reaches a learner through an ``AssistantError``.
 ERRORS = {
     "authentication_required": (401, "Please sign in to use the AI Assistant."),
     "forbidden": (403, "You do not have access to the AI Assistant for this course."),
+    "not_found": (404, "Course not found."),
     "not_configured": (503, "The AI Assistant is not configured for this course yet."),
     "misconfigured": (
         503,

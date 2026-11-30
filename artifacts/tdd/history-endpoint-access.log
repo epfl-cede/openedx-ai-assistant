@@ -1,0 +1,467 @@
+# slice 6 history-endpoint-access — RED (2026-11-30T16:24:15Z); command: scripts/test.sh tests/test_http_access.py
+# reason: no history route/view, no access.authorize, no models/migration yet (urls.py has empty urlpatterns)
+== stage: baseline export (edx-platform 83d5f8ad8406100c592860326a9b41d0d1ab5933)
+== stage: python suite (python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34)
+FFFFFFFFFFFFFFFFF.                                                       [100%]
+=================================== FAILURES ===================================
+_________________ test_enrolled_learner_gets_an_empty_history __________________
+
+client = <django.test.client.Client object at 0x7f82eee0c410>
+learner = <User: learner>
+
+    def test_enrolled_learner_gets_an_empty_history(client, learner):
+        add_course()
+        fake_lms.enroll(learner, COURSE_KEY)
+    
+        response = get_history(client, learner)
+    
+>       assert response.status_code == 200
+E       assert 404 == 200
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+
+tests/test_http_access.py:76: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Not Found: /ai_assistant/courses/course-v1:edX+Demo+2025/history/
+______________ test_course_staff_who_is_not_enrolled_gets_history ______________
+
+client = <django.test.client.Client object at 0x7f82eee0d090>
+make_user = <function make_user.<locals>.make at 0x7f82eeed19e0>
+
+    def test_course_staff_who_is_not_enrolled_gets_history(client, make_user):
+        add_course()
+        instructor = make_user("instructor")
+        fake_lms.make_staff(instructor, COURSE_KEY)
+    
+        response = get_history(client, instructor)
+    
+>       assert response.status_code == 200
+E       assert 404 == 200
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+
+tests/test_http_access.py:88: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Not Found: /ai_assistant/courses/course-v1:edX+Demo+2025/history/
+______________ test_global_staff_who_is_not_enrolled_gets_history ______________
+
+client = <django.test.client.Client object at 0x7f82eedea410>
+make_user = <function make_user.<locals>.make at 0x7f82eeed2e80>
+
+    def test_global_staff_who_is_not_enrolled_gets_history(client, make_user):
+        add_course()
+        staff = make_user("staff", is_staff=True)
+    
+        response = get_history(client, staff)
+    
+>       assert response.status_code == 200
+E       assert 404 == 200
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+
+tests/test_http_access.py:98: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Not Found: /ai_assistant/courses/course-v1:edX+Demo+2025/history/
+________________ test_anonymous_request_requires_authentication ________________
+
+client = <django.test.client.Client object at 0x7f82eee43e90>
+
+    def test_anonymous_request_requires_authentication(client):
+        add_course()
+    
+>       assert_error(get_history(client), 401, "authentication_required")
+
+tests/test_http_access.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+response = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">
+status = 401, code = 'authentication_required'
+
+    def assert_error(response, status, code):
+>       assert response.status_code == status
+E       assert 404 == 401
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+
+tests/test_http_access.py:59: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Not Found: /ai_assistant/courses/course-v1:edX+Demo+2025/history/
+______________________ test_unenrolled_user_is_forbidden _______________________
+
+client = <django.test.client.Client object at 0x7f82eedeb310>
+learner = <User: learner>
+
+    def test_unenrolled_user_is_forbidden(client, learner):
+        add_course()
+    
+>       assert_error(get_history(client, learner), 403, "forbidden")
+
+tests/test_http_access.py:114: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+response = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">
+status = 403, code = 'forbidden'
+
+    def assert_error(response, status, code):
+>       assert response.status_code == status
+E       assert 404 == 403
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+
+tests/test_http_access.py:59: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Not Found: /ai_assistant/courses/course-v1:edX+Demo+2025/history/
+_____________ test_unenrolled_user_is_forbidden_on_a_public_course _____________
+
+client = <django.test.client.Client object at 0x7f82eee55550>
+learner = <User: learner>
+
+    def test_unenrolled_user_is_forbidden_on_a_public_course(client, learner):
+        add_course(course_visibility="public")
+    
+>       assert_error(get_history(client, learner), 403, "forbidden")
+
+tests/test_http_access.py:120: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+response = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">
+status = 403, code = 'forbidden'
+
+    def assert_error(response, status, code):
+>       assert response.status_code == status
+E       assert 404 == 403
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+
+tests/test_http_access.py:59: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Not Found: /ai_assistant/courses/course-v1:edX+Demo+2025/history/
+____________ test_anonymous_request_is_rejected_on_a_public_course _____________
+
+client = <django.test.client.Client object at 0x7f82eee15c50>
+
+    def test_anonymous_request_is_rejected_on_a_public_course(client):
+        add_course(course_visibility="public")
+    
+>       assert_error(get_history(client), 401, "authentication_required")
+
+tests/test_http_access.py:126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+response = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">
+status = 401, code = 'authentication_required'
+
+    def assert_error(response, status, code):
+>       assert response.status_code == status
+E       assert 404 == 401
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+
+tests/test_http_access.py:59: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Not Found: /ai_assistant/courses/course-v1:edX+Demo+2025/history/
+_____________ test_learner_enrolled_in_another_course_is_forbidden _____________
+
+client = <django.test.client.Client object at 0x7f82eed23350>
+learner = <User: learner>
+
+    def test_learner_enrolled_in_another_course_is_forbidden(client, learner):
+        add_course()
+        add_course(OTHER_COURSE_KEY)
+        fake_lms.enroll(learner, OTHER_COURSE_KEY)
+    
+>       assert_error(get_history(client, learner), 403, "forbidden")
+
+tests/test_http_access.py:134: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+response = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">
+status = 403, code = 'forbidden'
+
+    def assert_error(response, status, code):
+>       assert response.status_code == status
+E       assert 404 == 403
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+
+tests/test_http_access.py:59: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Not Found: /ai_assistant/courses/course-v1:edX+Demo+2025/history/
+____________ test_non_member_does_not_learn_the_configuration_state ____________
+
+client = <django.test.client.Client object at 0x7f82eee2ae90>
+learner = <User: learner>
+
+    def test_non_member_does_not_learn_the_configuration_state(client, learner):
+        add_course(other_course_settings={})
+    
+>       assert_error(get_history(client, learner), 403, "forbidden")
+
+tests/test_http_access.py:140: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+response = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">
+status = 403, code = 'forbidden'
+
+    def assert_error(response, status, code):
+>       assert response.status_code == status
+E       assert 404 == 403
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+
+tests/test_http_access.py:59: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Not Found: /ai_assistant/courses/course-v1:edX+Demo+2025/history/
+___________ test_unparsable_course_id_is_not_found[not-a-course-key] ___________
+
+client = <django.test.client.Client object at 0x7f82eee30650>
+learner = <User: learner>, course_id = 'not-a-course-key'
+
+    @pytest.mark.parametrize("course_id", ["not-a-course-key", "course-v1:edX+Demo"])
+    def test_unparsable_course_id_is_not_found(client, learner, course_id):
+        add_course()
+        fake_lms.enroll(learner, COURSE_KEY)
+    
+>       assert_error(get_history(client, learner, course_id), 404, "not_found")
+
+tests/test_http_access.py:151: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+response = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">
+status = 404, code = 'not_found'
+
+    def assert_error(response, status, code):
+        assert response.status_code == status
+>       assert response["Content-Type"] == "application/json"
+E       AssertionError: assert 'text/html; charset=utf-8' == 'application/json'
+E         
+E         - application/json
+E         + text/html; charset=utf-8
+
+tests/test_http_access.py:60: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Not Found: /ai_assistant/courses/not-a-course-key/history/
+__________ test_unparsable_course_id_is_not_found[course-v1:edX+Demo] __________
+
+client = <django.test.client.Client object at 0x7f82eed1e410>
+learner = <User: learner>, course_id = 'course-v1:edX+Demo'
+
+    @pytest.mark.parametrize("course_id", ["not-a-course-key", "course-v1:edX+Demo"])
+    def test_unparsable_course_id_is_not_found(client, learner, course_id):
+        add_course()
+        fake_lms.enroll(learner, COURSE_KEY)
+    
+>       assert_error(get_history(client, learner, course_id), 404, "not_found")
+
+tests/test_http_access.py:151: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+response = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">
+status = 404, code = 'not_found'
+
+    def assert_error(response, status, code):
+        assert response.status_code == status
+>       assert response["Content-Type"] == "application/json"
+E       AssertionError: assert 'text/html; charset=utf-8' == 'application/json'
+E         
+E         - application/json
+E         + text/html; charset=utf-8
+
+tests/test_http_access.py:60: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Not Found: /ai_assistant/courses/course-v1:edX+Demo/history/
+_______________________ test_unknown_course_is_not_found _______________________
+
+client = <django.test.client.Client object at 0x7f82eee08290>
+learner = <User: learner>
+
+    def test_unknown_course_is_not_found(client, learner):
+        add_course()
+        fake_lms.enroll(learner, COURSE_KEY)
+    
+>       assert_error(get_history(client, learner, "course-v1:edX+Missing+2025"), 404, "not_found")
+
+tests/test_http_access.py:158: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+response = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">
+status = 404, code = 'not_found'
+
+    def assert_error(response, status, code):
+        assert response.status_code == status
+>       assert response["Content-Type"] == "application/json"
+E       AssertionError: assert 'text/html; charset=utf-8' == 'application/json'
+E         
+E         - application/json
+E         + text/html; charset=utf-8
+
+tests/test_http_access.py:60: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Not Found: /ai_assistant/courses/course-v1:edX+Missing+2025/history/
+_______________ test_incomplete_configuration_is_not_configured ________________
+
+client = <django.test.client.Client object at 0x7f82eee77e90>
+learner = <User: learner>
+
+    def test_incomplete_configuration_is_not_configured(client, learner):
+        add_course(other_course_settings={"ai_assistant": {"base_url": "https://gateway.example.com/v1"}})
+        fake_lms.enroll(learner, COURSE_KEY)
+    
+>       assert_error(get_history(client, learner), 503, "not_configured")
+
+tests/test_http_access.py:168: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+response = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">
+status = 503, code = 'not_configured'
+
+    def assert_error(response, status, code):
+>       assert response.status_code == status
+E       assert 404 == 503
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+
+tests/test_http_access.py:59: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Not Found: /ai_assistant/courses/course-v1:edX+Demo+2025/history/
+_________________ test_missing_configuration_is_not_configured _________________
+
+client = <django.test.client.Client object at 0x7f82eed1d0d0>
+learner = <User: learner>
+
+    def test_missing_configuration_is_not_configured(client, learner):
+        add_course(other_course_settings={})
+        fake_lms.enroll(learner, COURSE_KEY)
+    
+>       assert_error(get_history(client, learner), 503, "not_configured")
+
+tests/test_http_access.py:175: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+response = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">
+status = 503, code = 'not_configured'
+
+    def assert_error(response, status, code):
+>       assert response.status_code == status
+E       assert 404 == 503
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+
+tests/test_http_access.py:59: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Not Found: /ai_assistant/courses/course-v1:edX+Demo+2025/history/
+________________ test_malformed_configuration_is_misconfigured _________________
+
+client = <django.test.client.Client object at 0x7f82eed21f50>
+learner = <User: learner>
+
+    def test_malformed_configuration_is_misconfigured(client, learner):
+        add_course(
+            other_course_settings={
+                "ai_assistant": {
+                    "base_url": "ftp://gateway.example.com/v1",
+                    "model_name": "provider-model-id",
+                }
+            }
+        )
+        fake_lms.enroll(learner, COURSE_KEY)
+    
+>       assert_error(get_history(client, learner), 503, "misconfigured")
+
+tests/test_http_access.py:189: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+response = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">
+status = 503, code = 'misconfigured'
+
+    def assert_error(response, status, code):
+>       assert response.status_code == status
+E       assert 404 == 503
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+
+tests/test_http_access.py:59: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Not Found: /ai_assistant/courses/course-v1:edX+Demo+2025/history/
+________________ test_another_courses_configuration_is_not_used ________________
+
+client = <django.test.client.Client object at 0x7f82eedf4c90>
+learner = <User: learner>
+
+    def test_another_courses_configuration_is_not_used(client, learner):
+        add_course(other_course_settings={})
+        add_course(OTHER_COURSE_KEY)
+        fake_lms.enroll(learner, COURSE_KEY)
+        fake_lms.enroll(learner, OTHER_COURSE_KEY)
+    
+>       assert_error(get_history(client, learner), 503, "not_configured")
+
+tests/test_http_access.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+response = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">
+status = 503, code = 'not_configured'
+
+    def assert_error(response, status, code):
+>       assert response.status_code == status
+E       assert 404 == 503
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+
+tests/test_http_access.py:59: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Not Found: /ai_assistant/courses/course-v1:edX+Demo+2025/history/
+__________________ test_post_to_history_is_method_not_allowed __________________
+
+client = <django.test.client.Client object at 0x7f82eedf7450>
+learner = <User: learner>
+
+    def test_post_to_history_is_method_not_allowed(client, learner):
+        add_course()
+        fake_lms.enroll(learner, COURSE_KEY)
+        client.force_login(learner)
+    
+        response = client.post(history_url())
+    
+>       assert response.status_code == 405
+E       assert 404 == 405
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+
+tests/test_http_access.py:211: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Not Found: /ai_assistant/courses/course-v1:edX+Demo+2025/history/
+=========================== short test summary info ============================
+FAILED tests/test_http_access.py::test_enrolled_learner_gets_an_empty_history
+FAILED tests/test_http_access.py::test_course_staff_who_is_not_enrolled_gets_history
+FAILED tests/test_http_access.py::test_global_staff_who_is_not_enrolled_gets_history
+FAILED tests/test_http_access.py::test_anonymous_request_requires_authentication
+FAILED tests/test_http_access.py::test_unenrolled_user_is_forbidden - assert ...
+FAILED tests/test_http_access.py::test_unenrolled_user_is_forbidden_on_a_public_course
+FAILED tests/test_http_access.py::test_anonymous_request_is_rejected_on_a_public_course
+FAILED tests/test_http_access.py::test_learner_enrolled_in_another_course_is_forbidden
+FAILED tests/test_http_access.py::test_non_member_does_not_learn_the_configuration_state
+FAILED tests/test_http_access.py::test_unparsable_course_id_is_not_found[not-a-course-key]
+FAILED tests/test_http_access.py::test_unparsable_course_id_is_not_found[course-v1:edX+Demo]
+FAILED tests/test_http_access.py::test_unknown_course_is_not_found - Assertio...
+FAILED tests/test_http_access.py::test_incomplete_configuration_is_not_configured
+FAILED tests/test_http_access.py::test_missing_configuration_is_not_configured
+FAILED tests/test_http_access.py::test_malformed_configuration_is_misconfigured
+FAILED tests/test_http_access.py::test_another_courses_configuration_is_not_used
+FAILED tests/test_http_access.py::test_post_to_history_is_method_not_allowed
+17 failed, 1 passed in 0.42s
+# exit: 1
+
+# MUTATION (2026-11-30T16:26:29Z): Message.role max_length 16->20 without a migration; command: scripts/test.sh tests/test_migrations.py -> 1 failed (SystemExit from makemigrations --check); reverted
+
+# slice 6 history-endpoint-access — GREEN (2026-11-30T16:26:29Z); command: scripts/test.sh (full suite)
+== stage: baseline export (edx-platform 83d5f8ad8406100c592860326a9b41d0d1ab5933)
+== stage: python suite (python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34)
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0
+django: version: 5.2.19, settings: tests.settings (from ini)
+rootdir: /workspace
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0, django-4.14.0
+collected 143 items
+
+tests/test_http_access.py ..................                             [ 12%]
+tests/test_migrations.py .                                               [ 13%]
+tests/test_tab.py ....................                                   [ 27%]
+tests/test_configuration.py ............................................ [ 58%]
+........................                                                 [ 74%]
+tests/test_dependency_resolution.py ...                                  [ 76%]
+tests/test_lms_signatures.py ......................                      [ 92%]
+tests/test_packaging.py .....                                            [ 95%]
+tests/test_tab.py ......                                                 [100%]
+
+-------- generated xml file: /workspace/artifacts/test/python-junit.xml --------
+============================= 143 passed in 13.21s =============================
+# exit: 0

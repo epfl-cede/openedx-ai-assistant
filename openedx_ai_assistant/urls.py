@@ -1,5 +1,11 @@
 """Course-scoped chat endpoints, mounted by the LMS under ``ai_assistant/``."""
 
+from django.urls import path
+
+from openedx_ai_assistant import views
+
 app_name = "openedx_ai_assistant"
 
-urlpatterns = []
+urlpatterns = [
+    path("courses/<str:course_id>/history/", views.history, name="history"),
+]
