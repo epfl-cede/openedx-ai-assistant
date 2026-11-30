@@ -1,0 +1,193 @@
+...FFFFFF                                                                [100%]
+==================================== ERRORS ====================================
+______________ ERROR collecting tests/test_conversations_reset.py ______________
+ImportError while importing test module '/workspace/tests/test_conversations_reset.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_conversations_reset.py:27: in <module>
+    from openedx_ai_assistant.conversations import chat, history, reset
+E   ImportError: cannot import name 'reset' from 'openedx_ai_assistant.conversations' (/workspace/openedx_ai_assistant/conversations.py)
+=================================== FAILURES ===================================
+________________________ test_reset_requires_csrf_token ________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd526598390>
+learner = <User: learner>
+course_key = CourseLocator('Test', 'Course', '2024', None, None)
+
+    @pytest.mark.django_db
+    def test_reset_requires_csrf_token(monkeypatch, learner, course_key):
+        _install_lms(monkeypatch, enrolled=(course_key,))
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(learner)
+    
+        response = _post(client, str(course_key))
+    
+>       assert response.status_code == 403
+E       assert 404 == 403
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+
+tests/test_reset.py:153: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Not Found: /courses/course-v1:Test+Course+2024/ai_assistant/reset/
+____________________ test_reset_non_post_method_returns_405 ____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd5264c0a90>
+learner = <User: learner>
+course_key = CourseLocator('Test', 'Course', '2024', None, None)
+
+    @pytest.mark.django_db
+    def test_reset_non_post_method_returns_405(monkeypatch, learner, course_key):
+        _install_lms(monkeypatch, enrolled=(course_key,))
+        client = Client()
+        client.force_login(learner)
+    
+        response = client.get(f"/courses/{course_key}/ai_assistant/reset/")
+    
+>       assert response.status_code == 405
+E       assert 404 == 405
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+
+tests/test_reset.py:164: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Not Found: /courses/course-v1:Test+Course+2024/ai_assistant/reset/
+______________ test_reset_enrolled_learner_clears_server_history _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd5264d5a10>
+learner = <User: learner>
+course_key = CourseLocator('Test', 'Course', '2024', None, None)
+
+    @pytest.mark.django_db
+    def test_reset_enrolled_learner_clears_server_history(
+        monkeypatch, learner, course_key
+    ):
+        _install_lms(monkeypatch, enrolled=(course_key,))
+        _seed_messages(
+            learner,
+            course_key,
+            ("user", "first question"),
+            ("assistant", "first answer"),
+            ("user", "second question"),
+            ("assistant", "second answer"),
+        )
+        client = Client()
+        client.force_login(learner)
+    
+        response = _post(client, str(course_key))
+    
+>       assert response.status_code == 200
+E       assert 404 == 200
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+
+tests/test_reset.py:188: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Not Found: /courses/course-v1:Test+Course+2024/ai_assistant/reset/
+_________________ test_reset_staff_succeeds_without_enrollment _________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd5264d60d0>
+staff_user = <User: staff>
+course_key = CourseLocator('Test', 'Course', '2024', None, None)
+
+    @pytest.mark.django_db
+    def test_reset_staff_succeeds_without_enrollment(
+        monkeypatch, staff_user, course_key
+    ):
+        _install_lms(monkeypatch, staff=(course_key,))
+        _seed_messages(
+            staff_user, course_key, ("user", "hello"), ("assistant", "hi")
+        )
+        client = Client()
+        client.force_login(staff_user)
+    
+        response = _post(client, str(course_key))
+    
+>       assert response.status_code == 200
+E       assert 404 == 200
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+
+tests/test_reset.py:209: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Not Found: /courses/course-v1:Test+Course+2024/ai_assistant/reset/
+_________________ test_reset_new_conversation_returns_success __________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd5262503d0>
+learner = <User: learner>
+course_key = CourseLocator('Test', 'Course', '2024', None, None)
+
+    @pytest.mark.django_db
+    def test_reset_new_conversation_returns_success(
+        monkeypatch, learner, course_key
+    ):
+        _install_lms(monkeypatch, enrolled=(course_key,))
+        client = Client()
+        client.force_login(learner)
+    
+        response = _post(client, str(course_key))
+    
+>       assert response.status_code == 200
+E       assert 404 == 200
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+
+tests/test_reset.py:224: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Not Found: /courses/course-v1:Test+Course+2024/ai_assistant/reset/
+________________ test_reset_only_clears_target_user_and_course _________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd526252750>
+learner = <User: learner>, other_learner = <User: other-learner>
+course_key = CourseLocator('Test', 'Course', '2024', None, None)
+other_course_key = CourseLocator('Other', 'Course', '2024', None, None)
+
+    @pytest.mark.django_db
+    def test_reset_only_clears_target_user_and_course(
+        monkeypatch,
+        learner,
+        other_learner,
+        course_key,
+        other_course_key,
+    ):
+        _install_lms(monkeypatch, enrolled=(course_key, other_course_key))
+        _seed_messages(
+            learner,
+            course_key,
+            ("user", "learner course A"),
+            ("assistant", "learner course A reply"),
+        )
+        _seed_messages(
+            other_learner,
+            course_key,
+            ("user", "other learner course A"),
+            ("assistant", "other learner course A reply"),
+        )
+        _seed_messages(
+            learner,
+            other_course_key,
+            ("user", "learner course B"),
+            ("assistant", "learner course B reply"),
+        )
+    
+        learner_client = Client()
+        learner_client.force_login(learner)
+        other_client = Client()
+        other_client.force_login(other_learner)
+    
+        response = _post(learner_client, str(course_key))
+    
+>       assert response.status_code == 200
+E       assert 404 == 200
+E        +  where 404 = <HttpResponseNotFound status_code=404, "text/html; charset=utf-8">.status_code
+
+tests/test_reset.py:267: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Not Found: /courses/course-v1:Test+Course+2024/ai_assistant/reset/
+=========================== short test summary info ============================
+FAILED tests/test_reset.py::test_reset_requires_csrf_token - assert 404 == 403
+FAILED tests/test_reset.py::test_reset_non_post_method_returns_405 - assert 4...
+FAILED tests/test_reset.py::test_reset_enrolled_learner_clears_server_history
+FAILED tests/test_reset.py::test_reset_staff_succeeds_without_enrollment - as...
+FAILED tests/test_reset.py::test_reset_new_conversation_returns_success - ass...
+FAILED tests/test_reset.py::test_reset_only_clears_target_user_and_course - a...
+ERROR tests/test_conversations_reset.py
+6 failed, 3 passed, 1 error in 1.04s

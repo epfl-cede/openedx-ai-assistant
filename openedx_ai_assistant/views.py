@@ -38,6 +38,7 @@ from openedx_ai_assistant.conversations import (
     InvalidQuestionError,
     chat,
     history as conversation_history,
+    reset as conversation_reset,
     validate_question,
 )
 from openedx_ai_assistant.providers import (
@@ -54,7 +55,7 @@ NOT_CONFIGURED_MESSAGE = "The AI assistant is not configured for this course."
 CONFIGURATION_ERROR_MESSAGE = "The AI assistant is not available for this course."
 INVALID_JSON_MESSAGE = "Invalid JSON body."
 
-__all__ = ["ask", "history"]
+__all__ = ["ask", "history", "reset"]
 
 
 def _course_key_or_404(course_key_string):
@@ -80,6 +81,23 @@ def history(request, course_key_string):
     return JsonResponse(
         {"messages": conversation_history(request.user, course_key)}
     )
+
+
+@require_POST
+def reset(request, course_key_string):
+    """Clear the stored server-side conversation for the URL course key.
+
+    Authorization is mandatory and unauthorized users receive a plain 404
+    (SPEC section 2 / plan section 5). On success, every stored message for
+    ``(request.user, course_key)`` is cleared and the head row is reset so a
+    fresh conversation starts at ``seq`` 1. Only the target user and course are
+    touched; a later ``history`` request reflects the empty server truth.
+    """
+    course_key = _course_key_or_404(course_key_string)
+    access.authorize(request.user, course_key)
+
+    conversation_reset(request.user, course_key)
+    return JsonResponse({"reset": True})
 
 
 @require_POST

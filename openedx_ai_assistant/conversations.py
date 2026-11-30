@@ -96,6 +96,22 @@ def history(user, course_key):
     ]
 
 
+def reset(user, course_key):
+    """Clear the stored conversation for ``(user, course_key)``.
+
+    Deletes every message for exactly that user and course, then deletes the
+    per-conversation head row so the next ``chat`` starts a fresh conversation
+    at ``seq`` 1 (SPEC section 2 / plan section 6 row 17). No other user or
+    course is touched, and cleared rows are never resurrected: a later
+    ``history`` call simply returns an empty list.
+    """
+    with transaction.atomic():
+        ConversationMessage.objects.filter(
+            user=user, course_key=course_key
+        ).delete()
+        Conversation.objects.filter(user=user, course_key=course_key).delete()
+
+
 def chat(user, course_key, question, provider=None, configuration=None):
     """Run one assistant turn and persist exactly the user+assistant messages.
 
@@ -265,6 +281,9 @@ def _clean_text(text, limit):
 
 def _append_turn(user, course_key, question, assistant_text):
     """Append one user+assistant turn under the commit-phase head lock.
+
+    Recreated head rows default to ``next_seq=1`` after a reset; the locked
+    ``get_or_create`` below therefore starts a fresh conversation at ``seq`` 1.
 
     ``get_or_create`` resolves the first-write race on the unique
     ``(user, course_key)`` head row; a single ``IntegrityError`` retry re-runs
