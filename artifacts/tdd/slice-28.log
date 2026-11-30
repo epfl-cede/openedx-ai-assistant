@@ -1,0 +1,81 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python
+cachedir: .pytest_cache
+django: version: 5.2.19, settings: tests.settings (from ini)
+rootdir: /workspace
+configfile: pyproject.toml
+plugins: anyio-4.16.0, django-4.14.0
+collecting ... collected 4 items
+
+tests/test_docs.py::test_readme_exists_and_is_the_declared_long_description PASSED [ 25%]
+tests/test_docs.py::test_readme_covers_every_spec_section_10_bullet FAILED [ 50%]
+tests/test_docs.py::test_readme_does_not_instruct_reference_install_or_claim_shared_state PASSED [ 75%]
+tests/test_docs.py::test_single_documented_command_is_scripts_test_sh FAILED [100%]
+
+=================================== FAILURES ===================================
+_______________ test_readme_covers_every_spec_section_10_bullet ________________
+
+    def test_readme_covers_every_spec_section_10_bullet():
+        text = _readme_text()
+        missing = [
+            f"{label!r} (marker {marker!r})"
+            for marker, label in REQUIRED_MARKERS.items()
+            if marker not in text
+        ]
+>       assert not missing, "README.md is missing required docs markers:\n" + "\n".join(
+            f"  - {item}" for item in missing
+        )
+E       AssertionError: README.md is missing required docs markers:
+E           - 'installation: Python 3.11 compatibility' (marker 'python 3.11')
+E           - 'installation: Django 5.2 compatibility' (marker 'django 5.2')
+E           - 'installation: declared openai revision' (marker 'openai>=1,<3')
+E           - 'installation: base.txt openai pin conflict' (marker 'openai==0.28.1')
+E           - 'installation: openai upgrade step' (marker 'pip install -u')
+E           - 'installation: reference production image already upgrades openai' (marker 'production image')
+E           - 'activation: lms.djangoapp entry point' (marker 'lms.djangoapp')
+E           - 'activation: openedx.course_tab entry point' (marker 'openedx.course_tab')
+E           - 'activation: migration command' (marker 'migrate openedx_ai_assistant')
+E           - 'activation: LMS restart' (marker 'restart')
+E           - 'rollback: migrate zero' (marker 'migrate openedx_ai_assistant zero')
+E           - 'rollback: uninstall the distribution' (marker 'uninstall')
+E           - 'rollback: additive-only migration' (marker 'additive')
+E           - 'copyable JSON: base_url key' (marker '"base_url"')
+E           - 'copyable JSON: model_name key' (marker '"model_name"')
+E           - 'copyable JSON: api_key key' (marker '"api_key"')
+E           - 'copyable JSON: max_tokens key' (marker '"max_tokens"')
+E           - 'copyable JSON: context_text key' (marker '"context_text"')
+E           - 'copyable JSON: include_course_overview key' (marker '"include_course_overview"')
+E           - 'copyable JSON: values are illustrative' (marker 'illustrative')
+E           - 'tab appearance: enrolled learner or staff' (marker 'enrolled')
+E           - 'tab appearance: staff/instructor' (marker 'staff')
+E           - 'tab appearance: incomplete configuration behavior' (marker 'incomplete')
+E           - 'tab appearance: malformed configuration behavior' (marker 'malformed')
+E           - 'reference package: not required' (marker 'not required')
+E           - 'reference package: coexistence optional' (marker 'coexist')
+E           - 'reference package: no shared module state' (marker 'do not share any module state')
+E           - 'no MFE rebuild needed' (marker 'no mfe rebuild')
+E           - 'real-LMS: manual verification' (marker 'manual')
+E           - 'real-LMS: post-deploy check' (marker 'post-deploy')
+E           - 'real-LMS: tests are not run by the suite' (marker 'not run')
+E           - 'real-LMS: explicit real-LMS scope' (marker 'real lms')
+E           - 'security: secrets stay server-side' (marker 'server-side')
+E           - 'security: moderation note' (marker 'moderation')
+E           - 'operational: rate limiting as follow-up' (marker 'rate limit')
+E           - 'malformed config: course-team actionable fix' (marker 'actionable')
+E           - 'single documented command' (marker 'scripts/test.sh')
+E           - 'test.sh is the only documented command' (marker 'single documented command')
+E       assert not ["'installation: Python 3.11 compatibility' (marker 'python 3.11')", "'installation: Django 5.2 compatibility' (marker 'django 5.2')", "'installation: declared openai revision' (marker 'openai>=1,<3')", "'installation: base.txt openai pin conflict' (marker 'openai==0.28.1')", "'installation: openai upgrade step' (marker 'pip install -u')", "'installation: reference production image already upgrades openai' (marker 'production image')", ...]
+
+tests/test_docs.py:113: AssertionError
+______________ test_single_documented_command_is_scripts_test_sh _______________
+
+    def test_single_documented_command_is_scripts_test_sh():
+        text = _readme_text()
+>       assert "scripts/test.sh" in text
+E       assert 'scripts/test.sh' in '# openedx-ai-assistant\n\nopen edx lms plugin that adds an **ai assistant** course tab with per-user, per-course chat backed by an openai-compatible gateway. it is configured through the course\'s advanced settings (`other_course_settings["ai_assistant"]`). it does not depend on `chatgpt-xblock`.\n\nstatus: not implemented yet. this repository currently holds the benchmark task definition.\n\n- `spec.md`: product contract (behavior, configuration, limits, tests, security).\n- `prompt.md`: entry point for autonomous model runs (orchestration, workspace, review, delivery).\n\neach model implements the spec on its own branch: `glm/init-implementation`, `deepseek/init-implementation`, `claude/init-implementation`.\n'
+
+tests/test_docs.py:133: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_docs.py::test_readme_covers_every_spec_section_10_bullet - ...
+FAILED tests/test_docs.py::test_single_documented_command_is_scripts_test_sh
+========================= 2 failed, 2 passed in 0.11s ==========================
