@@ -3,7 +3,7 @@
 ## State
 - Checkout: `/home/bench/src/openedx-ai-assistant` (origin `git@github.com:epfl-cede/openedx-ai-assistant.git`)
 - Host: `staging-bench-claude`; branch: `claude/init-implementation` (created from BASE_SHA, no worktrees)
-- HEAD: slice-8 commit; check `git log --oneline -1`
+- HEAD: slice-9 commit; check `git log --oneline -1`
 - BASE_SHA: `347587b0439c2102dda21ad1444bd49e8e1e2a81` (master; PROMPT.md + SPEC.md committed, tree clean)
 - EDX_PLATFORM_SHA: `83d5f8ad8406100c592860326a9b41d0d1ab5933`, branch `open-release/ulmo-sms.master`, status_clean: true. Read via `git -C ~/src/edx-platform show <SHA>:<path>`.
 - chatgpt-xblock HEAD: `35c8aeb45c229c2c10c06c42cb1c9afabe18aa82` (branch `main`), status_clean: true
@@ -38,17 +38,19 @@
 - Completed: 6 history-endpoint-access (`scripts/test.sh`: 143 passed, 0 failed, 0 skipped; `openedx_ai_assistant/{models,views,conversations}.py`, `migrations/0001_initial.py`, `urls.py` history route, `access.authorize`, `errors` `not_found`; `tests/test_http_access.py` (18 cases), `tests/test_migrations.py`, `tests/urls.py` (real `get_plugin_url_patterns`); red/mutation/green in `artifacts/tdd/history-endpoint-access.log`; notes in plan "Slice 6 implementation notes")
 - Completed: 7 ask-persists-history (`scripts/test.sh`: 176 passed, 0 failed, 0 skipped; `conversations.ask`, `providers.reply` (minimal: completion only), `views.ask` + `ask/` route, `errors` invalid_request/question_blank/question_too_long; `tests/test_http_ask.py` (33 cases), `tests/fake_gateway.py`, `gateway` fixture in `tests/conftest.py`; red/mutation/green in `artifacts/tdd/ask-persists-history.log`; notes in plan "Slice 7 implementation notes")
 - Completed: 8 provider-client-config (`scripts/test.sh`: 186 passed, 0 failed, 0 skipped; `providers.reply` adds `EMPTY` key, timeout 30, `max_retries` 0, `max_tokens`, temperature 0.5, moderation request (result not yet acted on); `tests/test_providers.py` (10 cases), `tests/fake_gateway.py` `/moderations` + `queue_completion_status`; red/mutation/green in `artifacts/tdd/provider-client-config.log`; notes in plan "Slice 8 implementation notes")
-- Pending (in order): 9 provider-failures-moderation, 10 history-and-payload-bounds, 11 course-overview-context, 12 reset-isolation-concurrency, 13 assistant-markdown-rendering, 14 tab-fragment-page, 15 browser-chat-ui, 16 browser-reset-sanitize-legacy, 17 dist-install-independence, 18 operator-docs
+- Completed: 9 provider-failures-moderation (`scripts/test.sh`: 225 passed, 0 failed, 0 skipped; `providers.reply` maps flagged -> `content_flagged` 422, moderation 403/404/405/501 fail open, 401/timeout/connection/429/other status/empty or invalid body -> `provider_*`; `errors` rows added; failure log in `conversations.ask` (code + course only); httpx request-URL log suppressed during gateway calls; `tests/test_http_provider_failures.py` (39 cases); red/mutation/green in `artifacts/tdd/provider-failures-moderation.log`; notes in plan "Slice 9 implementation notes")
+- Pending (in order): 10 history-and-payload-bounds, 11 course-overview-context, 12 reset-isolation-concurrency, 13 assistant-markdown-rendering, 14 tab-fragment-page, 15 browser-chat-ui, 16 browser-reset-sanitize-legacy, 17 dist-install-independence, 18 operator-docs
 - Fix round: 0/3
 
 ## Logs / artifacts
 - `artifacts/recon.md` (step 1 reconnaissance)
 - `artifacts/tdd/<slice>.log` (red/green per slice); `artifacts/test/python.log`, `python-junit.xml` (last `scripts/test.sh` run)
-- Push: slice 8 commit pushed to origin/claude/init-implementation (see `git log`); failures: 0
+- Push: slice 9 commit pushed to origin/claude/init-implementation (see `git log`); failures: 0
 - No git identity is configured on this VM; commit with `git -c user.name=cede-bench-claude -c user.email=cede-bench-claude commit ...` (do not change git config).
 
 ## Known limitations
 - Real-LMS integration is not runnable here (manual post-deploy check).
+- DEBUG-level `openai`/`httpcore` logging names the gateway URL and payloads (operator-controlled; INFO is clean; README note due in slice 18).
 
 ## Next action
-step 3: implement slice 9 provider-failures-moderation (flagged -> `content_flagged` 422; moderation 403/404/405/501 fail open; 401/timeout/connection/429/500/empty/invalid -> stable codes; no secrets/exception text in responses or logs)
+step 3: implement slice 10 history-and-payload-bounds (50 stored messages, payload = 1 system + last 20 + question, assistant reply stored as first 16000 chars)

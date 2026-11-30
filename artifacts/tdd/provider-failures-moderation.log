@@ -1,0 +1,146 @@
+# slice 9 provider-failures-moderation — RED (2026-11-30T16:40:27Z); command: scripts/test.sh tests/test_http_provider_failures.py -q
+# (condensed: assertion/exception lines 'E ...' de-duplicated, then pytest short summary; full output was 1829 lines)
+      7 E        +  where 200 = <JsonResponse status_code=200, "application/json">.status_code
+      6 E       assert 200 == 502
+      5 E               openai.APITimeoutError: Request timed out.
+      3 E           httpx.ReadTimeout: read timed out
+      2 E               openai.InternalServerError: Error code: 500 - {'error': {'message': 'fake-gateway-internal-detail at https://llm.internal.example:8443/api/v1/chat/completions'}}
+      2 E               openai.APIConnectionError: Connection error.
+      2 E           json.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+      2 E           httpx.ConnectTimeout: connect timed out
+      2 E           httpx.ConnectError: name or service not known
+      1 E         Use -v to get more diff
+      1 E       TypeError: 'NoneType' object is not subscriptable
+      1 E               openai.RateLimitError: Error code: 429 - {'error': {'message': 'fake-gateway-internal-detail at https://llm.internal.example:8443/api/v1/moderations'}}
+      1 E               openai.RateLimitError: Error code: 429 - {'error': {'message': 'fake-gateway-internal-detail at https://llm.internal.example:8443/api/v1/chat/completions'}}
+      1 E               openai.PermissionDeniedError: Error code: 403 - {'error': {'message': 'fake-gateway-internal-detail at https://llm.internal.example:8443/api/v1/moderations'}}
+      1 E               openai.PermissionDeniedError: Error code: 403 - {'error': {'message': 'fake-gateway-internal-detail at https://llm.internal.example:8443/api/v1/chat/completions'}}
+      1 E               openai.NotFoundError: Error code: 404 - {'error': {'message': 'fake-gateway-internal-detail at https://llm.internal.example:8443/api/v1/moderations'}}
+      1 E               openai.NotFoundError: Error code: 404 - {'error': {'message': 'fake-gateway-internal-detail at https://llm.internal.example:8443/api/v1/chat/completions'}}
+      1 E               openai.InternalServerError: Error code: 503 - {'error': {'message': 'fake-gateway-internal-detail at https://llm.internal.example:8443/api/v1/moderations'}}
+      1 E               openai.InternalServerError: Error code: 503 - {'error': {'message': 'fake-gateway-internal-detail at https://llm.internal.example:8443/api/v1/chat/completions'}}
+      1 E               openai.InternalServerError: Error code: 501 - {'error': {'message': 'fake-gateway-internal-detail at https://llm.internal.example:8443/api/v1/moderations'}}
+      1 E               openai.InternalServerError: Error code: 500 - {'error': {'message': 'fake-gateway-internal-detail at https://llm.internal.example:8443/api/v1/moderations'}}
+      1 E               openai.BadRequestError: Error code: 400 - {'error': {'message': 'fake-gateway-internal-detail at https://llm.internal.example:8443/api/v1/moderations'}}
+      1 E               openai.BadRequestError: Error code: 400 - {'error': {'message': 'fake-gateway-internal-detail at https://llm.internal.example:8443/api/v1/chat/completions'}}
+      1 E               openai.AuthenticationError: Error code: 401 - {'error': {'message': 'fake-gateway-internal-detail at https://llm.internal.example:8443/api/v1/moderations'}}
+      1 E               openai.AuthenticationError: Error code: 401 - {'error': {'message': 'fake-gateway-internal-detail at https://llm.internal.example:8443/api/v1/chat/completions'}}
+      1 E               openai.APIStatusError: Error code: 405 - {'error': {'message': 'fake-gateway-internal-detail at https://llm.internal.example:8443/api/v1/moderations'}}
+      1 E         Left contains one more item: 'llm.internal.example'
+      1 E       IndexError: list index out of range
+      1 E       AttributeError: 'str' object has no attribute 'choices'
+      1 E       AttributeError: 'NoneType' object has no attribute 'strip'
+      1 E       AttributeError: 'NoneType' object has no attribute 'content'
+      1 E       AssertionError: assert ['llm.internal.example'] == []
+      1 E       assert 200 == 422
+      1 E         
+=========================== short test summary info ============================
+FAILED tests/test_http_provider_failures.py::test_flagged_question_is_refused_without_a_completion_and_history_is_unchanged
+FAILED tests/test_http_provider_failures.py::test_disabled_moderation_endpoint_fails_open[403]
+FAILED tests/test_http_provider_failures.py::test_disabled_moderation_endpoint_fails_open[404]
+FAILED tests/test_http_provider_failures.py::test_disabled_moderation_endpoint_fails_open[405]
+FAILED tests/test_http_provider_failures.py::test_disabled_moderation_endpoint_fails_open[501]
+FAILED tests/test_http_provider_failures.py::test_moderation_failure_is_a_stable_learner_error[provider_auth-401]
+FAILED tests/test_http_provider_failures.py::test_moderation_failure_is_a_stable_learner_error[provider_timeout-ReadTimeout('read timed out')]
+FAILED tests/test_http_provider_failures.py::test_moderation_failure_is_a_stable_learner_error[provider_timeout-ConnectTimeout('connect timed out')]
+FAILED tests/test_http_provider_failures.py::test_moderation_failure_is_a_stable_learner_error[provider_unreachable-ConnectError('name or service not known]
+FAILED tests/test_http_provider_failures.py::test_moderation_failure_is_a_stable_learner_error[provider_rate_limited-429]
+FAILED tests/test_http_provider_failures.py::test_moderation_failure_is_a_stable_learner_error[provider_error-500]
+FAILED tests/test_http_provider_failures.py::test_moderation_failure_is_a_stable_learner_error[provider_error-400]
+FAILED tests/test_http_provider_failures.py::test_moderation_failure_is_a_stable_learner_error[provider_error-503]
+FAILED tests/test_http_provider_failures.py::test_malformed_moderation_response_is_a_bad_response[empty-results]
+FAILED tests/test_http_provider_failures.py::test_malformed_moderation_response_is_a_bad_response[missing-results]
+FAILED tests/test_http_provider_failures.py::test_malformed_moderation_response_is_a_bad_response[missing-flagged]
+FAILED tests/test_http_provider_failures.py::test_malformed_moderation_response_is_a_bad_response[non-bool-flagged]
+FAILED tests/test_http_provider_failures.py::test_malformed_moderation_response_is_a_bad_response[invalid-json]
+FAILED tests/test_http_provider_failures.py::test_malformed_moderation_response_is_a_bad_response[html-body]
+FAILED tests/test_http_provider_failures.py::test_completion_failure_is_a_stable_learner_error[provider_auth-401]
+FAILED tests/test_http_provider_failures.py::test_completion_failure_is_a_stable_learner_error[provider_timeout-ReadTimeout('read timed out')]
+FAILED tests/test_http_provider_failures.py::test_completion_failure_is_a_stable_learner_error[provider_timeout-ConnectTimeout('connect timed out')]
+FAILED tests/test_http_provider_failures.py::test_completion_failure_is_a_stable_learner_error[provider_unreachable-ConnectError('name or service not known]
+FAILED tests/test_http_provider_failures.py::test_completion_failure_is_a_stable_learner_error[provider_rate_limited-429]
+FAILED tests/test_http_provider_failures.py::test_completion_failure_is_a_stable_learner_error[provider_error-500]
+FAILED tests/test_http_provider_failures.py::test_completion_failure_is_a_stable_learner_error[provider_error-400]
+FAILED tests/test_http_provider_failures.py::test_completion_failure_is_a_stable_learner_error[provider_error-503]
+FAILED tests/test_http_provider_failures.py::test_completion_failure_is_a_stable_learner_error[completion-403-does-not-fail-open]
+FAILED tests/test_http_provider_failures.py::test_completion_failure_is_a_stable_learner_error[completion-404-does-not-fail-open]
+FAILED tests/test_http_provider_failures.py::test_empty_or_malformed_completion_is_a_bad_response[empty-choices]
+FAILED tests/test_http_provider_failures.py::test_empty_or_malformed_completion_is_a_bad_response[missing-choices]
+FAILED tests/test_http_provider_failures.py::test_empty_or_malformed_completion_is_a_bad_response[null-message]
+FAILED tests/test_http_provider_failures.py::test_empty_or_malformed_completion_is_a_bad_response[null-content]
+FAILED tests/test_http_provider_failures.py::test_empty_or_malformed_completion_is_a_bad_response[blank-content]
+FAILED tests/test_http_provider_failures.py::test_empty_or_malformed_completion_is_a_bad_response[invalid-json]
+FAILED tests/test_http_provider_failures.py::test_empty_or_malformed_completion_is_a_bad_response[html-body]
+FAILED tests/test_http_provider_failures.py::test_failure_after_an_exchange_keeps_the_earlier_history
+FAILED tests/test_http_provider_failures.py::test_failure_is_logged_with_its_code_and_course_only
+FAILED tests/test_http_provider_failures.py::test_successful_ask_logs_no_gateway_url_or_key
+39 failed in 5.04s
+# exit: 1
+
+# MUTATION (2026-11-30T16:41:57Z): providers.py without the httpx request-log filter and with MODERATION_DISABLED_STATUSES = frozenset(); command: scripts/test.sh tests/test_http_provider_failures.py -q
+=========================== short test summary info ============================
+FAILED tests/test_http_provider_failures.py::test_disabled_moderation_endpoint_fails_open[403]
+FAILED tests/test_http_provider_failures.py::test_disabled_moderation_endpoint_fails_open[404]
+FAILED tests/test_http_provider_failures.py::test_disabled_moderation_endpoint_fails_open[405]
+FAILED tests/test_http_provider_failures.py::test_disabled_moderation_endpoint_fails_open[501]
+FAILED tests/test_http_provider_failures.py::test_moderation_failure_is_a_stable_learner_error[provider_auth-401]
+FAILED tests/test_http_provider_failures.py::test_moderation_failure_is_a_stable_learner_error[provider_rate_limited-429]
+FAILED tests/test_http_provider_failures.py::test_moderation_failure_is_a_stable_learner_error[provider_error-500]
+FAILED tests/test_http_provider_failures.py::test_moderation_failure_is_a_stable_learner_error[provider_error-400]
+FAILED tests/test_http_provider_failures.py::test_moderation_failure_is_a_stable_learner_error[provider_error-503]
+FAILED tests/test_http_provider_failures.py::test_malformed_moderation_response_is_a_bad_response[empty-results]
+FAILED tests/test_http_provider_failures.py::test_malformed_moderation_response_is_a_bad_response[missing-results]
+FAILED tests/test_http_provider_failures.py::test_malformed_moderation_response_is_a_bad_response[missing-flagged]
+FAILED tests/test_http_provider_failures.py::test_malformed_moderation_response_is_a_bad_response[non-bool-flagged]
+FAILED tests/test_http_provider_failures.py::test_malformed_moderation_response_is_a_bad_response[invalid-json]
+FAILED tests/test_http_provider_failures.py::test_malformed_moderation_response_is_a_bad_response[html-body]
+FAILED tests/test_http_provider_failures.py::test_completion_failure_is_a_stable_learner_error[provider_auth-401]
+FAILED tests/test_http_provider_failures.py::test_completion_failure_is_a_stable_learner_error[provider_timeout-ReadTimeout('read timed out')]
+FAILED tests/test_http_provider_failures.py::test_completion_failure_is_a_stable_learner_error[provider_timeout-ConnectTimeout('connect timed out')]
+FAILED tests/test_http_provider_failures.py::test_completion_failure_is_a_stable_learner_error[provider_unreachable-ConnectError('name or service not known]
+FAILED tests/test_http_provider_failures.py::test_completion_failure_is_a_stable_learner_error[provider_rate_limited-429]
+FAILED tests/test_http_provider_failures.py::test_completion_failure_is_a_stable_learner_error[provider_error-500]
+FAILED tests/test_http_provider_failures.py::test_completion_failure_is_a_stable_learner_error[provider_error-400]
+FAILED tests/test_http_provider_failures.py::test_completion_failure_is_a_stable_learner_error[provider_error-503]
+FAILED tests/test_http_provider_failures.py::test_completion_failure_is_a_stable_learner_error[completion-403-does-not-fail-open]
+FAILED tests/test_http_provider_failures.py::test_completion_failure_is_a_stable_learner_error[completion-404-does-not-fail-open]
+FAILED tests/test_http_provider_failures.py::test_empty_or_malformed_completion_is_a_bad_response[empty-choices]
+FAILED tests/test_http_provider_failures.py::test_empty_or_malformed_completion_is_a_bad_response[missing-choices]
+FAILED tests/test_http_provider_failures.py::test_empty_or_malformed_completion_is_a_bad_response[null-message]
+FAILED tests/test_http_provider_failures.py::test_empty_or_malformed_completion_is_a_bad_response[null-content]
+FAILED tests/test_http_provider_failures.py::test_empty_or_malformed_completion_is_a_bad_response[blank-content]
+FAILED tests/test_http_provider_failures.py::test_empty_or_malformed_completion_is_a_bad_response[invalid-json]
+FAILED tests/test_http_provider_failures.py::test_empty_or_malformed_completion_is_a_bad_response[html-body]
+FAILED tests/test_http_provider_failures.py::test_successful_ask_logs_no_gateway_url_or_key
+33 failed, 6 passed in 1.38s
+# reverted
+
+# slice 9 provider-failures-moderation — GREEN (2026-11-30T16:42:25Z); command: scripts/test.sh (full suite)
+== stage: baseline export (edx-platform 83d5f8ad8406100c592860326a9b41d0d1ab5933)
+== stage: python suite (python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34)
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0
+django: version: 5.2.19, settings: tests.settings (from ini)
+rootdir: /workspace
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0, django-4.14.0
+collected 225 items
+
+tests/test_http_access.py ..................                             [  8%]
+tests/test_http_ask.py .................................                 [ 22%]
+tests/test_http_provider_failures.py ................................... [ 38%]
+....                                                                     [ 40%]
+tests/test_migrations.py .                                               [ 40%]
+tests/test_tab.py ....................                                   [ 49%]
+tests/test_configuration.py ............................................ [ 68%]
+........................                                                 [ 79%]
+tests/test_dependency_resolution.py ...                                  [ 80%]
+tests/test_lms_signatures.py ......................                      [ 90%]
+tests/test_packaging.py .....                                            [ 92%]
+tests/test_providers.py ..........                                       [ 97%]
+tests/test_tab.py ......                                                 [100%]
+
+-------- generated xml file: /workspace/artifacts/test/python-junit.xml --------
+============================= 225 passed in 14.37s =============================
+# exit: 0

@@ -5,6 +5,7 @@ Callers (the HTTP views) have already authorized the user for the course
 their limits.
 """
 
+import logging
 from dataclasses import dataclass
 
 from django.db import transaction
@@ -12,6 +13,8 @@ from django.db import transaction
 from openedx_ai_assistant import providers
 from openedx_ai_assistant.errors import AssistantError
 from openedx_ai_assistant.models import Conversation, Message
+
+log = logging.getLogger(__name__)
 
 STORED_HISTORY_LIMIT = 50
 QUESTION_MAX_LENGTH = 4000
@@ -36,7 +39,8 @@ def ask(user, course_key, config, question):
 
     Returns the stored ``(question, answer)`` ``ChatMessage`` pair. Raises
     ``AssistantError`` (``question_blank``, ``question_too_long``) before
-    anything is stored or sent. The gateway sees the course's system prompt,
+    anything is stored or sent, and ``content_flagged`` / ``provider_*`` from
+    the gateway with nothing stored. The gateway sees the course's system prompt,
     the stored conversation and the question — never browser-supplied history.
     """
     question = question.strip()
@@ -52,7 +56,12 @@ def ask(user, course_key, config, question):
         + [{"role": message.role, "content": message.content} for message in stored]
         + [{"role": Message.USER, "content": question}]
     )
-    answer = providers.reply(config, prompt)
+    try:
+        answer = providers.reply(config, prompt)
+    except AssistantError as error:
+        # Code and course only: never exception text, URL, key or gateway bodies.
+        log.warning("openedx_ai_assistant provider failure code=%s course=%s", error.code, course_key)
+        raise
 
     with transaction.atomic():
         Message.objects.create(conversation=conversation, role=Message.USER, content=question)

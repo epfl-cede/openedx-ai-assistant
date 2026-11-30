@@ -5,19 +5,21 @@ rootdir: /workspace
 configfile: pyproject.toml
 testpaths: tests
 plugins: anyio-4.16.0, django-4.14.0
-collected 186 items
+collected 225 items
 
-tests/test_http_access.py ..................                             [  9%]
-tests/test_http_ask.py .................................                 [ 27%]
-tests/test_migrations.py .                                               [ 27%]
-tests/test_tab.py ....................                                   [ 38%]
-tests/test_configuration.py ............................................ [ 62%]
-........................                                                 [ 75%]
-tests/test_dependency_resolution.py ...                                  [ 76%]
-tests/test_lms_signatures.py ......................                      [ 88%]
-tests/test_packaging.py .....                                            [ 91%]
-tests/test_providers.py ..........                                       [ 96%]
+tests/test_http_access.py ..................                             [  8%]
+tests/test_http_ask.py .................................                 [ 22%]
+tests/test_http_provider_failures.py ................................... [ 38%]
+....                                                                     [ 40%]
+tests/test_migrations.py .                                               [ 40%]
+tests/test_tab.py ....................                                   [ 49%]
+tests/test_configuration.py ............................................ [ 68%]
+........................                                                 [ 79%]
+tests/test_dependency_resolution.py ...                                  [ 80%]
+tests/test_lms_signatures.py ......................                      [ 90%]
+tests/test_packaging.py .....                                            [ 92%]
+tests/test_providers.py ..........                                       [ 97%]
 tests/test_tab.py ......                                                 [100%]
 
 -------- generated xml file: /workspace/artifacts/test/python-junit.xml --------
-============================= 186 passed in 14.13s =============================
+============================= 225 passed in 14.37s =============================
