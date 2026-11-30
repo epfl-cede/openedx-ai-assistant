@@ -76,7 +76,29 @@
     {% endif %}
 </div>
 {% if state == "ready" %}
+{# Load the vendored renderer/sanitizer as plain globals even when an AMD
+   loader such as RequireJS is already on the page (legacy LMS). Their UMD
+   wrappers branch on ``define.amd``; hiding ``define`` for just these two
+   scripts forces the global branch (``window.marked`` / ``window.DOMPurify``)
+   and avoids RequireJS's "Mismatched anonymous define" error from DOMPurify's
+   anonymous ``define([], ...)``. No-op when no AMD loader is present. #}
+<script>
+    (function (w) {
+        w.__aiAssistantPreviousDefine = w.define;
+        if (typeof w.define === "function") {
+            try { w.define = undefined; } catch (e) { /* leave as-is */ }
+        }
+    })(window);
+</script>
 <script src="{% static 'openedx_ai_assistant/vendor/marked.umd.js' %}"></script>
 <script src="{% static 'openedx_ai_assistant/vendor/purify.min.js' %}"></script>
+<script>
+    (function (w) {
+        if ("__aiAssistantPreviousDefine" in w) {
+            w.define = w.__aiAssistantPreviousDefine;
+            delete w.__aiAssistantPreviousDefine;
+        }
+    })(window);
+</script>
 <script src="{% static 'openedx_ai_assistant/js/ai-assistant.js' %}"></script>
 {% endif %}

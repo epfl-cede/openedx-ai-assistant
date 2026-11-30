@@ -1,0 +1,42 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /usr/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 1 item
+
+tests_dom/test_dom_legacy.py::test_requirejs_before_plugin_assets_has_no_console_errors FAILED [100%]
+
+=================================== FAILURES ===================================
+__________ test_requirejs_before_plugin_assets_has_no_console_errors ___________
+
+page = <Page url='http://127.0.0.1:38293/'>
+rendered_html = '\n\n\n\n<link rel="stylesheet" href="/static/openedx_ai_assistant/css/ai-assistant.css">\n<div\n    id="ai-assistant-...assistant/vendor/purify.min.js"></script>\n<script src="/static/openedx_ai_assistant/js/ai-assistant.js"></script>\n\n'
+
+    def test_requirejs_before_plugin_assets_has_no_console_errors(page, rendered_html):
+        server = MockLMSServer(_legacy_smoke_html(rendered_html)).start()
+        try:
+            _goto_legacy(page, server)
+    
+            # RequireJS really loaded first and installed its AMD `define`.
+            assert page.evaluate("typeof window.requirejs !== 'undefined'")
+            assert page.evaluate("typeof window.define === 'function'")
+    
+            # No console/page errors: no RequireJS or global-initialization errors.
+>           assert page.errors == []
+E           assert ['Mismatched ...tml#mismatch'] == []
+E             
+E             Left contains one more item: 'Mismatched anonymous define() module: function(){"use strict";function e(e,t){this.v=e,this.k=t}function t(e,t){(t==n...x(F,e)&&(F[e]=[])},t.removeAllHooks=function(){F=dt()},t}return pt()}\nhttps://requirejs.org/docs/errors.html#mismatch'
+E             
+E             Full diff: (-: missing in left side, +: extra in left side)
+E             - []
+E             + [
+E             +     'Mismatched anonymous define() module: function(){"use strict";function '...
+E             
+E             ...Full output truncated, use '-vv' to show
+
+tests_dom/test_dom_legacy.py:53: AssertionError
+=========================== short test summary info ============================
+FAILED tests_dom/test_dom_legacy.py::test_requirejs_before_plugin_assets_has_no_console_errors
+============================== 1 failed in 1.13s ===============================

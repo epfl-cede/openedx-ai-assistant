@@ -19,6 +19,7 @@ REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 STATIC_ROOT = os.path.abspath(
     os.path.join(REPO_ROOT, "openedx_ai_assistant", "static")
 )
+FIXTURES_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "fixtures"))
 
 _CONTENT_TYPES = {
     ".css": "text/css; charset=utf-8",
@@ -39,6 +40,8 @@ class _Handler(BaseHTTPRequestHandler):
             self._serve_html()
         elif path.startswith("/static/"):
             self._serve_static(path)
+        elif path.startswith("/tests_dom/fixtures/"):
+            self._serve_fixture(path)
         elif path.endswith("/ai_assistant/history/"):
             self._serve_json(self.server.history_payload)
         elif path.endswith("/ai_assistant/ask/"):
@@ -93,9 +96,14 @@ class _Handler(BaseHTTPRequestHandler):
         self.wfile.write(self.server.html.encode("utf-8"))
 
     def _serve_static(self, path):
-        relative = path[len("/static/") :]
-        candidate = os.path.normpath(os.path.join(STATIC_ROOT, relative))
-        if candidate != STATIC_ROOT and not candidate.startswith(STATIC_ROOT + os.sep):
+        self._serve_file(path[len("/static/") :], STATIC_ROOT)
+
+    def _serve_fixture(self, path):
+        self._serve_file(path[len("/tests_dom/fixtures/") :], FIXTURES_ROOT)
+
+    def _serve_file(self, relative, root):
+        candidate = os.path.normpath(os.path.join(root, relative))
+        if candidate != root and not candidate.startswith(root + os.sep):
             self.send_error(404, "not found")
             return
         if not os.path.isfile(candidate):
