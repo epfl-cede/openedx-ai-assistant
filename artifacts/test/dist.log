@@ -1,0 +1,36 @@
+build tool: build==1.6.1
+build tool: packaging==26.4
+build tool: pip==24.0
+build tool: pyproject_hooks==1.3.3
+build tool: setuptools==79.0.1
+total 164
+-rw-r--r-- 1 1001 1001  50145 Nov 30 18:03 openedx_ai_assistant-0.1.0-py3-none-any.whl
+-rw-r--r-- 1 1001 1001 111092 Nov 30 18:03 openedx_ai_assistant-0.1.0.tar.gz
+== stage: fresh install of openedx_ai_assistant-0.1.0-py3-none-any.whl
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0
+rootdir: /install
+plugins: anyio-4.16.0
+collected 100 items
+
+../install/test_installed_distribution.py .............................. [ 30%]
+..                                                                       [ 32%]
+../install/test_configuration.py ....................................... [ 71%]
+.............................                                            [100%]
+
+-------------- generated xml file: /results/dist-wheel-junit.xml ---------------
+============================= 100 passed in 1.19s ==============================
+== stage: fresh install of openedx_ai_assistant-0.1.0.tar.gz
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0
+rootdir: /install
+plugins: anyio-4.16.0
+collected 100 items
+
+../install/test_installed_distribution.py .............................. [ 30%]
+..                                                                       [ 32%]
+../install/test_configuration.py ....................................... [ 71%]
+.............................                                            [100%]
+
+-------------- generated xml file: /results/dist-sdist-junit.xml ---------------
+============================= 100 passed in 1.39s ==============================

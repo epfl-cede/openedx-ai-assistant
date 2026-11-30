@@ -1,0 +1,9 @@
+# Package data (installed with include-package-data) and the files needed to
+# reproduce the test suite from the sdist. Built from a clean export by
+# scripts/test.sh stage 3; caches and local state are never shipped.
+include README.md LICENSE MANIFEST.in pyproject.toml
+recursive-include openedx_ai_assistant/templates *.html
+recursive-include openedx_ai_assistant/static *.js *.css
+graft tests
+include scripts/test.sh
+global-exclude __pycache__ *.py[cod]

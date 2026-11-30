@@ -75,10 +75,84 @@ run_python_suite() {
             set -euo pipefail
             python -m venv /tmp/venv
             /tmp/venv/bin/pip install --quiet --editable "/workspace[test]"
-            /tmp/venv/bin/python -m pytest -p no:cacheprovider --ignore=tests/dom \
+            /tmp/venv/bin/python -m pytest -p no:cacheprovider \
+                --ignore=tests/dom --ignore=tests/install \
                 --junitxml=artifacts/test/python-junit.xml "$@"
         ' bash "$@" 2>&1 | tee "${RESULTS_DIR}/python.log"
     return "${PIPESTATUS[0]}"
+}
+
+# Builds the wheel and sdist from a clean export of the checkout (tracked and
+# untracked, non-ignored files: no egg-info, caches or .baseline), then installs
+# each artifact into a fresh container that mounts only dist/, tests/install/ and
+# tests/test_configuration.py (never the source package or chatgpt-xblock).
+run_dist_suite() {
+    echo "== stage: distribution + independence (${PYTHON_IMAGE})"
+    local source_dir artifact kind status=0
+    source_dir="$(mktemp -d)"
+    git -C "${REPO_DIR}" ls-files -z --cached --others --exclude-standard \
+        | (cd "${REPO_DIR}" && xargs -0 sh -c 'for f; do [ -e "$f" ] && printf "%s\0" "$f"; done' sh) \
+        | (cd "${REPO_DIR}" && tar --null --files-from=- -cf -) \
+        | tar -C "${source_dir}" -xf -
+    rm -rf "${REPO_DIR}/dist"
+    mkdir -p "${REPO_DIR}/dist"
+    docker run --rm \
+        --user "$(id -u):$(id -g)" \
+        --env HOME=/tmp \
+        --env PIP_CACHE_DIR=/pip-cache \
+        --env PIP_DISABLE_PIP_VERSION_CHECK=1 \
+        --env PYTHONDONTWRITEBYTECODE=1 \
+        --volume "${source_dir}:/src" \
+        --volume "${REPO_DIR}/dist:/dist" \
+        --volume "${REPO_DIR}/.cache/pip:/pip-cache" \
+        --workdir /src \
+        "${PYTHON_IMAGE}" \
+        bash -c '
+            set -euo pipefail
+            python -m venv /tmp/venv
+            /tmp/venv/bin/pip install --quiet build
+            /tmp/venv/bin/pip freeze --all | sed "s/^/build tool: /"
+            # sdist first, then the wheel built from that sdist.
+            /tmp/venv/bin/python -m build --outdir /dist /src > /tmp/build.log 2>&1 \
+                || { cat /tmp/build.log; exit 1; }
+            ls -l /dist
+        ' 2>&1 | tee "${RESULTS_DIR}/dist.log"
+    [ "${PIPESTATUS[0]}" -eq 0 ] || status=1
+    rm -rf "${source_dir}"
+    [ "${status}" -eq 0 ] || return "${status}"
+
+    for kind in wheel sdist; do
+        if [ "${kind}" = wheel ]; then
+            artifact="$(cd "${REPO_DIR}/dist" && ls -- *.whl)"
+        else
+            artifact="$(cd "${REPO_DIR}/dist" && ls -- *.tar.gz)"
+        fi
+        echo "== stage: fresh install of ${artifact}" | tee -a "${RESULTS_DIR}/dist.log"
+        docker run --rm \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env PIP_CACHE_DIR=/pip-cache \
+            --env PIP_DISABLE_PIP_VERSION_CHECK=1 \
+            --env PYTHONDONTWRITEBYTECODE=1 \
+            --env ASSISTANT_DIST_ARTIFACT="/dist/${artifact}" \
+            --volume "${REPO_DIR}/dist:/dist:ro" \
+            --volume "${REPO_DIR}/tests/install:/install:ro" \
+            --volume "${REPO_DIR}/tests/test_configuration.py:/install-config/test_configuration.py:ro" \
+            --volume "${REPO_DIR}/.cache/pip:/pip-cache" \
+            --volume "${RESULTS_DIR}:/results" \
+            --workdir /tmp \
+            "${PYTHON_IMAGE}" \
+            bash -c '
+                set -euo pipefail
+                python -m venv /tmp/venv
+                /tmp/venv/bin/pip install --quiet "${ASSISTANT_DIST_ARTIFACT}" pytest
+                /tmp/venv/bin/python -m pytest -p no:cacheprovider -ra \
+                    --rootdir=/install --junitxml="/results/dist-$1-junit.xml" \
+                    /install /install-config
+            ' bash "${kind}" 2>&1 | tee -a "${RESULTS_DIR}/dist.log"
+        [ "${PIPESTATUS[0]}" -eq 0 ] || status=1
+    done
+    return "${status}"
 }
 
 # The image ships Chromium for playwright 1.58.0 (PLAYWRIGHT_BROWSERS_PATH) but
@@ -111,5 +185,6 @@ run_dom_suite() {
 export_baseline
 status=0
 run_python_suite "$@" || status=$?
+run_dist_suite || status=$?
 run_dom_suite "$@" || status=$?
 exit "${status}"

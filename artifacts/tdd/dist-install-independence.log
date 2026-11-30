@@ -1,0 +1,353 @@
+# Slice 17 dist-install-independence — RED (2026-11-30T18:00:13Z, HEAD aeeacd0 + uncommitted tests/install and scripts/test.sh stage 3; no MANIFEST.in yet)
+# Command: scripts/test.sh stage 3 (run_dist_suite only): python -m build in python:3.11-slim from a clean export, then a fresh python:3.11-slim per artifact mounting only dist/, tests/install/, tests/test_configuration.py
+
+== stage: distribution + independence (python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34)
+build tool: build==1.6.1
+build tool: packaging==26.4
+build tool: pip==24.0
+build tool: pyproject_hooks==1.3.3
+build tool: setuptools==79.0.1
+total 128
+-rw-r--r-- 1 1001 1001 44794 Nov 30 17:59 openedx_ai_assistant-0.1.0-py3-none-any.whl
+-rw-r--r-- 1 1001 1001 84201 Nov 30 17:59 openedx_ai_assistant-0.1.0.tar.gz
+== stage: fresh install of openedx_ai_assistant-0.1.0-py3-none-any.whl
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0
+rootdir: /install
+plugins: anyio-4.16.0
+collected 100 items
+
+../install/test_installed_distribution.py ...............FFF..FFFF...... [ 30%]
+..                                                                       [ 32%]
+../install/test_configuration.py ....................................... [ 71%]
+.............................                                            [100%]
+
+=================================== FAILURES ===================================
+_ test_installed_distribution_includes_asset[openedx_ai_assistant/templates/openedx_ai_assistant/assistant.html] _
+
+asset = 'openedx_ai_assistant/templates/openedx_ai_assistant/assistant.html'
+
+    @pytest.mark.parametrize("asset", PACKAGE_ASSETS)
+    def test_installed_distribution_includes_asset(asset):
+        recorded = {str(path) for path in metadata.files(DISTRIBUTION)}
+    
+>       assert asset in recorded
+E       AssertionError: assert 'openedx_ai_assistant/templates/openedx_ai_assistant/assistant.html' in {'openedx_ai_assistant-0.1.0.dist-info/INSTALLER', 'openedx_ai_assistant-0.1.0.dist-info/METADATA', 'openedx_ai_assist.../REQUESTED', 'openedx_ai_assistant-0.1.0.dist-info/WHEEL', 'openedx_ai_assistant-0.1.0.dist-info/direct_url.json', ...}
+
+/install/test_installed_distribution.py:245: AssertionError
+_ test_installed_distribution_includes_asset[openedx_ai_assistant/static/openedx_ai_assistant/assistant.js] _
+
+asset = 'openedx_ai_assistant/static/openedx_ai_assistant/assistant.js'
+
+    @pytest.mark.parametrize("asset", PACKAGE_ASSETS)
+    def test_installed_distribution_includes_asset(asset):
+        recorded = {str(path) for path in metadata.files(DISTRIBUTION)}
+    
+>       assert asset in recorded
+E       AssertionError: assert 'openedx_ai_assistant/static/openedx_ai_assistant/assistant.js' in {'openedx_ai_assistant-0.1.0.dist-info/INSTALLER', 'openedx_ai_assistant-0.1.0.dist-info/METADATA', 'openedx_ai_assist.../REQUESTED', 'openedx_ai_assistant-0.1.0.dist-info/WHEEL', 'openedx_ai_assistant-0.1.0.dist-info/direct_url.json', ...}
+
+/install/test_installed_distribution.py:245: AssertionError
+_ test_installed_distribution_includes_asset[openedx_ai_assistant/static/openedx_ai_assistant/assistant.css] _
+
+asset = 'openedx_ai_assistant/static/openedx_ai_assistant/assistant.css'
+
+    @pytest.mark.parametrize("asset", PACKAGE_ASSETS)
+    def test_installed_distribution_includes_asset(asset):
+        recorded = {str(path) for path in metadata.files(DISTRIBUTION)}
+    
+>       assert asset in recorded
+E       AssertionError: assert 'openedx_ai_assistant/static/openedx_ai_assistant/assistant.css' in {'openedx_ai_assistant-0.1.0.dist-info/INSTALLER', 'openedx_ai_assistant-0.1.0.dist-info/METADATA', 'openedx_ai_assist.../REQUESTED', 'openedx_ai_assistant-0.1.0.dist-info/WHEEL', 'openedx_ai_assistant-0.1.0.dist-info/direct_url.json', ...}
+
+/install/test_installed_distribution.py:245: AssertionError
+________________ test_installed_template_is_the_assistant_page _________________
+
+    def test_installed_template_is_the_assistant_page():
+        template = Path(
+            metadata.distribution(DISTRIBUTION).locate_file(PACKAGE_ASSETS[0])
+>       ).read_text()
+          ^^^^^^^^^^^
+
+/install/test_installed_distribution.py:252: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.11/pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/venv/lib/python3.11/site-packages/openedx_ai_assistant/templates/openedx_ai_assistant/assistant.html')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/venv/lib/python3.11/site-packages/openedx_ai_assistant/templates/openedx_ai_assistant/assistant.html'
+
+/usr/local/lib/python3.11/pathlib.py:1044: FileNotFoundError
+_ test_artifact_contains_asset[openedx_ai_assistant/templates/openedx_ai_assistant/assistant.html] _
+
+artifact = <test_installed_distribution.Artifact object at 0x7f57a99c0410>
+asset = 'openedx_ai_assistant/templates/openedx_ai_assistant/assistant.html'
+
+    @pytest.mark.parametrize("asset", PACKAGE_ASSETS)
+    def test_artifact_contains_asset(artifact, asset):
+>       assert asset in artifact.files
+E       assert 'openedx_ai_assistant/templates/openedx_ai_assistant/assistant.html' in {'openedx_ai_assistant/__init__.py': b'"""Open edX AI Assistant course tab plugin."""\n\n__version__ = "0.1.0"\n', 'op...ept ValueError:\n        return False\n    return parts.scheme.lower() in {"http", "https"} and bool(hostname)\n', ...}
+E        +  where {'openedx_ai_assistant/__init__.py': b'"""Open edX AI Assistant course tab plugin."""\n\n__version__ = "0.1.0"\n', 'op...ept ValueError:\n        return False\n    return parts.scheme.lower() in {"http", "https"} and bool(hostname)\n', ...} = <test_installed_distribution.Artifact object at 0x7f57a99c0410>.files
+
+/install/test_installed_distribution.py:260: AssertionError
+_ test_artifact_contains_asset[openedx_ai_assistant/static/openedx_ai_assistant/assistant.js] _
+
+artifact = <test_installed_distribution.Artifact object at 0x7f57a99c0410>
+asset = 'openedx_ai_assistant/static/openedx_ai_assistant/assistant.js'
+
+    @pytest.mark.parametrize("asset", PACKAGE_ASSETS)
+    def test_artifact_contains_asset(artifact, asset):
+>       assert asset in artifact.files
+E       assert 'openedx_ai_assistant/static/openedx_ai_assistant/assistant.js' in {'openedx_ai_assistant/__init__.py': b'"""Open edX AI Assistant course tab plugin."""\n\n__version__ = "0.1.0"\n', 'op...ept ValueError:\n        return False\n    return parts.scheme.lower() in {"http", "https"} and bool(hostname)\n', ...}
+E        +  where {'openedx_ai_assistant/__init__.py': b'"""Open edX AI Assistant course tab plugin."""\n\n__version__ = "0.1.0"\n', 'op...ept ValueError:\n        return False\n    return parts.scheme.lower() in {"http", "https"} and bool(hostname)\n', ...} = <test_installed_distribution.Artifact object at 0x7f57a99c0410>.files
+
+/install/test_installed_distribution.py:260: AssertionError
+_ test_artifact_contains_asset[openedx_ai_assistant/static/openedx_ai_assistant/assistant.css] _
+
+artifact = <test_installed_distribution.Artifact object at 0x7f57a99c0410>
+asset = 'openedx_ai_assistant/static/openedx_ai_assistant/assistant.css'
+
+    @pytest.mark.parametrize("asset", PACKAGE_ASSETS)
+    def test_artifact_contains_asset(artifact, asset):
+>       assert asset in artifact.files
+E       assert 'openedx_ai_assistant/static/openedx_ai_assistant/assistant.css' in {'openedx_ai_assistant/__init__.py': b'"""Open edX AI Assistant course tab plugin."""\n\n__version__ = "0.1.0"\n', 'op...ept ValueError:\n        return False\n    return parts.scheme.lower() in {"http", "https"} and bool(hostname)\n', ...}
+E        +  where {'openedx_ai_assistant/__init__.py': b'"""Open edX AI Assistant course tab plugin."""\n\n__version__ = "0.1.0"\n', 'op...ept ValueError:\n        return False\n    return parts.scheme.lower() in {"http", "https"} and bool(hostname)\n', ...} = <test_installed_distribution.Artifact object at 0x7f57a99c0410>.files
+
+/install/test_installed_distribution.py:260: AssertionError
+-------------- generated xml file: /results/dist-wheel-junit.xml ---------------
+=========================== short test summary info ============================
+FAILED ../install/test_installed_distribution.py::test_installed_distribution_includes_asset[openedx_ai_assistant/templates/openedx_ai_assistant/assistant.html]
+FAILED ../install/test_installed_distribution.py::test_installed_distribution_includes_asset[openedx_ai_assistant/static/openedx_ai_assistant/assistant.js]
+FAILED ../install/test_installed_distribution.py::test_installed_distribution_includes_asset[openedx_ai_assistant/static/openedx_ai_assistant/assistant.css]
+FAILED ../install/test_installed_distribution.py::test_installed_template_is_the_assistant_page
+FAILED ../install/test_installed_distribution.py::test_artifact_contains_asset[openedx_ai_assistant/templates/openedx_ai_assistant/assistant.html]
+FAILED ../install/test_installed_distribution.py::test_artifact_contains_asset[openedx_ai_assistant/static/openedx_ai_assistant/assistant.js]
+FAILED ../install/test_installed_distribution.py::test_artifact_contains_asset[openedx_ai_assistant/static/openedx_ai_assistant/assistant.css]
+========================= 7 failed, 93 passed in 1.25s =========================
+== stage: fresh install of openedx_ai_assistant-0.1.0.tar.gz
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0
+rootdir: /install
+plugins: anyio-4.16.0
+collected 100 items
+
+../install/test_installed_distribution.py ...............FFF..FFFF..F... [ 30%]
+..                                                                       [ 32%]
+../install/test_configuration.py ....................................... [ 71%]
+.............................                                            [100%]
+
+=================================== FAILURES ===================================
+_ test_installed_distribution_includes_asset[openedx_ai_assistant/templates/openedx_ai_assistant/assistant.html] _
+
+asset = 'openedx_ai_assistant/templates/openedx_ai_assistant/assistant.html'
+
+    @pytest.mark.parametrize("asset", PACKAGE_ASSETS)
+    def test_installed_distribution_includes_asset(asset):
+        recorded = {str(path) for path in metadata.files(DISTRIBUTION)}
+    
+>       assert asset in recorded
+E       AssertionError: assert 'openedx_ai_assistant/templates/openedx_ai_assistant/assistant.html' in {'openedx_ai_assistant-0.1.0.dist-info/INSTALLER', 'openedx_ai_assistant-0.1.0.dist-info/METADATA', 'openedx_ai_assist.../REQUESTED', 'openedx_ai_assistant-0.1.0.dist-info/WHEEL', 'openedx_ai_assistant-0.1.0.dist-info/direct_url.json', ...}
+
+/install/test_installed_distribution.py:245: AssertionError
+_ test_installed_distribution_includes_asset[openedx_ai_assistant/static/openedx_ai_assistant/assistant.js] _
+
+asset = 'openedx_ai_assistant/static/openedx_ai_assistant/assistant.js'
+
+    @pytest.mark.parametrize("asset", PACKAGE_ASSETS)
+    def test_installed_distribution_includes_asset(asset):
+        recorded = {str(path) for path in metadata.files(DISTRIBUTION)}
+    
+>       assert asset in recorded
+E       AssertionError: assert 'openedx_ai_assistant/static/openedx_ai_assistant/assistant.js' in {'openedx_ai_assistant-0.1.0.dist-info/INSTALLER', 'openedx_ai_assistant-0.1.0.dist-info/METADATA', 'openedx_ai_assist.../REQUESTED', 'openedx_ai_assistant-0.1.0.dist-info/WHEEL', 'openedx_ai_assistant-0.1.0.dist-info/direct_url.json', ...}
+
+/install/test_installed_distribution.py:245: AssertionError
+_ test_installed_distribution_includes_asset[openedx_ai_assistant/static/openedx_ai_assistant/assistant.css] _
+
+asset = 'openedx_ai_assistant/static/openedx_ai_assistant/assistant.css'
+
+    @pytest.mark.parametrize("asset", PACKAGE_ASSETS)
+    def test_installed_distribution_includes_asset(asset):
+        recorded = {str(path) for path in metadata.files(DISTRIBUTION)}
+    
+>       assert asset in recorded
+E       AssertionError: assert 'openedx_ai_assistant/static/openedx_ai_assistant/assistant.css' in {'openedx_ai_assistant-0.1.0.dist-info/INSTALLER', 'openedx_ai_assistant-0.1.0.dist-info/METADATA', 'openedx_ai_assist.../REQUESTED', 'openedx_ai_assistant-0.1.0.dist-info/WHEEL', 'openedx_ai_assistant-0.1.0.dist-info/direct_url.json', ...}
+
+/install/test_installed_distribution.py:245: AssertionError
+________________ test_installed_template_is_the_assistant_page _________________
+
+    def test_installed_template_is_the_assistant_page():
+        template = Path(
+            metadata.distribution(DISTRIBUTION).locate_file(PACKAGE_ASSETS[0])
+>       ).read_text()
+          ^^^^^^^^^^^
+
+/install/test_installed_distribution.py:252: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.11/pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/venv/lib/python3.11/site-packages/openedx_ai_assistant/templates/openedx_ai_assistant/assistant.html')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/venv/lib/python3.11/site-packages/openedx_ai_assistant/templates/openedx_ai_assistant/assistant.html'
+
+/usr/local/lib/python3.11/pathlib.py:1044: FileNotFoundError
+_ test_artifact_contains_asset[openedx_ai_assistant/templates/openedx_ai_assistant/assistant.html] _
+
+artifact = <test_installed_distribution.Artifact object at 0x7f52316d1890>
+asset = 'openedx_ai_assistant/templates/openedx_ai_assistant/assistant.html'
+
+    @pytest.mark.parametrize("asset", PACKAGE_ASSETS)
+    def test_artifact_contains_asset(artifact, asset):
+>       assert asset in artifact.files
+E       assert 'openedx_ai_assistant/templates/openedx_ai_assistant/assistant.html' in {'LICENSE': b'                    GNU AFFERO GENERAL PUBLIC LICENSE\n                       Version 3, 19 November 200... 'openedx_ai_assistant/__init__.py': b'"""Open edX AI Assistant course tab plugin."""\n\n__version__ = "0.1.0"\n', ...}
+E        +  where {'LICENSE': b'                    GNU AFFERO GENERAL PUBLIC LICENSE\n                       Version 3, 19 November 200... 'openedx_ai_assistant/__init__.py': b'"""Open edX AI Assistant course tab plugin."""\n\n__version__ = "0.1.0"\n', ...} = <test_installed_distribution.Artifact object at 0x7f52316d1890>.files
+
+/install/test_installed_distribution.py:260: AssertionError
+_ test_artifact_contains_asset[openedx_ai_assistant/static/openedx_ai_assistant/assistant.js] _
+
+artifact = <test_installed_distribution.Artifact object at 0x7f52316d1890>
+asset = 'openedx_ai_assistant/static/openedx_ai_assistant/assistant.js'
+
+    @pytest.mark.parametrize("asset", PACKAGE_ASSETS)
+    def test_artifact_contains_asset(artifact, asset):
+>       assert asset in artifact.files
+E       assert 'openedx_ai_assistant/static/openedx_ai_assistant/assistant.js' in {'LICENSE': b'                    GNU AFFERO GENERAL PUBLIC LICENSE\n                       Version 3, 19 November 200... 'openedx_ai_assistant/__init__.py': b'"""Open edX AI Assistant course tab plugin."""\n\n__version__ = "0.1.0"\n', ...}
+E        +  where {'LICENSE': b'                    GNU AFFERO GENERAL PUBLIC LICENSE\n                       Version 3, 19 November 200... 'openedx_ai_assistant/__init__.py': b'"""Open edX AI Assistant course tab plugin."""\n\n__version__ = "0.1.0"\n', ...} = <test_installed_distribution.Artifact object at 0x7f52316d1890>.files
+
+/install/test_installed_distribution.py:260: AssertionError
+_ test_artifact_contains_asset[openedx_ai_assistant/static/openedx_ai_assistant/assistant.css] _
+
+artifact = <test_installed_distribution.Artifact object at 0x7f52316d1890>
+asset = 'openedx_ai_assistant/static/openedx_ai_assistant/assistant.css'
+
+    @pytest.mark.parametrize("asset", PACKAGE_ASSETS)
+    def test_artifact_contains_asset(artifact, asset):
+>       assert asset in artifact.files
+E       assert 'openedx_ai_assistant/static/openedx_ai_assistant/assistant.css' in {'LICENSE': b'                    GNU AFFERO GENERAL PUBLIC LICENSE\n                       Version 3, 19 November 200... 'openedx_ai_assistant/__init__.py': b'"""Open edX AI Assistant course tab plugin."""\n\n__version__ = "0.1.0"\n', ...}
+E        +  where {'LICENSE': b'                    GNU AFFERO GENERAL PUBLIC LICENSE\n                       Version 3, 19 November 200... 'openedx_ai_assistant/__init__.py': b'"""Open edX AI Assistant course tab plugin."""\n\n__version__ = "0.1.0"\n', ...} = <test_installed_distribution.Artifact object at 0x7f52316d1890>.files
+
+/install/test_installed_distribution.py:260: AssertionError
+__________________ test_sdist_contains_the_reproducible_suite __________________
+
+artifact = <test_installed_distribution.Artifact object at 0x7f52316d1890>
+
+    def test_sdist_contains_the_reproducible_suite(artifact):
+        if artifact.is_wheel:
+            # Wheels carry only the importable package and its metadata.
+            assert [name for name in artifact.files if name.startswith("tests/")] == []
+            return
+        missing = [name for name in SDIST_ONLY_FILES if name not in artifact.files]
+>       assert missing == []
+E       AssertionError: assert ['MANIFEST.in.../conftest.py'] == []
+E         
+E         Left contains 6 more items, first extra item: 'MANIFEST.in'
+E         Use -v to get more diff
+
+/install/test_installed_distribution.py:271: AssertionError
+-------------- generated xml file: /results/dist-sdist-junit.xml ---------------
+=========================== short test summary info ============================
+FAILED ../install/test_installed_distribution.py::test_installed_distribution_includes_asset[openedx_ai_assistant/templates/openedx_ai_assistant/assistant.html]
+FAILED ../install/test_installed_distribution.py::test_installed_distribution_includes_asset[openedx_ai_assistant/static/openedx_ai_assistant/assistant.js]
+FAILED ../install/test_installed_distribution.py::test_installed_distribution_includes_asset[openedx_ai_assistant/static/openedx_ai_assistant/assistant.css]
+FAILED ../install/test_installed_distribution.py::test_installed_template_is_the_assistant_page
+FAILED ../install/test_installed_distribution.py::test_artifact_contains_asset[openedx_ai_assistant/templates/openedx_ai_assistant/assistant.html]
+FAILED ../install/test_installed_distribution.py::test_artifact_contains_asset[openedx_ai_assistant/static/openedx_ai_assistant/assistant.js]
+FAILED ../install/test_installed_distribution.py::test_artifact_contains_asset[openedx_ai_assistant/static/openedx_ai_assistant/assistant.css]
+FAILED ../install/test_installed_distribution.py::test_sdist_contains_the_reproducible_suite
+========================= 8 failed, 92 passed in 1.46s =========================
+run_dist_suite status=1
+
+# MUTATION (2026-11-30T18:02:13Z): untracked openedx_ai_assistant/xblock_bridge.py ('import chatgptxblock') + tests/ai_endpoint.py ('def resolve_endpoint'), MANIFEST.in present; both removed afterwards
+== stage: distribution + independence (python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34)
+== stage: fresh install of openedx_ai_assistant-0.1.0-py3-none-any.whl
+E         {'openedx_ai_assistant.xblock_bridge': 'chatgptxblock'}
+E         Left contains one more item: 'openedx_ai_assistant/xblock_bridge.py: chatgptxblock'
+FAILED ../install/test_installed_distribution.py::test_every_other_module_needs_only_edx_platform
+FAILED ../install/test_installed_distribution.py::test_artifact_python_sources_never_import_chatgptxblock
+========================= 2 failed, 98 passed in 1.26s =========================
+== stage: fresh install of openedx_ai_assistant-0.1.0.tar.gz
+E         {'openedx_ai_assistant.xblock_bridge': 'chatgptxblock'}
+E         Left contains one more item: 'openedx_ai_assistant/xblock_bridge.py: chatgptxblock'
+E       AssertionError: assert ['tests/ai_endpoint.py'] == []
+E         Left contains one more item: 'tests/ai_endpoint.py'
+FAILED ../install/test_installed_distribution.py::test_every_other_module_needs_only_edx_platform
+FAILED ../install/test_installed_distribution.py::test_artifact_python_sources_never_import_chatgptxblock
+FAILED ../install/test_installed_distribution.py::test_artifact_ships_no_copy_of_the_reference_ai_endpoint
+========================= 3 failed, 97 passed in 1.42s =========================
+run_dist_suite status=1
+
+# GREEN stage 3 only (2026-11-30T18:02:13Z): MANIFEST.in added
+== stage: distribution + independence (python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34)
+build tool: build==1.6.1
+build tool: packaging==26.4
+build tool: pip==24.0
+build tool: pyproject_hooks==1.3.3
+build tool: setuptools==79.0.1
+total 164
+-rw-r--r-- 1 1001 1001  50145 Nov 30 18:00 openedx_ai_assistant-0.1.0-py3-none-any.whl
+-rw-r--r-- 1 1001 1001 111080 Nov 30 18:00 openedx_ai_assistant-0.1.0.tar.gz
+== stage: fresh install of openedx_ai_assistant-0.1.0-py3-none-any.whl
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0
+rootdir: /install
+plugins: anyio-4.16.0
+collected 100 items
+
+../install/test_installed_distribution.py .............................. [ 30%]
+..                                                                       [ 32%]
+../install/test_configuration.py ....................................... [ 71%]
+.............................                                            [100%]
+
+-------------- generated xml file: /results/dist-wheel-junit.xml ---------------
+============================= 100 passed in 1.15s ==============================
+== stage: fresh install of openedx_ai_assistant-0.1.0.tar.gz
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0
+rootdir: /install
+plugins: anyio-4.16.0
+collected 100 items
+
+../install/test_installed_distribution.py .............................. [ 30%]
+..                                                                       [ 32%]
+../install/test_configuration.py ....................................... [ 71%]
+.............................                                            [100%]
+
+-------------- generated xml file: /results/dist-sdist-junit.xml ---------------
+============================= 100 passed in 1.35s ==============================
+
+# GREEN full scripts/test.sh (2026-11-30T18:04:25Z), exit 0
+== stage: baseline export (edx-platform 83d5f8ad8406100c592860326a9b41d0d1ab5933)
+== stage: python suite (python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34)
+============================= 346 passed in 17.23s =============================
+== stage: distribution + independence (python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34)
+== stage: fresh install of openedx_ai_assistant-0.1.0-py3-none-any.whl
+============================= 100 passed in 1.19s ==============================
+== stage: fresh install of openedx_ai_assistant-0.1.0.tar.gz
+============================= 100 passed in 1.39s ==============================
+== stage: DOM suite (mcr.microsoft.com/playwright/python:v1.58.0-noble@sha256:678457c4c323b981d8b4befc57b95366bb1bb6aa30057b1269f6b171e8d9975a)
+============================= 44 passed in 14.13s ==============================
