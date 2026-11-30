@@ -45,7 +45,9 @@ def chat(user, course_key, question, provider=None):
     commit phase that assigns the next sequence numbers under the
     per-conversation head lock (plan section 4.3). On any provider failure we
     collapse it to the package-owned stable :class:`ProviderError` and persist
-    nothing, so the question remains repeatable.
+    nothing; moderation-flagged input propagates as
+    :class:`FlaggedInputError` (blocked: no completion, nothing persisted).
+    Either way the question remains repeatable.
     """
     # Provider phase (no transaction open): moderation before completion.
     try:

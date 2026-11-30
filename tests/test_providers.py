@@ -152,13 +152,6 @@ def test_complete_uses_configured_max_tokens(recording_openai):
     assert _last_client().chat.completions.calls[0]["max_tokens"] == 1234
 
 
-def test_moderate_is_a_later_slice_stub(recording_openai):
-    provider = AssistantProvider(_config())
-
-    with pytest.raises(NotImplementedError):
-        provider.moderate("hello")
-
-
 def test_complete_maps_provider_failure_to_stable_error(monkeypatch):
     class RaisingCompletions:
         def create(self, **kwargs):

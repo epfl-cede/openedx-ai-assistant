@@ -19,7 +19,7 @@ Every provider/SDK failure crosses a single stable boundary:
 classes, messages, response bodies, endpoints, and keys never escape.
 """
 
-from openai import OpenAI
+from openai import PermissionDeniedError, OpenAI
 
 PROVIDER_TIMEOUT_SECONDS = 30
 PROVIDER_MAX_RETRIES = 0
@@ -30,6 +30,11 @@ EMPTY_API_KEY = "EMPTY"
 # provider bodies, endpoints, keys, and stack traces (SPEC section 10).
 PROVIDER_ERROR_MESSAGE = (
     "The AI assistant is temporarily unavailable. Please try again later."
+)
+# Fixed learner-safe blocked-input message for moderation-flagged input
+# (reference XBlock moderation block).
+FLAGGED_INPUT_MESSAGE = (
+    "Your question may contain disallowed content. Please revise your question."
 )
 
 
@@ -45,15 +50,30 @@ class ProviderError(Exception):
         self.message = message
 
 
-def to_provider_error(exc):
-    """Collapse any provider/SDK failure into :class:`ProviderError`.
+class FlaggedInputError(Exception):
+    """Blocked-input error raised when moderation flags the question.
 
-    The full auth/timeout/connection/rate-limit/malformed-response
-    classification arrives in slice 11; until then every failure maps to the
-    same safe, fixed message so raw exceptions never escape the provider
-    boundary.
+    This is a specific learner-safe outcome, distinct from
+    :class:`ProviderError`: completion is blocked and nothing persists, but
+    the learner is told their question was disallowed rather than that the
+    service is down.
     """
-    if isinstance(exc, ProviderError):
+
+    def __init__(self, message=FLAGGED_INPUT_MESSAGE):
+        super().__init__(message)
+        self.message = message
+
+
+def to_provider_error(exc):
+    """Collapse any provider/SDK failure into a package-owned safe error.
+
+    Moderation's blocked-input outcome (:class:`FlaggedInputError`) is a
+    specific learner-safe result rather than a provider failure, so it is
+    preserved verbatim. Everything else maps to the fixed
+    :class:`ProviderError` message so raw exception classes, messages,
+    bodies, endpoints, and keys never escape the provider boundary.
+    """
+    if isinstance(exc, (ProviderError, FlaggedInputError)):
         return exc
     return ProviderError()
 
@@ -86,8 +106,29 @@ class AssistantProvider:
         return self._configuration.max_tokens
 
     def moderate(self, text):
-        """Moderate ``text`` before completion (later slice)."""
-        raise NotImplementedError
+        """Moderate ``text`` before completion.
+
+        Calls ``client.moderations.create(input=text)`` (OpenAI 1.x/2.x API).
+        A flagged result raises :class:`FlaggedInputError`. A gateway with its
+        ``/moderations`` endpoint disabled fails open exactly as the reference
+        does: the reference gateway rejects the request with HTTP 403
+        ("passthrough disabled"), which the SDK raises as
+        ``PermissionDeniedError``. Every other moderation failure
+        (authentication, timeout, connection, rate-limit, malformed response)
+        is collapsed to the stable :class:`ProviderError` (SPEC section 9).
+        """
+        try:
+            response = self._client.moderations.create(input=text)
+        except PermissionDeniedError:
+            # Moderation is unavailable, not an error: fail open and let
+            # completion run.
+            return None
+        except Exception as exc:  # noqa: BLE001 - stable moderation boundary
+            raise to_provider_error(exc) from None
+
+        if response.results[0].flagged:
+            raise FlaggedInputError()
+        return None
 
     def complete(self, messages):
         """Run a chat completion for ``messages`` and return the reply text.
@@ -103,6 +144,6 @@ class AssistantProvider:
                 messages=messages,
                 max_tokens=self._configuration.max_tokens,
             )
-        except Exception as exc:  # noqa: BLE001 - stable boundary; classify in slice 11
+        except Exception as exc:  # noqa: BLE001 - stable boundary
             raise to_provider_error(exc) from None
         return response.choices[0].message.content
