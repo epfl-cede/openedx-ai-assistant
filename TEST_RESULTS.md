@@ -2,18 +2,18 @@
 
 ## Overall outcome
 
-**PASS — review-fix round 1/3 fresh verification.** On 2026-11-30, after all round-1 findings were fixed, the complete required matrix ran once from final review-fix/evidence HEAD `ae175a7f61aa07f5dfb5c36e024fe0c038d88dae` through the single canonical command:
+**PASS — review-fix round 2/3 fresh verification.** On 2026-11-30, after the native dynamic-tab finding was fixed and all round-2 reports were dispositioned, the complete required matrix ran once from final implementation/disposition HEAD `df4c16b98a07a31ba7cfe982c19aaa4ed082839a` (production implementation `1c037135574f80048b489b31f78e35fd1b2af17f` plus documentation-only `df4c16b`) through the single canonical command:
 
 ```sh
 make test
 ```
 
-The command exited **0**. There were **165 passed, 0 failed, 0 skipped pytest tests** (**160 non-browser + 5 Chromium**) and **2 additional successful fresh-container artifact-install smoke checks**. No test was skipped or used as a substitute for the full matrix, and no implementation or test file was changed. All Standards/Spec round-1 findings are dispositioned and now covered by this green full matrix; no finding was waived.
+The command exited **0**. There were **165 passed, 0 failed, 0 skipped pytest tests** (**160 non-browser = 156 application/security/tab/signature/migration + 4 distribution/full-baseline**, plus **5 Chromium**) and **2 additional successful fresh-container artifact-install smoke checks**. No test was skipped or used as a substitute for the full matrix, and no implementation or test file was changed. All Standards/Spec round-2 findings are dispositioned and now covered by this green full matrix; no finding was waived. The new native dynamic collection/menu regression is included in the 156-test suite.
 
-- Complete exact stdout/stderr: [`artifacts/verification/review-round-1-matrix.log`](artifacts/verification/review-round-1-matrix.log) (SHA-256 `f86cf47f16c76a1f3ac27c67d8cb7932fad2b9623e2aa4fb1e79d78a09832df1`).
-- Machine-readable suite names, commands, counts, environment and outputs: [`artifacts/verification/review-round-1-matrix.json`](artifacts/verification/review-round-1-matrix.json).
-- Final Chromium screenshot: [`artifacts/assistant.png`](artifacts/assistant.png) (SHA-256 `e87e9c20372a6ff2bb227a60610ed90c5ca17f7074209b6e0161e6491c87d105`).
-- Round-1 reviews: [`artifacts/review/standards-round-1.md`](artifacts/review/standards-round-1.md) and [`artifacts/review/spec-round-1.md`](artifacts/review/spec-round-1.md); RED/GREEN fix evidence: [`artifacts/tdd/review-round-1.log`](artifacts/tdd/review-round-1.log).
+- Complete exact stdout/stderr: [`artifacts/verification/review-round-2-matrix.log`](artifacts/verification/review-round-2-matrix.log) (SHA-256 `da7c7f1073dfb6c635dbbc654b27917dd8ab4f92316485b8025919b0c3922a37`).
+- Machine-readable suite names, commands, counts, environment and outputs: [`artifacts/verification/review-round-2-matrix.json`](artifacts/verification/review-round-2-matrix.json).
+- Final Chromium screenshot: [`artifacts/assistant.png`](artifacts/assistant.png) (SHA-256 `ae31a1ffc2648c97aca760ca2e22fe4bd692783453862fa8653263b9c07c43d1`).
+- Round-2 reviews: [`artifacts/review/standards-round-2.md`](artifacts/review/standards-round-2.md) and [`artifacts/review/spec-round-2.md`](artifacts/review/spec-round-2.md); RED/GREEN fix evidence: [`artifacts/tdd/review-round-2.log`](artifacts/tdd/review-round-2.log).
 
 ## Environment and fixed references
 
@@ -21,7 +21,7 @@ The command exited **0**. There were **165 passed, 0 failed, 0 skipped pytest te
 | --- | --- |
 | Target | `/home/bench/src/openedx-ai-assistant`, branch `glm/init-implementation` |
 | `BASE_SHA` | `347587b0439c2102dda21ad1444bd49e8e1e2a81` |
-| Tested final review-fix/evidence HEAD | `ae175a7f61aa07f5dfb5c36e024fe0c038d88dae` |
+| Tested final review-fix/disposition HEAD | `df4c16b98a07a31ba7cfe982c19aaa4ed082839a` (implementation `1c037135574f80048b489b31f78e35fd1b2af17f`) |
 | Docker server | `29.10.0` |
 | Python image | `python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34` (`python@sha256:703284...8a34`), Python 3.11 |
 | Browser image | `mcr.microsoft.com/playwright/python:v1.51.0-noble@sha256:885e4d785085ec83d4dbfcd36c0870e076d926fc76bd52c7e424545782e98e73` (`mcr.microsoft.com/playwright/python@sha256:885e4d...8e73`) |
@@ -50,7 +50,7 @@ docker run --rm \
   sh -ec 'apt-get update && apt-get install -y --no-install-recommends git pkg-config libmariadb-dev && git config --global --add safe.directory /edx-platform && python -m pip install -e ".[test]" build && python -m pytest -q tests/test_distribution.py && python -m build --outdir /dist && python -c "from importlib.metadata import version; print(\"Verified Django \" + version(\"Django\") + \", openai \" + version(\"openai\"))"'
 ```
 
-Result: **4 passed, 0 failed, 0 skipped** (`4 passed in 151.23s`). This covers wheel/sdist asset and metadata checks, independent virtual-environment installs, forbidden-import/source scans, absence of copied `ai_endpoint.py`, operations-document checks, and the full pinned-SHA `requirements/edx/base.txt` resolver proof: the original baseline fails on exactly `openai==0.28.1` versus `openai>=1,<3`, while replacing only that one baseline argument resolves successfully.
+Result: **4 passed, 0 failed, 0 skipped** (`4 passed in 153.69s (0:02:33)`). This covers wheel/sdist asset and metadata checks, independent virtual-environment installs, forbidden-import/source scans, absence of copied `ai_endpoint.py`, operations-document checks, and the full pinned-SHA `requirements/edx/base.txt` resolver proof: the original baseline fails on exactly `openai==0.28.1` versus `openai>=1,<3`, while replacing only that one baseline argument resolves successfully with every other baseline requirement retained.
 
 The build completed and printed `Verified Django 5.2.11, openai 2.54.0`. Two additional fresh public Python containers, with only the selected artifact and the read-only verifier script mounted, then ran:
 
@@ -73,7 +73,7 @@ docker run --rm \
   sh -ec 'apt-get update && apt-get install -y --no-install-recommends git && git config --global --add safe.directory /edx-platform && python -m pip install -e ".[test]" && python -m pytest -q tests --ignore=tests/browser --ignore=tests/test_distribution.py'
 ```
 
-Result: **156 passed, 0 failed, 0 skipped** (`156 passed in 3.03s`). Together with the 4 distribution tests, this is **160 passing non-browser tests**. This now includes the round-1 route-capture, real access-denial translation, staff-only public-context exclusion, production LMS-dispatch, configuration-boundary, license/ignore and pinned-source signature regressions.
+Result: **156 passed, 0 failed, 0 skipped** (`156 passed in 2.96s`). Together with the 4 distribution tests, this is **160 passing non-browser tests**. This includes the round-2 installed-entry-point regression that executes the pinned LMS plugin manager, dynamic collector and full menu assembly, plus the round-1 route-capture, real access-denial translation, staff-only public-context exclusion, production LMS-dispatch, configuration-boundary, license/ignore and pinned-source signature regressions.
 
 These tests cover packaging/LMS registration; the configuration matrix; enabled/disabled tab and safe fragment behavior; source-signature verification of all LMS adapter seams at `EDX_PLATFORM_SHA`; persistence, per-user/per-course isolation, bounds, concurrency and migration apply/reverse; moderation/provider ordering, failure mapping and secret containment; authorized course-scoped HTTP, CSRF, JSON validation and provider-error responses. SQLite and source-verified fakes are used; no real LMS symbols are discovered or imported from the read-only source mount.
 
@@ -87,14 +87,14 @@ docker run --rm \
   sh -ec 'python -m pip install --ignore-requires-python -e ".[test]" playwright==1.51.0 && python -m pytest -q tests/browser'
 ```
 
-Result: **5 passed, 0 failed, 0 skipped** (`5 passed in 3.65s`). Real shipped HTML/JS/CSS ran against mocked HTTP. Coverage includes history/empty states, success/failure/reload, reset confirm/cancel, loading and one-flight controls, keyboard behavior, accessible status, user escaping and assistant HTML/URL sanitization, responsive layout, RequireJS-before-assets legacy smoke and duplicate initialization. The final screenshot was saved and committed.
+Result: **5 passed, 0 failed, 0 skipped** (`5 passed in 3.50s`). Real shipped HTML/JS/CSS ran against mocked HTTP. Coverage includes history/empty states, success/failure/reload, reset confirm/cancel, loading and one-flight controls, keyboard behavior, accessible status, user escaping and assistant HTML/URL sanitization, responsive layout, RequireJS-before-assets legacy smoke and duplicate initialization. The final screenshot was saved and committed.
 
 ## Counts summary
 
 | Suite/check | Passed | Failed | Skipped | Evidence |
 | --- | ---: | ---: | ---: | --- |
 | Distribution/static independence/full-baseline dependency resolution | 4 | 0 | 0 | full log line 405; JSON suite record |
-| Other Python application/LMS-adapter/security/migration/signature tests | 156 | 0 | 0 | full log line 1085; JSON suite record |
+| Python application/security/tab/LMS-adapter/migration/signature tests | 156 | 0 | 0 | full log line 1085; JSON suite record |
 | Chromium DOM/legacy tests | 5 | 0 | 0 | full log line 1195; JSON suite record |
 | **All pytest tests** | **165** | **0** | **0** | canonical command exit 0 |
 | Fresh wheel container smoke | 1 | 0 | 0 | full log line 674; JSON suite record |
@@ -114,15 +114,7 @@ The actual red→green output for vertical slices is retained under `artifacts/t
 8. `legacy-accessible-browser-conversation.log` — missing shipped assets and accessibility regression, then Chromium green.
 9. `installation-dependency-resolution-and-operations.log` — absent installed-artifact verifier, then distribution/install green.
 
-Round-1 verification, fix and disposition commits, oldest first:
-
-```text
-0c1ef1e test: record fresh full verification evidence
-256bc4b fix: close review-round-1 LMS and verification gaps
-ae175a7 docs: disposition review-round-1 findings
-```
-
-Implementation commits from `BASE_SHA` through that earlier evidence HEAD, oldest first:
+Implementation, verification and review-fix commits from `BASE_SHA` through the tested disposition HEAD, oldest first:
 
 ```text
 67bd7b6 docs: record pinned integration reconnaissance
@@ -136,9 +128,15 @@ f367b6b feat: harden OpenAI provider failures
 924ca77 feat: secure course-scoped assistant HTTP API
 077efa3 feat: add accessible legacy assistant conversation
 2718edf test: verify independent distribution installation
+0c1ef1e test: record fresh full verification evidence
+256bc4b fix: close review-round-1 LMS and verification gaps
+ae175a7 docs: disposition review-round-1 findings
+595c16f test: verify review-round-1 full matrix
+1c03713 fix: register assistant through native dynamic tabs
+df4c16b docs: disposition review-round-2 native tab findings
 ```
 
-This new evidence commit contains only this report, the handoff update, and `artifacts/verification/review-round-1-*` plus the regenerated required screenshot. **Next required action:** a fresh final Spec review (PROMPT step 3.7), because round-1 fixes changed acceptance behavior.
+This new evidence commit contains only this report, the handoff update, `artifacts/verification/review-round-2-*`, and the regenerated required screenshot. **Next required action:** a fresh final Spec re-review (PROMPT step 3.7), because round-2 changed native dynamic-tab acceptance behavior.
 
 ## Limitations and checkout boundaries
 
