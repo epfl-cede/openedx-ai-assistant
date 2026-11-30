@@ -1,1 +1,133 @@
 /* Styles of the AI Assistant course tab page (templates/openedx_ai_assistant/assistant.html). */
+
+.openedx-ai-assistant {
+    box-sizing: border-box;
+    max-width: 52rem;
+    margin: 0 auto;
+    padding: 1rem;
+}
+
+.openedx-ai-assistant *,
+.openedx-ai-assistant *::before,
+.openedx-ai-assistant *::after {
+    box-sizing: inherit;
+}
+
+.openedx-ai-assistant [hidden] {
+    display: none !important;
+}
+
+.openedx-ai-assistant__disclaimer {
+    font-size: 0.875rem;
+    color: #454545;
+}
+
+/* Transcript: bounded height, scrolls inside the page. */
+.openedx-ai-assistant__messages {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-height: 8rem;
+    max-height: 60vh;
+    overflow-y: auto;
+    margin: 0.75rem 0;
+    padding: 0.75rem;
+    border: 1px solid #d0d0d0;
+    border-radius: 0.5rem;
+    background: #fafafa;
+}
+
+.openedx-ai-assistant__message {
+    max-width: 85%;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.75rem;
+    overflow-wrap: anywhere;
+}
+
+.openedx-ai-assistant__message--user {
+    align-self: flex-end;
+    background: #0a3055;
+    color: #fff;
+    white-space: pre-wrap;
+}
+
+.openedx-ai-assistant__message--assistant {
+    align-self: flex-start;
+    border: 1px solid #e0e0e0;
+    background: #fff;
+    color: #222;
+}
+
+.openedx-ai-assistant__message--assistant > :first-child {
+    margin-top: 0;
+}
+
+.openedx-ai-assistant__message--assistant > :last-child {
+    margin-bottom: 0;
+}
+
+.openedx-ai-assistant__message--assistant pre {
+    overflow-x: auto;
+    padding: 0.5rem;
+    background: #f2f2f2;
+}
+
+.openedx-ai-assistant__message--assistant table {
+    border-collapse: collapse;
+}
+
+.openedx-ai-assistant__message--assistant th,
+.openedx-ai-assistant__message--assistant td {
+    padding: 0.25rem 0.5rem;
+    border: 1px solid #d0d0d0;
+}
+
+.openedx-ai-assistant__message--empty,
+.openedx-ai-assistant__message--loading {
+    color: #555;
+    font-style: italic;
+}
+
+.openedx-ai-assistant__message--empty {
+    align-self: center;
+}
+
+.openedx-ai-assistant__message--loading {
+    align-self: flex-start;
+}
+
+.openedx-ai-assistant__form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.openedx-ai-assistant__label {
+    font-weight: 600;
+}
+
+.openedx-ai-assistant__question {
+    width: 100%;
+    min-height: 4.5rem;
+    max-height: 12rem;
+    resize: vertical;
+    font: inherit;
+}
+
+.openedx-ai-assistant__hint {
+    margin: 0;
+    font-size: 0.875rem;
+    color: #454545;
+}
+
+.openedx-ai-assistant__send {
+    align-self: flex-end;
+}
+
+.openedx-ai-assistant__status {
+    color: #454545;
+}
+
+.openedx-ai-assistant__error {
+    color: #b00020;
+}

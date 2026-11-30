@@ -13,6 +13,7 @@ set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PYTHON_IMAGE="python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34"
+PLAYWRIGHT_IMAGE="mcr.microsoft.com/playwright/python:v1.58.0-noble@sha256:678457c4c323b981d8b4befc57b95366bb1bb6aa30057b1269f6b171e8d9975a"
 RESULTS_DIR="${REPO_DIR}/artifacts/test"
 EDX_PLATFORM_DIR="${EDX_PLATFORM_DIR:-${HOME}/src/edx-platform}"
 EDX_PLATFORM_SHA="${EDX_PLATFORM_SHA:-83d5f8ad8406100c592860326a9b41d0d1ab5933}"
@@ -72,11 +73,39 @@ run_python_suite() {
             set -euo pipefail
             python -m venv /tmp/venv
             /tmp/venv/bin/pip install --quiet --editable "/workspace[test]"
-            /tmp/venv/bin/python -m pytest -p no:cacheprovider \
+            /tmp/venv/bin/python -m pytest -p no:cacheprovider --ignore=tests/dom \
                 --junitxml=artifacts/test/python-junit.xml "$@"
         ' bash "$@" 2>&1 | tee "${RESULTS_DIR}/python.log"
     return "${PIPESTATUS[0]}"
 }
 
+# The image ships Chromium for playwright 1.58.0 (PLAYWRIGHT_BROWSERS_PATH) but
+# no ensurepip, so the venv borrows the system pip.
+run_dom_suite() {
+    echo "== stage: DOM suite (${PLAYWRIGHT_IMAGE})"
+    docker run --rm \
+        --user "$(id -u):$(id -g)" \
+        --ipc=host \
+        --env HOME=/tmp \
+        --env PIP_CACHE_DIR=/workspace/.cache/pip \
+        --env PIP_DISABLE_PIP_VERSION_CHECK=1 \
+        --env PYTHONDONTWRITEBYTECODE=1 \
+        --volume "${REPO_DIR}:/workspace" \
+        --workdir /workspace \
+        "${PLAYWRIGHT_IMAGE}" \
+        bash -c '
+            set -euo pipefail
+            python3 -m venv --system-site-packages --without-pip /tmp/venv
+            /tmp/venv/bin/python -m pip install --quiet --editable "/workspace[test,dom]"
+            /tmp/venv/bin/python -m pytest -p no:cacheprovider tests/dom --browser chromium \
+                --output=/tmp/playwright-results \
+                --junitxml=artifacts/test/dom-junit.xml "$@"
+        ' bash "$@" 2>&1 | tee "${RESULTS_DIR}/dom.log"
+    return "${PIPESTATUS[0]}"
+}
+
 export_baseline
-run_python_suite "$@"
+status=0
+run_python_suite "$@" || status=$?
+run_dom_suite "$@" || status=$?
+exit "${status}"

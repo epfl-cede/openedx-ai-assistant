@@ -3,7 +3,7 @@
 ## State
 - Checkout: `/home/bench/src/openedx-ai-assistant` (origin `git@github.com:epfl-cede/openedx-ai-assistant.git`)
 - Host: `staging-bench-claude`; branch: `claude/init-implementation` (created from BASE_SHA, no worktrees)
-- HEAD: slice-14 commit; check `git log --oneline -1`
+- HEAD: slice-15 commit; check `git log --oneline -1`
 - BASE_SHA: `347587b0439c2102dda21ad1444bd49e8e1e2a81` (master; PROMPT.md + SPEC.md committed, tree clean)
 - EDX_PLATFORM_SHA: `83d5f8ad8406100c592860326a9b41d0d1ab5933`, branch `open-release/ulmo-sms.master`, status_clean: true. Read via `git -C ~/src/edx-platform show <SHA>:<path>`.
 - chatgpt-xblock HEAD: `35c8aeb45c229c2c10c06c42cb1c9afabe18aa82` (branch `main`), status_clean: true
@@ -44,12 +44,13 @@
 - Completed: 12 reset-isolation-concurrency (`scripts/test.sh`: 278 passed, 0 failed, 0 skipped; `conversations.reset` + `reset_count` epoch check in `ask` under `select_for_update` (`conversation_reset` 409), `views.reset` + `reset/` route, `views.ask` `non_atomic_requests`; `tests/test_http_reset_isolation.py` (27 cases, concurrency via in-flight gateway callables in transactional tests), `tests/fake_gateway.py` callable completion entries; red/mutation/green in `artifacts/tdd/reset-isolation-concurrency.log`; notes in plan "Slice 12 implementation notes")
 - Completed: 13 assistant-markdown-rendering (`scripts/test.sh`: 318 passed, 0 failed, 0 skipped; `openedx_ai_assistant/rendering.py` (markdown fenced_code+tables -> nh3 allowlist, http/https/mailto, `rel=noopener noreferrer nofollow`, no `img`), `views._message_json` adds `html` to assistant messages only; `tests/test_markdown_rendering.py` (40 cases); older endpoint tests updated for the `html` field; red/mutation/green in `artifacts/tdd/assistant-markdown-rendering.log`; notes in plan "Slice 13 implementation notes")
 - Completed: 14 tab-fragment-page (`scripts/test.sh`: 346 passed, 0 failed, 0 skipped; `openedx_ai_assistant/fragments.py` (re-authorizes, `Http404` on any refusal), `templates/openedx_ai_assistant/assistant.html` (DOM contract for slices 15/16 in plan "Slice 14 implementation notes"), comment-only `static/openedx_ai_assistant/assistant.{css,js}`, `tabs.fragment_view_name`; `tests/settings.py` templates/staticfiles; `tests/test_tab_fragment.py` (28 cases); red/mutation/green in `artifacts/tdd/tab-fragment-page.log`)
-- Pending (in order): 15 browser-chat-ui, 16 browser-reset-sanitize-legacy, 17 dist-install-independence, 18 operator-docs
+- Completed: 15 browser-chat-ui (`scripts/test.sh`: python stage 346 passed, DOM stage 20 passed; 0 failed, 0 skipped; `static/openedx_ai_assistant/assistant.{js,css}` (history/empty state, ask, one request at a time, 75 s fetch timeout, failure restores the question and drops the unsent bubble, Enter/Shift+Enter, user text as text), `scripts/test.sh` stage 4 (Playwright image pinned by digest, `dom` extra), `tests/dom/{conftest,test_chat_ui}.py` (20 cases, `page.route` harness over the real fragment + static files); red/mutation/green in `artifacts/tdd/browser-chat-ui.log`; notes in plan "Slice 15 implementation notes")
+- Pending (in order): 16 browser-reset-sanitize-legacy, 17 dist-install-independence, 18 operator-docs
 - Fix round: 0/3
 
 ## Logs / artifacts
 - `artifacts/recon.md` (step 1 reconnaissance)
-- `artifacts/tdd/<slice>.log` (red/green per slice); `artifacts/test/python.log`, `python-junit.xml` (last `scripts/test.sh` run)
+- `artifacts/tdd/<slice>.log` (red/green per slice); `artifacts/test/python.log`, `python-junit.xml`, `dom.log`, `dom-junit.xml` (last `scripts/test.sh` run)
 - Push: slices 11-14 pushed with the same workaround (see below). Slice 10 commits pushed to origin/claude/init-implementation (see `git log`); failures: 0 final. Slice 10: two `git push` attempts hung on the ssh-agent socket (`SSH_AUTH_SOCK`); works with `SSH_AUTH_SOCK= GIT_SSH_COMMAND="ssh -o BatchMode=yes -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519" git push -u origin claude/init-implementation`.
 - No git identity is configured on this VM; commit with `git -c user.name=cede-bench-claude -c user.email=cede-bench-claude commit ...` (do not change git config).
 
@@ -58,4 +59,4 @@
 - DEBUG-level `openai`/`httpcore` logging names the gateway URL and payloads (operator-controlled; INFO is clean; README note due in slice 18).
 
 ## Next action
-step 3: implement slice 15 browser-chat-ui (`assistant.js`/`assistant.css` against the slice-14 DOM contract, `tests/dom/`, `scripts/test.sh` stage 4 Playwright)
+step 3: implement slice 16 browser-reset-sanitize-legacy (reset confirm/cancel in `assistant.js`, malicious real-renderer payloads, RequireJS-first smoke with no console errors, transcript height/scroll, screenshot `artifacts/ai-assistant.png`; extend `tests/dom/`)

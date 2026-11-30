@@ -1,0 +1,627 @@
+# Slice 15 browser-chat-ui — RED (2026-11-30T17:29:38Z, HEAD 04bc4f2 + uncommitted tests)
+# Command: scripts/test.sh (stage 4 = DOM suite, mcr.microsoft.com/playwright/python:v1.58.0-noble); assistant.js is still the comment-only slice-14 file
+# python stage: ============================= 346 passed in 17.46s =============================
+
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0
+django: version: 5.2.19, settings: tests.settings (from ini)
+rootdir: /workspace
+configfile: pyproject.toml
+plugins: base-url-2.1.0, anyio-4.16.0, django-4.14.0, playwright-0.7.2
+collected 20 items
+
+tests/dom/test_chat_ui.py FFFFFFFFFFFFFFFFFFFF                           [100%]
+
+=================================== FAILURES ===================================
+______________ test_empty_history_shows_the_empty_state[chromium] ______________
+
+assistant = <tests.dom.conftest.AssistantPage object at 0x7f935f074cb0>
+
+    def test_empty_history_shows_the_empty_state(assistant):
+        assistant.open()
+    
+>       expect(assistant.transcript).to_have_text(EMPTY_STATE)
+E       AssertionError: Locator expected to have text 'No messages yet. Ask your first question below.'
+E       Actual value:  
+E       Call log:
+E         - Expect "to_have_text" with timeout 5000ms
+E         - waiting for locator(".openedx-ai-assistant__messages")
+E           9 × locator resolved to <div role="log" tabindex="0" aria-live="polite" aria-label="Conversation" class="openedx-ai-assistant__messages"></div>
+E             - unexpected value ""
+
+tests/dom/test_chat_ui.py:41: AssertionError
+_____ test_history_is_rendered_in_order_with_assistant_markdown[chromium] ______
+
+assistant = <tests.dom.conftest.AssistantPage object at 0x7f935f115880>
+
+    def test_history_is_rendered_in_order_with_assistant_markdown(assistant):
+        assistant.lms.history_reply = (
+            200,
+            {
+                "messages": [
+                    user_message("What is **2+2**?"),
+                    assistant_message("It is **4**."),
+                    user_message("And 3+3?"),
+                    assistant_message("- six\n- 6"),
+                ]
+            },
+        )
+    
+        assistant.open()
+    
+>       expect(assistant.bubbles).to_have_text(["What is **2+2**?", "It is 4.", "And 3+3?", "six 6"])
+E       AssertionError: Locator expected to have text '['What is **2+2**?', 'It is 4.', 'And 3+3?', 'six 6']'
+E       Actual value: [] 
+E       Call log:
+E         - Expect "to_have_text" with timeout 5000ms
+E         - waiting for locator(".openedx-ai-assistant__message--user, .openedx-ai-assistant__message--assistant")
+E           9 × locator resolved to 0 elements
+
+tests/dom/test_chat_ui.py:62: AssertionError
+____________ test_history_error_shows_the_server_message[chromium] _____________
+
+assistant = <tests.dom.conftest.AssistantPage object at 0x7f935ef9d550>
+
+    def test_history_error_shows_the_server_message(assistant):
+        assistant.lms.history_reply = error_reply("misconfigured")
+    
+        assistant.open()
+    
+>       expect(assistant.error).to_have_text(
+            "The AI Assistant is unavailable because of a course configuration problem. "
+            "Please contact the course team."
+        )
+E       AssertionError: Locator expected to have text 'The AI Assistant is unavailable because of a course configuration problem. Please contact the course team.'
+E       Actual value:  
+E       Call log:
+E         - Expect "to_have_text" with timeout 5000ms
+E         - waiting for locator(".openedx-ai-assistant__error[role=alert]")
+E           9 × locator resolved to <p role="alert" class="openedx-ai-assistant__error"></p>
+E             - unexpected value ""
+
+tests/dom/test_chat_ui.py:78: AssertionError
+_________ test_history_network_failure_shows_a_generic_error[chromium] _________
+
+assistant = <tests.dom.conftest.AssistantPage object at 0x7f935f4bb560>
+
+    def test_history_network_failure_shows_a_generic_error(assistant):
+        assistant.lms.history_reply = "abort"
+    
+        assistant.open()
+    
+>       expect(assistant.error).to_have_text(HISTORY_ERROR)
+E       AssertionError: Locator expected to have text 'Could not load the conversation history. Please reload the page.'
+E       Actual value:  
+E       Call log:
+E         - Expect "to_have_text" with timeout 5000ms
+E         - waiting for locator(".openedx-ai-assistant__error[role=alert]")
+E           9 × locator resolved to <p role="alert" class="openedx-ai-assistant__error"></p>
+E             - unexpected value ""
+
+tests/dom/test_chat_ui.py:89: AssertionError
+____ test_ask_posts_the_question_and_appends_question_and_answer[chromium] _____
+
+assistant = <tests.dom.conftest.AssistantPage object at 0x7f935f12e750>
+
+    def test_ask_posts_the_question_and_appends_question_and_answer(assistant):
+        assistant.lms.ask_replies.append(
+            answer_reply("What is a vector?", "A **vector** has magnitude and direction.")
+        )
+        assistant.open()
+>       expect(assistant.transcript).to_have_text(EMPTY_STATE)
+E       AssertionError: Locator expected to have text 'No messages yet. Ask your first question below.'
+E       Actual value:  
+E       Call log:
+E         - Expect "to_have_text" with timeout 5000ms
+E         - waiting for locator(".openedx-ai-assistant__messages")
+E           9 × locator resolved to <div role="log" tabindex="0" aria-live="polite" aria-label="Conversation" class="openedx-ai-assistant__messages"></div>
+E             - unexpected value ""
+
+tests/dom/test_chat_ui.py:100: AssertionError
+_________ test_answers_are_appended_after_the_loaded_history[chromium] _________
+
+assistant = <tests.dom.conftest.AssistantPage object at 0x7f935ef9d100>
+
+    def test_answers_are_appended_after_the_loaded_history(assistant):
+        assistant.lms.history_reply = (200, {"messages": PREVIOUS_EXCHANGE})
+        assistant.lms.ask_replies.append(answer_reply("Follow-up?", "Follow-up answer"))
+        assistant.open()
+>       expect(assistant.bubbles).to_have_count(2)
+E       AssertionError: Locator expected to have count '2'
+E       Actual value: 0 
+E       Call log:
+E         - Expect "to_have_count" with timeout 5000ms
+E         - waiting for locator(".openedx-ai-assistant__message--user, .openedx-ai-assistant__message--assistant")
+E           9 × locator resolved to 0 elements
+E             - unexpected value "0"
+
+tests/dom/test_chat_ui.py:127: AssertionError
+_______ test_one_request_at_a_time_while_an_answer_is_pending[chromium] ________
+
+assistant = <tests.dom.conftest.AssistantPage object at 0x7f935f081190>
+
+    def test_one_request_at_a_time_while_an_answer_is_pending(assistant):
+        assistant.lms.ask_replies.append("hold")
+        assistant.open()
+>       expect(assistant.transcript).to_have_text(EMPTY_STATE)
+E       AssertionError: Locator expected to have text 'No messages yet. Ask your first question below.'
+E       Actual value:  
+E       Call log:
+E         - Expect "to_have_text" with timeout 5000ms
+E         - waiting for locator(".openedx-ai-assistant__messages")
+E           9 × locator resolved to <div role="log" tabindex="0" aria-live="polite" aria-label="Conversation" class="openedx-ai-assistant__messages"></div>
+E             - unexpected value ""
+
+tests/dom/test_chat_ui.py:140: AssertionError
+_ test_failed_ask_shows_the_error_and_restores_the_question[chromium-provider-timeout] _
+
+assistant = <tests.dom.conftest.AssistantPage object at 0x7f935ee97b30>
+reply = (504, {'error': {'code': 'provider_timeout', 'message': 'The AI service did not respond within 30 seconds. Please try again.'}})
+message = 'The AI service did not respond within 30 seconds. Please try again.'
+
+    @pytest.mark.parametrize(
+        "reply, message",
+        [
+            (error_reply("provider_timeout"), "The AI service did not respond within 30 seconds. Please try again."),
+            (
+                error_reply("provider_rate_limited"),
+                "The AI service is receiving too many requests right now. Please wait a moment and try again.",
+            ),
+            (
+                error_reply("content_flagged"),
+                "Your question may contain disallowed content. Please revise your question.",
+            ),
+            ((403, "<h1>Forbidden (403)</h1><p>CSRF verification failed.</p>"), GENERIC_ASK_ERROR),
+            ((500, {"unexpected": True}), GENERIC_ASK_ERROR),
+            ((200, {}), GENERIC_ASK_ERROR),
+            ("abort", GENERIC_ASK_ERROR),
+        ],
+        ids=["provider-timeout", "rate-limited", "flagged", "csrf-html", "500-json", "200-no-answer", "network"],
+    )
+    def test_failed_ask_shows_the_error_and_restores_the_question(assistant, reply, message):
+        assistant.lms.history_reply = (200, {"messages": PREVIOUS_EXCHANGE})
+        assistant.lms.ask_replies.append(reply)
+        assistant.open()
+>       expect(assistant.bubbles).to_have_count(2)
+E       AssertionError: Locator expected to have count '2'
+E       Actual value: 0 
+E       Call log:
+E         - Expect "to_have_count" with timeout 5000ms
+E         - waiting for locator(".openedx-ai-assistant__message--user, .openedx-ai-assistant__message--assistant")
+E           9 × locator resolved to 0 elements
+E             - unexpected value "0"
+
+tests/dom/test_chat_ui.py:188: AssertionError
+_ test_failed_ask_shows_the_error_and_restores_the_question[chromium-rate-limited] _
+
+assistant = <tests.dom.conftest.AssistantPage object at 0x7f935ef9f8f0>
+reply = (429, {'error': {'code': 'provider_rate_limited', 'message': 'The AI service is receiving too many requests right now. Please wait a moment and try again.'}})
+message = 'The AI service is receiving too many requests right now. Please wait a moment and try again.'
+
+    @pytest.mark.parametrize(
+        "reply, message",
+        [
+            (error_reply("provider_timeout"), "The AI service did not respond within 30 seconds. Please try again."),
+            (
+                error_reply("provider_rate_limited"),
+                "The AI service is receiving too many requests right now. Please wait a moment and try again.",
+            ),
+            (
+                error_reply("content_flagged"),
+                "Your question may contain disallowed content. Please revise your question.",
+            ),
+            ((403, "<h1>Forbidden (403)</h1><p>CSRF verification failed.</p>"), GENERIC_ASK_ERROR),
+            ((500, {"unexpected": True}), GENERIC_ASK_ERROR),
+            ((200, {}), GENERIC_ASK_ERROR),
+            ("abort", GENERIC_ASK_ERROR),
+        ],
+        ids=["provider-timeout", "rate-limited", "flagged", "csrf-html", "500-json", "200-no-answer", "network"],
+    )
+    def test_failed_ask_shows_the_error_and_restores_the_question(assistant, reply, message):
+        assistant.lms.history_reply = (200, {"messages": PREVIOUS_EXCHANGE})
+        assistant.lms.ask_replies.append(reply)
+        assistant.open()
+>       expect(assistant.bubbles).to_have_count(2)
+E       AssertionError: Locator expected to have count '2'
+E       Actual value: 0 
+E       Call log:
+E         - Expect "to_have_count" with timeout 5000ms
+E         - waiting for locator(".openedx-ai-assistant__message--user, .openedx-ai-assistant__message--assistant")
+E           9 × locator resolved to 0 elements
+E             - unexpected value "0"
+
+tests/dom/test_chat_ui.py:188: AssertionError
+_ test_failed_ask_shows_the_error_and_restores_the_question[chromium-flagged] __
+
+assistant = <tests.dom.conftest.AssistantPage object at 0x7f935f243c80>
+reply = (422, {'error': {'code': 'content_flagged', 'message': 'Your question may contain disallowed content. Please revise your question.'}})
+message = 'Your question may contain disallowed content. Please revise your question.'
+
+    @pytest.mark.parametrize(
+        "reply, message",
+        [
+            (error_reply("provider_timeout"), "The AI service did not respond within 30 seconds. Please try again."),
+            (
+                error_reply("provider_rate_limited"),
+                "The AI service is receiving too many requests right now. Please wait a moment and try again.",
+            ),
+            (
+                error_reply("content_flagged"),
+                "Your question may contain disallowed content. Please revise your question.",
+            ),
+            ((403, "<h1>Forbidden (403)</h1><p>CSRF verification failed.</p>"), GENERIC_ASK_ERROR),
+            ((500, {"unexpected": True}), GENERIC_ASK_ERROR),
+            ((200, {}), GENERIC_ASK_ERROR),
+            ("abort", GENERIC_ASK_ERROR),
+        ],
+        ids=["provider-timeout", "rate-limited", "flagged", "csrf-html", "500-json", "200-no-answer", "network"],
+    )
+    def test_failed_ask_shows_the_error_and_restores_the_question(assistant, reply, message):
+        assistant.lms.history_reply = (200, {"messages": PREVIOUS_EXCHANGE})
+        assistant.lms.ask_replies.append(reply)
+        assistant.open()
+>       expect(assistant.bubbles).to_have_count(2)
+E       AssertionError: Locator expected to have count '2'
+E       Actual value: 0 
+E       Call log:
+E         - Expect "to_have_count" with timeout 5000ms
+E         - waiting for locator(".openedx-ai-assistant__message--user, .openedx-ai-assistant__message--assistant")
+E           9 × locator resolved to 0 elements
+E             - unexpected value "0"
+
+tests/dom/test_chat_ui.py:188: AssertionError
+_ test_failed_ask_shows_the_error_and_restores_the_question[chromium-csrf-html] _
+
+assistant = <tests.dom.conftest.AssistantPage object at 0x7f935f12e810>
+reply = (403, '<h1>Forbidden (403)</h1><p>CSRF verification failed.</p>')
+message = 'Error sending question to server. Please try again.'
+
+    @pytest.mark.parametrize(
+        "reply, message",
+        [
+            (error_reply("provider_timeout"), "The AI service did not respond within 30 seconds. Please try again."),
+            (
+                error_reply("provider_rate_limited"),
+                "The AI service is receiving too many requests right now. Please wait a moment and try again.",
+            ),
+            (
+                error_reply("content_flagged"),
+                "Your question may contain disallowed content. Please revise your question.",
+            ),
+            ((403, "<h1>Forbidden (403)</h1><p>CSRF verification failed.</p>"), GENERIC_ASK_ERROR),
+            ((500, {"unexpected": True}), GENERIC_ASK_ERROR),
+            ((200, {}), GENERIC_ASK_ERROR),
+            ("abort", GENERIC_ASK_ERROR),
+        ],
+        ids=["provider-timeout", "rate-limited", "flagged", "csrf-html", "500-json", "200-no-answer", "network"],
+    )
+    def test_failed_ask_shows_the_error_and_restores_the_question(assistant, reply, message):
+        assistant.lms.history_reply = (200, {"messages": PREVIOUS_EXCHANGE})
+        assistant.lms.ask_replies.append(reply)
+        assistant.open()
+>       expect(assistant.bubbles).to_have_count(2)
+E       AssertionError: Locator expected to have count '2'
+E       Actual value: 0 
+E       Call log:
+E         - Expect "to_have_count" with timeout 5000ms
+E         - waiting for locator(".openedx-ai-assistant__message--user, .openedx-ai-assistant__message--assistant")
+E           9 × locator resolved to 0 elements
+E             - unexpected value "0"
+
+tests/dom/test_chat_ui.py:188: AssertionError
+_ test_failed_ask_shows_the_error_and_restores_the_question[chromium-500-json] _
+
+assistant = <tests.dom.conftest.AssistantPage object at 0x7f935ef5bc50>
+reply = (500, {'unexpected': True})
+message = 'Error sending question to server. Please try again.'
+
+    @pytest.mark.parametrize(
+        "reply, message",
+        [
+            (error_reply("provider_timeout"), "The AI service did not respond within 30 seconds. Please try again."),
+            (
+                error_reply("provider_rate_limited"),
+                "The AI service is receiving too many requests right now. Please wait a moment and try again.",
+            ),
+            (
+                error_reply("content_flagged"),
+                "Your question may contain disallowed content. Please revise your question.",
+            ),
+            ((403, "<h1>Forbidden (403)</h1><p>CSRF verification failed.</p>"), GENERIC_ASK_ERROR),
+            ((500, {"unexpected": True}), GENERIC_ASK_ERROR),
+            ((200, {}), GENERIC_ASK_ERROR),
+            ("abort", GENERIC_ASK_ERROR),
+        ],
+        ids=["provider-timeout", "rate-limited", "flagged", "csrf-html", "500-json", "200-no-answer", "network"],
+    )
+    def test_failed_ask_shows_the_error_and_restores_the_question(assistant, reply, message):
+        assistant.lms.history_reply = (200, {"messages": PREVIOUS_EXCHANGE})
+        assistant.lms.ask_replies.append(reply)
+        assistant.open()
+>       expect(assistant.bubbles).to_have_count(2)
+E       AssertionError: Locator expected to have count '2'
+E       Actual value: 0 
+E       Call log:
+E         - Expect "to_have_count" with timeout 5000ms
+E         - waiting for locator(".openedx-ai-assistant__message--user, .openedx-ai-assistant__message--assistant")
+E           9 × locator resolved to 0 elements
+E             - unexpected value "0"
+
+tests/dom/test_chat_ui.py:188: AssertionError
+_ test_failed_ask_shows_the_error_and_restores_the_question[chromium-200-no-answer] _
+
+assistant = <tests.dom.conftest.AssistantPage object at 0x7f935eefb410>
+reply = (200, {})
+message = 'Error sending question to server. Please try again.'
+
+    @pytest.mark.parametrize(
+        "reply, message",
+        [
+            (error_reply("provider_timeout"), "The AI service did not respond within 30 seconds. Please try again."),
+            (
+                error_reply("provider_rate_limited"),
+                "The AI service is receiving too many requests right now. Please wait a moment and try again.",
+            ),
+            (
+                error_reply("content_flagged"),
+                "Your question may contain disallowed content. Please revise your question.",
+            ),
+            ((403, "<h1>Forbidden (403)</h1><p>CSRF verification failed.</p>"), GENERIC_ASK_ERROR),
+            ((500, {"unexpected": True}), GENERIC_ASK_ERROR),
+            ((200, {}), GENERIC_ASK_ERROR),
+            ("abort", GENERIC_ASK_ERROR),
+        ],
+        ids=["provider-timeout", "rate-limited", "flagged", "csrf-html", "500-json", "200-no-answer", "network"],
+    )
+    def test_failed_ask_shows_the_error_and_restores_the_question(assistant, reply, message):
+        assistant.lms.history_reply = (200, {"messages": PREVIOUS_EXCHANGE})
+        assistant.lms.ask_replies.append(reply)
+        assistant.open()
+>       expect(assistant.bubbles).to_have_count(2)
+E       AssertionError: Locator expected to have count '2'
+E       Actual value: 0 
+E       Call log:
+E         - Expect "to_have_count" with timeout 5000ms
+E         - waiting for locator(".openedx-ai-assistant__message--user, .openedx-ai-assistant__message--assistant")
+E           9 × locator resolved to 0 elements
+E             - unexpected value "0"
+
+tests/dom/test_chat_ui.py:188: AssertionError
+_ test_failed_ask_shows_the_error_and_restores_the_question[chromium-network] __
+
+assistant = <tests.dom.conftest.AssistantPage object at 0x7f935ef342c0>
+reply = 'abort', message = 'Error sending question to server. Please try again.'
+
+    @pytest.mark.parametrize(
+        "reply, message",
+        [
+            (error_reply("provider_timeout"), "The AI service did not respond within 30 seconds. Please try again."),
+            (
+                error_reply("provider_rate_limited"),
+                "The AI service is receiving too many requests right now. Please wait a moment and try again.",
+            ),
+            (
+                error_reply("content_flagged"),
+                "Your question may contain disallowed content. Please revise your question.",
+            ),
+            ((403, "<h1>Forbidden (403)</h1><p>CSRF verification failed.</p>"), GENERIC_ASK_ERROR),
+            ((500, {"unexpected": True}), GENERIC_ASK_ERROR),
+            ((200, {}), GENERIC_ASK_ERROR),
+            ("abort", GENERIC_ASK_ERROR),
+        ],
+        ids=["provider-timeout", "rate-limited", "flagged", "csrf-html", "500-json", "200-no-answer", "network"],
+    )
+    def test_failed_ask_shows_the_error_and_restores_the_question(assistant, reply, message):
+        assistant.lms.history_reply = (200, {"messages": PREVIOUS_EXCHANGE})
+        assistant.lms.ask_replies.append(reply)
+        assistant.open()
+>       expect(assistant.bubbles).to_have_count(2)
+E       AssertionError: Locator expected to have count '2'
+E       Actual value: 0 
+E       Call log:
+E         - Expect "to_have_count" with timeout 5000ms
+E         - waiting for locator(".openedx-ai-assistant__message--user, .openedx-ai-assistant__message--assistant")
+E           9 × locator resolved to 0 elements
+E             - unexpected value "0"
+
+tests/dom/test_chat_ui.py:188: AssertionError
+_______ test_failed_first_question_brings_back_the_empty_state[chromium] _______
+
+assistant = <tests.dom.conftest.AssistantPage object at 0x7f935edd7c50>
+
+    def test_failed_first_question_brings_back_the_empty_state(assistant):
+        assistant.lms.ask_replies.append(error_reply("provider_unreachable"))
+        assistant.open()
+>       expect(assistant.transcript).to_have_text(EMPTY_STATE)
+E       AssertionError: Locator expected to have text 'No messages yet. Ask your first question below.'
+E       Actual value:  
+E       Call log:
+E         - Expect "to_have_text" with timeout 5000ms
+E         - waiting for locator(".openedx-ai-assistant__messages")
+E           9 × locator resolved to <div role="log" tabindex="0" aria-live="polite" aria-label="Conversation" class="openedx-ai-assistant__messages"></div>
+E             - unexpected value ""
+
+tests/dom/test_chat_ui.py:205: AssertionError
+___________ test_next_successful_question_clears_the_error[chromium] ___________
+
+assistant = <tests.dom.conftest.AssistantPage object at 0x7f935edbbcb0>
+
+    def test_next_successful_question_clears_the_error(assistant):
+        assistant.lms.ask_replies.extend(
+            [error_reply("provider_error"), answer_reply("Try again", "Second try worked")]
+        )
+        assistant.open()
+        assistant.question.fill("Try again")
+        assistant.send.click()
+>       expect(assistant.error).not_to_have_text("")
+E       AssertionError: Locator expected not to have text ''
+E       Actual value:  
+E       Call log:
+E         - Expect "to_have_text" with timeout 5000ms
+E         - waiting for locator(".openedx-ai-assistant__error[role=alert]")
+E           9 × locator resolved to <p role="alert" class="openedx-ai-assistant__error"></p>
+E             - unexpected value ""
+
+tests/dom/test_chat_ui.py:222: AssertionError
+_ test_request_times_out_after_75_seconds_and_restores_the_question[chromium] __
+
+assistant = <tests.dom.conftest.AssistantPage object at 0x7f935edd4470>
+
+    def test_request_times_out_after_75_seconds_and_restores_the_question(assistant):
+        assistant.page.clock.install()
+        assistant.lms.ask_replies.append("hold")
+        assistant.open()
+>       expect(assistant.transcript).to_have_text(EMPTY_STATE)
+E       AssertionError: Locator expected to have text 'No messages yet. Ask your first question below.'
+E       Actual value:  
+E       Call log:
+E         - Expect "to_have_text" with timeout 5000ms
+E         - waiting for locator(".openedx-ai-assistant__messages")
+E           9 × locator resolved to <div role="log" tabindex="0" aria-live="polite" aria-label="Conversation" class="openedx-ai-assistant__messages"></div>
+E             - unexpected value ""
+
+tests/dom/test_chat_ui.py:234: AssertionError
+_________ test_enter_sends_and_shift_enter_inserts_a_newline[chromium] _________
+
+assistant = <tests.dom.conftest.AssistantPage object at 0x7f935f14a870>
+
+    def test_enter_sends_and_shift_enter_inserts_a_newline(assistant):
+        assistant.lms.ask_replies.append(answer_reply("line one\nline two", "Two lines received."))
+        assistant.open()
+>       expect(assistant.transcript).to_have_text(EMPTY_STATE)
+E       AssertionError: Locator expected to have text 'No messages yet. Ask your first question below.'
+E       Actual value:  
+E       Call log:
+E         - Expect "to_have_text" with timeout 5000ms
+E         - waiting for locator(".openedx-ai-assistant__messages")
+E           9 × locator resolved to <div role="log" tabindex="0" aria-live="polite" aria-label="Conversation" class="openedx-ai-assistant__messages"></div>
+E             - unexpected value ""
+
+tests/dom/test_chat_ui.py:256: AssertionError
+__________________ test_blank_question_is_not_sent[chromium] ___________________
+
+assistant = <tests.dom.conftest.AssistantPage object at 0x7f935ee55970>
+
+    def test_blank_question_is_not_sent(assistant):
+        assistant.open()
+>       expect(assistant.transcript).to_have_text(EMPTY_STATE)
+E       AssertionError: Locator expected to have text 'No messages yet. Ask your first question below.'
+E       Actual value:  
+E       Call log:
+E         - Expect "to_have_text" with timeout 5000ms
+E         - waiting for locator(".openedx-ai-assistant__messages")
+E           9 × locator resolved to <div role="log" tabindex="0" aria-live="polite" aria-label="Conversation" class="openedx-ai-assistant__messages"></div>
+E             - unexpected value ""
+
+tests/dom/test_chat_ui.py:277: AssertionError
+__________________ test_user_html_is_shown_as_text[chromium] ___________________
+
+assistant = <tests.dom.conftest.AssistantPage object at 0x7f935ee94500>
+
+    def test_user_html_is_shown_as_text(assistant):
+        payload = '<img src="x" onerror="window.__xss = 1"><b>bold</b> &amp; <script>window.__xss = 2</script>'
+        assistant.lms.history_reply = (
+            200,
+            {"messages": [user_message(payload), assistant_message("Noted.")]},
+        )
+        assistant.lms.ask_replies.append(answer_reply(payload, "Noted again."))
+        assistant.open()
+>       expect(assistant.bubbles).to_have_count(2)
+E       AssertionError: Locator expected to have count '2'
+E       Actual value: 0 
+E       Call log:
+E         - Expect "to_have_count" with timeout 5000ms
+E         - waiting for locator(".openedx-ai-assistant__message--user, .openedx-ai-assistant__message--assistant")
+E           9 × locator resolved to 0 elements
+E             - unexpected value "0"
+
+tests/dom/test_chat_ui.py:300: AssertionError
+--------- generated xml file: /workspace/artifacts/test/dom-junit.xml ----------
+=========================== short test summary info ============================
+FAILED tests/dom/test_chat_ui.py::test_empty_history_shows_the_empty_state[chromium]
+FAILED tests/dom/test_chat_ui.py::test_history_is_rendered_in_order_with_assistant_markdown[chromium]
+FAILED tests/dom/test_chat_ui.py::test_history_error_shows_the_server_message[chromium]
+FAILED tests/dom/test_chat_ui.py::test_history_network_failure_shows_a_generic_error[chromium]
+FAILED tests/dom/test_chat_ui.py::test_ask_posts_the_question_and_appends_question_and_answer[chromium]
+FAILED tests/dom/test_chat_ui.py::test_answers_are_appended_after_the_loaded_history[chromium]
+FAILED tests/dom/test_chat_ui.py::test_one_request_at_a_time_while_an_answer_is_pending[chromium]
+FAILED tests/dom/test_chat_ui.py::test_failed_ask_shows_the_error_and_restores_the_question[chromium-provider-timeout]
+FAILED tests/dom/test_chat_ui.py::test_failed_ask_shows_the_error_and_restores_the_question[chromium-rate-limited]
+FAILED tests/dom/test_chat_ui.py::test_failed_ask_shows_the_error_and_restores_the_question[chromium-flagged]
+FAILED tests/dom/test_chat_ui.py::test_failed_ask_shows_the_error_and_restores_the_question[chromium-csrf-html]
+FAILED tests/dom/test_chat_ui.py::test_failed_ask_shows_the_error_and_restores_the_question[chromium-500-json]
+FAILED tests/dom/test_chat_ui.py::test_failed_ask_shows_the_error_and_restores_the_question[chromium-200-no-answer]
+FAILED tests/dom/test_chat_ui.py::test_failed_ask_shows_the_error_and_restores_the_question[chromium-network]
+FAILED tests/dom/test_chat_ui.py::test_failed_first_question_brings_back_the_empty_state[chromium]
+FAILED tests/dom/test_chat_ui.py::test_next_successful_question_clears_the_error[chromium]
+FAILED tests/dom/test_chat_ui.py::test_request_times_out_after_75_seconds_and_restores_the_question[chromium]
+FAILED tests/dom/test_chat_ui.py::test_enter_sends_and_shift_enter_inserts_a_newline[chromium]
+FAILED tests/dom/test_chat_ui.py::test_blank_question_is_not_sent[chromium]
+FAILED tests/dom/test_chat_ui.py::test_user_html_is_shown_as_text[chromium]
+======================== 20 failed in 103.66s (0:01:43) ========================
+
+# ---------------------------------------------------------------------------
+# MUTATION checks (assistant.js temporarily mutated, DOM stage only; restored afterwards)
+
+## mutation 1: user text inserted as HTML (bubble.textContent -> bubble.innerHTML)
+FAILED tests/dom/test_chat_ui.py::test_user_html_is_shown_as_text[chromium]
+1 failed, 19 passed in 6.10s
+## mutation 2: no one-request-at-a-time guard (if (busy) return removed)
+FAILED tests/dom/test_chat_ui.py::test_one_request_at_a_time_while_an_answer_is_pending[chromium]
+1 failed, 19 passed in 6.40s
+## mutation 3: question not restored after a failure (question.value = text removed)
+_ test_failed_ask_shows_the_error_and_restores_the_question[chromium-provider-timeout] _
+            ((403, "<h1>Forbidden (403)</h1><p>CSRF verification failed.</p>"), GENERIC_ASK_ERROR),
+    def test_failed_ask_shows_the_error_and_restores_the_question(assistant, reply, message):
+_ test_failed_ask_shows_the_error_and_restores_the_question[chromium-rate-limited] _
+            ((403, "<h1>Forbidden (403)</h1><p>CSRF verification failed.</p>"), GENERIC_ASK_ERROR),
+    def test_failed_ask_shows_the_error_and_restores_the_question(assistant, reply, message):
+_ test_failed_ask_shows_the_error_and_restores_the_question[chromium-flagged] __
+            ((403, "<h1>Forbidden (403)</h1><p>CSRF verification failed.</p>"), GENERIC_ASK_ERROR),
+    def test_failed_ask_shows_the_error_and_restores_the_question(assistant, reply, message):
+_ test_failed_ask_shows_the_error_and_restores_the_question[chromium-csrf-html] _
+reply = (403, '<h1>Forbidden (403)</h1><p>CSRF verification failed.</p>')
+            ((403, "<h1>Forbidden (403)</h1><p>CSRF verification failed.</p>"), GENERIC_ASK_ERROR),
+    def test_failed_ask_shows_the_error_and_restores_the_question(assistant, reply, message):
+_ test_failed_ask_shows_the_error_and_restores_the_question[chromium-500-json] _
+            ((403, "<h1>Forbidden (403)</h1><p>CSRF verification failed.</p>"), GENERIC_ASK_ERROR),
+    def test_failed_ask_shows_the_error_and_restores_the_question(assistant, reply, message):
+_ test_failed_ask_shows_the_error_and_restores_the_question[chromium-200-no-answer] _
+            ((403, "<h1>Forbidden (403)</h1><p>CSRF verification failed.</p>"), GENERIC_ASK_ERROR),
+    def test_failed_ask_shows_the_error_and_restores_the_question(assistant, reply, message):
+_ test_failed_ask_shows_the_error_and_restores_the_question[chromium-network] __
+            ((403, "<h1>Forbidden (403)</h1><p>CSRF verification failed.</p>"), GENERIC_ASK_ERROR),
+    def test_failed_ask_shows_the_error_and_restores_the_question(assistant, reply, message):
+_______ test_failed_first_question_brings_back_the_empty_state[chromium] _______
+    def test_failed_first_question_brings_back_the_empty_state(assistant):
+FAILED tests/dom/test_chat_ui.py::test_failed_ask_shows_the_error_and_restores_the_question[chromium-provider-timeout]
+FAILED tests/dom/test_chat_ui.py::test_failed_ask_shows_the_error_and_restores_the_question[chromium-rate-limited]
+FAILED tests/dom/test_chat_ui.py::test_failed_ask_shows_the_error_and_restores_the_question[chromium-flagged]
+FAILED tests/dom/test_chat_ui.py::test_failed_ask_shows_the_error_and_restores_the_question[chromium-csrf-html]
+FAILED tests/dom/test_chat_ui.py::test_failed_ask_shows_the_error_and_restores_the_question[chromium-500-json]
+FAILED tests/dom/test_chat_ui.py::test_failed_ask_shows_the_error_and_restores_the_question[chromium-200-no-answer]
+FAILED tests/dom/test_chat_ui.py::test_failed_ask_shows_the_error_and_restores_the_question[chromium-network]
+FAILED tests/dom/test_chat_ui.py::test_failed_first_question_brings_back_the_empty_state[chromium]
+FAILED tests/dom/test_chat_ui.py::test_next_successful_question_clears_the_error[chromium]
+FAILED tests/dom/test_chat_ui.py::test_request_times_out_after_75_seconds_and_restores_the_question[chromium]
+10 failed, 10 passed in 81.48s (0:01:21)
+## mutation 4: Shift+Enter also sends (shiftKey check removed)
+FAILED tests/dom/test_chat_ui.py::test_enter_sends_and_shift_enter_inserts_a_newline[chromium]
+1 failed, 19 passed in 11.25s
+
+# ---------------------------------------------------------------------------
+# GREEN (2026-11-30T17:34:51Z): scripts/test.sh exit 0
+# python stage: ============================= 346 passed in 17.05s =============================
+
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0
+django: version: 5.2.19, settings: tests.settings (from ini)
+rootdir: /workspace
+configfile: pyproject.toml
+plugins: base-url-2.1.0, anyio-4.16.0, django-4.14.0, playwright-0.7.2
+collected 20 items
+
+tests/dom/test_chat_ui.py ....................                           [100%]
+
+--------- generated xml file: /workspace/artifacts/test/dom-junit.xml ----------
+============================== 20 passed in 6.31s ==============================
