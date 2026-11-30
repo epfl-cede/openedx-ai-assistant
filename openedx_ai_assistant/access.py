@@ -1,0 +1,32 @@
+"""The one authorization rule for the AI Assistant (tab, fragment and endpoints).
+
+A user may use the assistant of a course when the platform's ``EnrolledTab``
+rule admits them (authenticated, and enrolled or course staff) and the course's
+``ai_assistant`` settings are valid. Membership is checked first, so
+non-members never learn the configuration state.
+"""
+
+from openedx_ai_assistant import lms
+from openedx_ai_assistant.configuration import (
+    INCOMPLETE,
+    ConfigurationError,
+    parse_assistant_settings,
+)
+from openedx_ai_assistant.errors import AssistantError
+
+
+def assistant_config_for(user, course):
+    """The course's ``AssistantConfig`` for ``user``, or raise ``AssistantError``.
+
+    Codes: ``authentication_required``, ``forbidden``, ``not_configured``
+    (incomplete settings), ``misconfigured`` (malformed settings).
+    """
+    if user is None or not user.is_authenticated:
+        raise AssistantError("authentication_required")
+    if not lms.EnrolledTab.is_enabled(course, user=user):
+        raise AssistantError("forbidden")
+    try:
+        return parse_assistant_settings(course.other_course_settings)
+    except ConfigurationError as error:
+        code = "not_configured" if error.kind == INCOMPLETE else "misconfigured"
+        raise AssistantError(code) from error

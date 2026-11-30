@@ -278,6 +278,12 @@ Slice 4 implementation notes (recorded decisions):
 - Fake test helpers: `reset`, `add_course`, `enroll`, `make_staff`, `set_about_html`, `FakeCourse(id, display_name, other_course_settings)`; overview attributes (`children`, dates, visibility flags, `FakeBlock`) are added by slice 11 when used. `tests/conftest.py` installs the fake into `sys.modules` and resets it around every test.
 - Unwrapped platform contracts checked here: `_get_dynamic_tabs` (`tab_type({})`, `tab.is_enabled(course, user=user)`), `course_tab_view` route, `CourseTabView.render_to_fragment` / `handle_exceptions` (bare re-raise of `Http404`), `CourseFields.other_course_settings = Dict(...)`, `DEFAULT_START_DATE` source text (slice 11 compares its package constant), `ProjectType.LMS` == the `plugin_app` URL-config key, `ATOMIC_REQUESTS` parity with `tests/settings.py`.
 
+Slice 5 implementation notes (recorded decisions):
+- `tabs.AiAssistantTab` sets `type`, `title` (`gettext_noop`), `priority=45`, `is_dynamic=True`, `is_default=False`, `view_name=None`; `fragment_view_name` is **not** set yet — slice 14 adds it together with `fragments.py` (no dangling import path in between).
+- `errors.ERRORS` holds only the codes raised so far (`authentication_required`, `forbidden`, `not_configured`, `misconfigured`); each later slice adds its rows from the section 6 table. `AssistantError(code)` raises `KeyError` for an unknown code.
+- `access.assistant_config_for(user, course)`: `user=None` counts as unauthenticated; `ConfigurationError` is chained (`from error`) — it carries only the key name. `access.authorize` (adds `not_found`, course lookup) lands with its first caller in slice 6.
+- `tests/test_tab.py` loads the tab class through the `openedx.course_tab` entry point (as the LMS does) and checks the link with a `course_tab_view` reverse stand-in mirroring `lms/urls.py:735-743`; a mutation check (membership removed / configuration ignored) is recorded in `artifacts/tdd/tab-enablement.log`.
+
 Acceptance for every slice: its new tests fail first for the stated reason, then pass; full `scripts/test.sh` stages added so far are green; no edits outside this repo.
 
 ## 11. Non-goals
