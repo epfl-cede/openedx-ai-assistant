@@ -58,7 +58,6 @@ def to_provider_error(exc):
     return ProviderError()
 
 
-
 class AssistantProvider:
     """Real OpenAI gateway adapter owned by ``conversations`` only."""
 
