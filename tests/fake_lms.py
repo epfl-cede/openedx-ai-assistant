@@ -11,6 +11,7 @@ Platform code copied from edx-platform (AGPL-3.0) at the recorded baseline:
 """
 
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 
 from django.utils.module_loading import import_string
 
@@ -24,15 +25,42 @@ _course_staff = set()
 
 # --- test helpers ---------------------------------------------------------------
 
+# xmodule/course_metadata_utils.py DEFAULT_START_DATE: the default of CourseFields.start.
+DEFAULT_START_DATE = datetime(2030, 1, 1, tzinfo=timezone.utc)
+
+
+@dataclass
+class FakeBlock:
+    """A chapter, subsection or unit: the block fields the plugin reads (baseline names)."""
+
+    display_name: str
+    children: list = field(default_factory=list)
+    # xmodule/modulestore/inheritance.py InheritanceMixin fields.
+    visible_to_staff_only: bool = False
+    hide_from_toc: bool = False
+
+    def get_children(self):
+        return list(self.children)
+
+
 @dataclass
 class FakeCourse:
-    """The course block attributes the plugin reads."""
+    """The course block attributes the plugin reads (xmodule/course_block.py CourseFields names)."""
 
     id: object
     display_name: str = "Demo Course"
     other_course_settings: dict = field(default_factory=dict)
-    # xmodule/course_block.py CourseFields.course_visibility ("private" | "public_outline" | "public").
+    # CourseFields.course_visibility ("private" | "public_outline" | "public").
     course_visibility: str = "private"
+    start: datetime = DEFAULT_START_DATE
+    end: datetime = None
+    enrollment_start: datetime = None
+    enrollment_end: datetime = None
+    self_paced: bool = False
+    children: list = field(default_factory=list)
+
+    def get_children(self):
+        return list(self.children)
 
 
 def reset():

@@ -24,6 +24,8 @@ COMPLETE_SETTINGS = {
         "model_name": "provider-model-id",
         "api_key": "sk-course-secret-value",
         "context_text": CONTEXT_TEXT,
+        # Course overview context is covered by tests/test_course_overview_context.py.
+        "include_course_overview": False,
     }
 }
 

@@ -37,6 +37,7 @@ BASELINE_FILES=(
     lms/djangoapps/courseware/views/views.py
     xmodule/course_block.py
     xmodule/course_metadata_utils.py
+    xmodule/modulestore/inheritance.py
     openedx/core/djangoapps/plugins/constants.py
     openedx/envs/common.py
 )

@@ -23,6 +23,16 @@ def _reset_fake_lms():
     fake_lms.reset()
 
 
+@pytest.fixture(autouse=True)
+def _clear_django_cache():
+    """Cached course overviews (keyed by course) must not leak between tests."""
+    from django.core.cache import cache
+
+    cache.clear()
+    yield
+    cache.clear()
+
+
 @pytest.fixture
 def gateway(monkeypatch):
     """The AI gateway seen by ``providers``: the real SDK over a recorded mock transport."""

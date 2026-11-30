@@ -10,7 +10,7 @@ from dataclasses import dataclass
 
 from django.db import transaction
 
-from openedx_ai_assistant import providers
+from openedx_ai_assistant import course_overview, providers
 from openedx_ai_assistant.errors import AssistantError
 from openedx_ai_assistant.models import Conversation, Message
 
@@ -20,6 +20,7 @@ STORED_HISTORY_LIMIT = 50
 PAYLOAD_HISTORY_LIMIT = 20
 STORED_MESSAGE_MAX_LENGTH = 16000
 QUESTION_MAX_LENGTH = 4000
+COURSE_OVERVIEW_INTRO = "\n\nGeneral information about this course:\n"
 
 
 @dataclass(frozen=True)
@@ -42,8 +43,9 @@ def ask(user, course_key, config, question):
     Returns the stored ``(question, answer)`` ``ChatMessage`` pair. Raises
     ``AssistantError`` (``question_blank``, ``question_too_long``) before
     anything is stored or sent, and ``content_flagged`` / ``provider_*`` from
-    the gateway with nothing stored. The gateway sees the course's system prompt,
-    the last 20 stored messages and the question — never browser-supplied
+    the gateway with nothing stored. The gateway sees the course's system prompt
+    (``context_text`` plus, if enabled, the public course overview), the last 20
+    stored messages and the question — never browser-supplied
     history. The answer is stored (and returned) as its first 16000 characters;
     only the newest 50 messages of the conversation are kept.
     """
@@ -56,7 +58,7 @@ def ask(user, course_key, config, question):
     conversation, _ = Conversation.objects.get_or_create(user=user, course_key=course_key)
     recent = reversed(conversation.messages.order_by("-id")[:PAYLOAD_HISTORY_LIMIT])
     prompt = (
-        [{"role": "system", "content": config.context_text}]
+        [{"role": "system", "content": _system_prompt(course_key, config)}]
         + [{"role": message.role, "content": message.content} for message in recent]
         + [{"role": Message.USER, "content": question}]
     )
@@ -73,6 +75,15 @@ def ask(user, course_key, config, question):
         Message.objects.create(conversation=conversation, role=Message.ASSISTANT, content=answer)
         _drop_messages_beyond_limit(conversation)
     return ChatMessage(Message.USER, question), ChatMessage(Message.ASSISTANT, answer)
+
+
+def _system_prompt(course_key, config):
+    """The course's ``context_text``, then its public overview when enabled and available."""
+    if config.include_course_overview:
+        overview = course_overview.course_overview(course_key)
+        if overview:
+            return config.context_text + COURSE_OVERVIEW_INTRO + overview
+    return config.context_text
 
 
 def _drop_messages_beyond_limit(conversation):

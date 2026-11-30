@@ -1,0 +1,101 @@
+== RED: slice 11 course-overview-context (2026-11-30T16:57:06Z)
+$ scripts/test.sh tests/test_course_overview_context.py tests/test_lms_signatures.py tests/test_http_ask.py -q
+        chapter_names = [f"Chapter {number:02d} " + "x" * 100 for number in range(1, 31)]
+        add_course(display_name="Physics", children=[FakeBlock(name) for name in chapter_names])
+        uncapped = "Course: Physics (EPFL Bio101, run 2025_T1)\nCourse structure:\n" + "\n".join(
+            f"- {name}" for name in chapter_names
+        )
+        assert len(uncapped) > 2500
+>       overview = overview_in(system_message(learner_client, gateway, learner))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_course_overview_context.py:274: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+system = 'You tutor the Biology course.'
+    def overview_in(system):
+>       assert system.startswith(CONTEXT_TEXT + OVERVIEW_INTRO), system
+E       AssertionError: You tutor the Biology course.
+E       assert False
+E        +  where False = <built-in method startswith of str object at 0x7fb4761dc6c0>(('You tutor the Biology course.' + '\n\nGeneral information about this course:\n'))
+E        +    where <built-in method startswith of str object at 0x7fb4761dc6c0> = 'You tutor the Biology course.'.startswith
+tests/test_course_overview_context.py:78: AssertionError
+______________________ test_overview_is_cached_per_course ______________________
+learner_client = <django.test.client.Client object at 0x7fb4761c0210>
+learner = <User: learner>
+gateway = <tests.fake_gateway.FakeGateway object at 0x7fb476279ad0>
+    def test_overview_is_cached_per_course(learner_client, learner, gateway):
+        biology = biology_course()
+        add_course("course-v1:EPFL+Phys101+2025_T1", display_name="Physics")
+        first = system_message(learner_client, gateway, learner)
+        biology.display_name = "Renamed in Studio"
+        again = system_message(learner_client, gateway, learner)
+        physics = system_message(learner_client, gateway, learner, "course-v1:EPFL+Phys101+2025_T1")
+        assert again == first
+>       assert overview_in(physics) == "Course: Physics (EPFL Phys101, run 2025_T1)"
+               ^^^^^^^^^^^^^^^^^^^^
+tests/test_course_overview_context.py:293: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+system = 'You tutor the Biology course.'
+    def overview_in(system):
+>       assert system.startswith(CONTEXT_TEXT + OVERVIEW_INTRO), system
+E       AssertionError: You tutor the Biology course.
+E       assert False
+E        +  where False = <built-in method startswith of str object at 0x7fb476210080>(('You tutor the Biology course.' + '\n\nGeneral information about this course:\n'))
+E        +    where <built-in method startswith of str object at 0x7fb476210080> = 'You tutor the Biology course.'.startswith
+tests/test_course_overview_context.py:78: AssertionError
+______________ test_default_start_date_sentinel_is_2030_01_01_utc ______________
+    def test_default_start_date_sentinel_is_2030_01_01_utc():
+>       from openedx_ai_assistant import course_overview
+E       ImportError: cannot import name 'course_overview' from 'openedx_ai_assistant' (/workspace/openedx_ai_assistant/__init__.py)
+tests/test_lms_signatures.py:390: ImportError
+=========================== short test summary info ============================
+FAILED tests/test_course_overview_context.py::test_system_message_carries_heading_dates_about_items_and_public_structure
+FAILED tests/test_course_overview_context.py::test_default_start_sentinel_is_never_presented_as_a_date
+FAILED tests/test_course_overview_context.py::test_course_without_dates_about_items_or_structure_has_only_the_heading
+FAILED tests/test_course_overview_context.py::test_structure_lists_at_most_30_chapters
+FAILED tests/test_course_overview_context.py::test_chapter_lists_at_most_12_subsections
+FAILED tests/test_course_overview_context.py::test_staff_only_subsections_do_not_count_towards_the_cap
+FAILED tests/test_course_overview_context.py::test_about_items_are_capped_at_500_characters
+FAILED tests/test_course_overview_context.py::test_course_name_is_capped_at_200_and_block_names_at_120_characters
+FAILED tests/test_course_overview_context.py::test_overview_is_capped_at_2500_characters
+FAILED tests/test_course_overview_context.py::test_overview_is_cached_per_course
+FAILED tests/test_lms_signatures.py::test_default_start_date_sentinel_is_2030_01_01_utc
+11 failed, 60 passed in 1.50s
+
+== MUTATION (staff-only/hidden filter removed + default-start sentinel check removed; reverted after)
+$ scripts/test.sh tests/test_course_overview_context.py -q
+FAILED tests/test_course_overview_context.py::test_system_message_carries_heading_dates_about_items_and_public_structure
+FAILED tests/test_course_overview_context.py::test_staff_only_and_hidden_blocks_and_unit_content_stay_out_of_the_prompt
+FAILED tests/test_course_overview_context.py::test_default_start_sentinel_is_never_presented_as_a_date
+FAILED tests/test_course_overview_context.py::test_course_without_dates_about_items_or_structure_has_only_the_heading
+FAILED tests/test_course_overview_context.py::test_staff_only_subsections_do_not_count_towards_the_cap
+FAILED tests/test_course_overview_context.py::test_about_items_are_capped_at_500_characters
+FAILED tests/test_course_overview_context.py::test_course_name_is_capped_at_200_and_block_names_at_120_characters
+FAILED tests/test_course_overview_context.py::test_overview_is_capped_at_2500_characters
+FAILED tests/test_course_overview_context.py::test_overview_is_cached_per_course
+9 failed, 5 passed in 0.92s
+
+== GREEN (2026-11-30T17:00:23Z)
+$ scripts/test.sh tests/test_course_overview_context.py tests/test_lms_signatures.py -v  (slice tests)
+tests/test_course_overview_context.py::test_system_message_carries_heading_dates_about_items_and_public_structure PASSED [  2%]
+tests/test_course_overview_context.py::test_staff_only_and_hidden_blocks_and_unit_content_stay_out_of_the_prompt PASSED [  5%]
+tests/test_course_overview_context.py::test_default_start_sentinel_is_never_presented_as_a_date PASSED [  7%]
+tests/test_course_overview_context.py::test_course_without_dates_about_items_or_structure_has_only_the_heading PASSED [ 10%]
+tests/test_course_overview_context.py::test_overview_is_omitted_when_include_course_overview_is_false PASSED [ 13%]
+tests/test_course_overview_context.py::test_prompt_never_contains_credentials_gateway_url_or_settings PASSED [ 15%]
+tests/test_course_overview_context.py::test_unavailable_course_structure_leaves_only_the_context_text PASSED [ 18%]
+tests/test_course_overview_context.py::test_structure_lists_at_most_30_chapters PASSED [ 21%]
+tests/test_course_overview_context.py::test_chapter_lists_at_most_12_subsections PASSED [ 23%]
+tests/test_course_overview_context.py::test_staff_only_subsections_do_not_count_towards_the_cap PASSED [ 26%]
+tests/test_course_overview_context.py::test_about_items_are_capped_at_500_characters PASSED [ 28%]
+tests/test_course_overview_context.py::test_course_name_is_capped_at_200_and_block_names_at_120_characters PASSED [ 31%]
+tests/test_course_overview_context.py::test_overview_is_capped_at_2500_characters PASSED [ 34%]
+tests/test_course_overview_context.py::test_overview_is_cached_per_course PASSED [ 36%]
+tests/test_lms_signatures.py::test_default_start_date_sentinel_is_2030_01_01_utc PASSED [ 89%]
+tests/test_lms_signatures.py::test_fake_block_fields_read_by_the_overview_are_baseline_fields[xmodule/course_block.py-CourseFields] PASSED [ 92%]
+tests/test_lms_signatures.py::test_fake_block_fields_read_by_the_overview_are_baseline_fields[xmodule/modulestore/inheritance.py-InheritanceMixin] PASSED [ 94%]
+============================== 38 passed in 1.07s ==============================
+
+$ scripts/test.sh -q  (full suite)
+........................................................................ [ 86%]
+...................................                                      [100%]
+251 passed in 15.29s

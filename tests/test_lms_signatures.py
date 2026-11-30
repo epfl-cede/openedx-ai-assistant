@@ -21,6 +21,7 @@ import copy
 import inspect
 import os
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
@@ -135,6 +136,14 @@ def _dict_value(dict_node, key):
     keys = [ast.literal_eval(k) if k is not None else None for k in dict_node.keys]
     assert key in keys, f"{key!r} not in {keys}"
     return dict_node.values[keys.index(key)]
+
+
+def _keyword(call, name):
+    """Value node of keyword argument ``name`` in a parsed call."""
+    assert isinstance(call, ast.Call), f"expected a call, got {ast.unparse(call)[:80]}"
+    values = [k.value for k in call.keywords if k.arg == name]
+    assert len(values) == 1, f"{ast.unparse(call)[:80]} has no single {name}= keyword"
+    return values[0]
 
 
 def _default(node):
@@ -378,9 +387,39 @@ def test_other_course_settings_is_a_dict_course_field():
 
 
 def test_default_start_date_sentinel_is_2030_01_01_utc():
+    from openedx_ai_assistant import course_overview
+
     sentinel = _find(_baseline_tree("xmodule/course_metadata_utils.py"), "DEFAULT_START_DATE")
+    course_start = _find(_baseline_tree("xmodule/course_block.py"), "CourseFields.start").value
 
     assert ast.unparse(sentinel.value) == "datetime(2030, 1, 1, tzinfo=utc)"
+    baseline_value = eval(ast.unparse(sentinel.value), {"datetime": datetime, "utc": timezone.utc})
+    assert course_overview.DEFAULT_START_DATE == baseline_value
+    assert ast.unparse(_keyword(course_start, "default")) == "DEFAULT_START_DATE"
+    assert fake_lms.DEFAULT_START_DATE == baseline_value
+    assert fake_lms.FakeCourse(id=None).start == baseline_value
+
+
+# The block fields course_overview reads, by the baseline class that defines them.
+OVERVIEW_BLOCK_FIELDS = {
+    ("xmodule/course_block.py", "CourseFields"): [
+        "display_name", "start", "end", "enrollment_start", "enrollment_end", "self_paced",
+    ],
+    ("xmodule/modulestore/inheritance.py", "InheritanceMixin"): ["visible_to_staff_only", "hide_from_toc"],
+}
+
+
+@pytest.mark.parametrize("path, class_name", sorted(OVERVIEW_BLOCK_FIELDS))
+def test_fake_block_fields_read_by_the_overview_are_baseline_fields(path, class_name):
+    baseline_class = _find(_baseline_tree(path), class_name)
+    fake_fields = {
+        "CourseFields": set(fake_lms.FakeCourse.__dataclass_fields__),
+        "InheritanceMixin": set(fake_lms.FakeBlock.__dataclass_fields__),
+    }[class_name]
+
+    for name in OVERVIEW_BLOCK_FIELDS[(path, class_name)]:
+        _find(baseline_class, name)
+        assert name in fake_fields, f"fake lacks baseline field {class_name}.{name}"
 
 
 def test_plugin_url_config_uses_the_lms_project_type():
