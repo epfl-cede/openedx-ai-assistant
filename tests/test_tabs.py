@@ -41,6 +41,12 @@ class Fragment:
         self.css_urls = []
         self.javascript_urls = []
 
+    def add_css_url(self, url):
+        self.css_urls.append(url)
+
+    def add_javascript_url(self, url):
+        self.javascript_urls.append(url)
+
 
 @pytest.fixture
 def course():
@@ -259,6 +265,11 @@ def test_fragment_exposes_only_same_course_http_endpoint_urls(
     expected_prefix = f"/courses/{COURSE_KEY}/ai-assistant/"
     for action in ("history", "ask", "reset"):
         assert f'data-{action}-url="{expected_prefix}{action}/"' in fragment.content
+    assert fragment.css_urls == ["/static/openedx_ai_assistant/assistant.css"]
+    assert fragment.javascript_urls == [
+        "/static/openedx_ai_assistant/vendor/markdown.js",
+        "/static/openedx_ai_assistant/assistant.js",
+    ]
 
 
 def test_fragment_reauthorizes_and_refuses_disabled_configuration(

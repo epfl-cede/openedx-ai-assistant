@@ -1,0 +1,236 @@
+"""Chromium tests of the real shipped assistant template and static assets."""
+
+import json
+from pathlib import Path
+import time
+
+from django.template.loader import render_to_string
+import pytest
+from playwright.sync_api import expect, sync_playwright
+
+
+ROOT = Path(__file__).resolve().parents[2]
+STATIC = ROOT / "openedx_ai_assistant" / "static"
+HISTORY_URL = "/courses/course-v1:Example+Course+2026/ai-assistant/history/"
+ASK_URL = "/courses/course-v1:Example+Course+2026/ai-assistant/ask/"
+RESET_URL = "/courses/course-v1:Example+Course+2026/ai-assistant/reset/"
+
+
+def document(requirejs=False):
+    fragment = render_to_string(
+        "openedx_ai_assistant/assistant.html",
+        {
+            "course_name": "Responsible Computing",
+            "course_org": "Example University",
+            "history_url": HISTORY_URL,
+            "ask_url": ASK_URL,
+            "reset_url": RESET_URL,
+        },
+    )
+    legacy = (
+        '<script>window.define=function(){};window.define.amd={};'
+        'window.requirejs=function(){};window.require=window.requirejs;</script>'
+        if requirejs else ""
+    )
+    return f"""<!doctype html><html><head><meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      <title>AI Assistant</title>
+      <link rel="stylesheet" href="/static/openedx_ai_assistant/assistant.css">
+      {legacy}</head><body>{fragment}
+      <script src="/static/openedx_ai_assistant/vendor/markdown.js"></script>
+      <script src="/static/openedx_ai_assistant/assistant.js"></script>
+      </body></html>"""
+
+
+@pytest.fixture(scope="module")
+def browser():
+    with sync_playwright() as playwright:
+        instance = playwright.chromium.launch()
+        yield instance
+        instance.close()
+
+
+@pytest.fixture
+def page(browser):
+    page = browser.new_page(viewport={"width": 1100, "height": 760})
+    errors = []
+    console_errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("console", lambda message: console_errors.append(message.text) if message.type == "error" else None)
+
+    def asset(route):
+        relative = route.request.url.split("/static/", 1)[1].split("?", 1)[0]
+        path = STATIC / relative
+        content_type = "text/css" if path.suffix == ".css" else "text/javascript"
+        route.fulfill(path=str(path), content_type=content_type)
+
+    page.route("**/static/**", asset)
+    page.ui_errors = errors
+    page.console_errors = console_errors
+    yield page
+    page.close()
+
+
+def load(page, history=None, requirejs=False):
+    page.route("**" + HISTORY_URL, lambda route: route.fulfill(
+        json={"messages": history or []}
+    ))
+    page.route("http://assistant.test/", lambda route: route.fulfill(
+        body=document(requirejs), content_type="text/html"
+    ))
+    page.goto("http://assistant.test/")
+    expect(page.locator(".ai-assistant")).to_be_visible()
+
+
+def test_history_send_failure_reload_and_reset_using_shipped_assets(page):
+    history = [
+        {"role": "user", "content": "Earlier student question"},
+        {"role": "assistant", "content": "Earlier **assistant** answer"},
+    ]
+    load(page, history)
+    expect(page.locator(".ai-assistant-message")).to_have_count(2)
+    expect(page.get_by_text("Earlier student question", exact=True)).to_be_visible()
+    expect(page.locator(".ai-assistant-message.assistant strong")).to_have_text("assistant")
+    assert page.locator(".ai-assistant-empty").count() == 0
+
+    page.route("**" + ASK_URL, lambda route: route.fulfill(
+        json={"question": "New question", "answer": "A useful answer"}
+    ))
+    question = page.get_by_label("Ask AI Assistant")
+    question.fill("New question")
+    page.get_by_role("button", name="Send").click()
+    expect(page.locator(".ai-assistant-message")).to_have_count(4)
+    expect(page.get_by_text("A useful answer", exact=True)).to_be_visible()
+    expect(question).to_have_value("")
+
+    page.unroute("**" + ASK_URL)
+    page.route("**" + ASK_URL, lambda route: route.fulfill(
+        status=502,
+        json={"error": "connection", "message": "The assistant is temporarily unavailable."},
+    ))
+    question.fill("Question to retry")
+    page.get_by_role("button", name="Send").click()
+    expect(page.get_by_role("alert")).to_contain_text("temporarily unavailable")
+    expect(question).to_have_value("Question to retry")
+    expect(page.locator(".ai-assistant-message")).to_have_count(4)
+
+    page.once("dialog", lambda dialog: dialog.dismiss())
+    page.get_by_role("button", name="New conversation").click()
+    expect(page.locator(".ai-assistant-message")).to_have_count(4)
+    page.route("**" + RESET_URL, lambda route: route.fulfill(json={"messages": []}))
+    page.once("dialog", lambda dialog: dialog.accept())
+    page.get_by_role("button", name="New conversation").click()
+    expect(page.locator(".ai-assistant-empty")).to_be_visible()
+    expect(page.locator(".ai-assistant-message")).to_have_count(0)
+
+    page.reload()
+    expect(page.locator(".ai-assistant-message")).to_have_count(2)
+    expect(page.get_by_text("Earlier student question", exact=True)).to_be_visible()
+    assert page.ui_errors == []
+    page.screenshot(path=str(ROOT / "artifacts" / "assistant.png"), full_page=True)
+
+
+def test_empty_accessible_layout_and_history_failure(page):
+    load(page)
+
+    expect(page.get_by_role("log", name="Conversation")).to_have_attribute("aria-live", "polite")
+    expect(page.get_by_role("log", name="Conversation")).to_have_attribute("aria-busy", "false")
+    expect(page.get_by_role("status")).to_be_visible()
+    expect(page.get_by_role("button", name="New conversation")).to_be_enabled()
+    expect(page.get_by_label("Ask AI Assistant")).to_have_attribute("maxlength", "4000")
+    expect(page.locator(".ai-assistant-empty")).to_contain_text("No messages yet")
+
+    page.set_viewport_size({"width": 375, "height": 667})
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    question_height = page.get_by_label("Ask AI Assistant").bounding_box()["height"]
+    page.get_by_label("Ask AI Assistant").evaluate(
+        "element => { element.style.height = (element.offsetHeight + 100) + 'px'; }"
+    )
+    assert page.get_by_label("Ask AI Assistant").bounding_box()["height"] > question_height
+    page.unroute("**" + HISTORY_URL)
+    page.route("**" + HISTORY_URL, lambda route: route.fulfill(status=502, json={}))
+    page.reload()
+    expect(page.get_by_role("alert")).to_contain_text("temporarily unavailable")
+    expect(page.get_by_role("button", name="Send")).to_be_enabled()
+
+
+def test_keyboard_loading_one_flight_and_csrf(page):
+    load(page)
+    question = page.get_by_label("Ask AI Assistant")
+    question.fill("First line")
+    question.press("Shift+Enter")
+    question.press_sequentially("Second line")
+    assert "\n" in question.input_value()
+
+    requests = []
+
+    def answer(route):
+        requests.append({
+            "body": json.loads(route.request.post_data),
+            "csrf": route.request.headers.get("x-csrftoken"),
+        })
+        time.sleep(1)
+        route.fulfill(json={"question": "First line\nSecond line", "answer": "Done"})
+
+    page.route("**" + ASK_URL, answer)
+    page.context.add_cookies([{
+        "name": "csrftoken", "value": "test-csrf-token",
+        "url": "http://assistant.test/",
+    }])
+    during_request = question.evaluate("""element => {
+      element.dispatchEvent(new KeyboardEvent('keydown', {
+        key: 'Enter', bubbles: true, cancelable: true
+      }));
+      const root = element.closest('.ai-assistant');
+      return {
+        sendDisabled: root.querySelector('.ai-assistant-send').disabled,
+        resetDisabled: root.querySelector('.ai-assistant-new').disabled,
+        readOnly: element.readOnly,
+        status: root.querySelector('.ai-assistant-status').textContent
+      };
+    }""")
+    assert during_request["sendDisabled"] is True
+    assert during_request["resetDisabled"] is True
+    assert during_request["readOnly"] is True
+    assert "answering" in during_request["status"]
+    question.evaluate("element => element.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true, cancelable: true}))")
+    expect(page.get_by_text("Done", exact=True)).to_be_visible()
+    expect(page.get_by_role("button", name="Send")).to_be_enabled()
+    assert requests == [{
+        "body": {"question": "First line\nSecond line"}, "csrf": "test-csrf-token",
+    }]
+
+
+def test_student_html_and_assistant_markdown_are_safely_rendered(page):
+    student = '<img src=x onerror="window.studentInjected=true">Student <b>text</b>'
+    assistant = (
+        '<img src=x onerror="window.assistantInjected=true">'
+        '<script>window.scriptInjected=true</script>'
+        '**Safe emphasis** [bad](javascript:window.urlInjected=true) '
+        '[good](https://example.com/reference)'
+    )
+    load(page, [
+        {"role": "user", "content": student},
+        {"role": "assistant", "content": assistant},
+    ])
+
+    expect(page.locator(".ai-assistant-message.user .ai-assistant-message-body")).to_have_text(student)
+    expect(page.locator(".ai-assistant-message.assistant strong")).to_have_text("Safe emphasis")
+    assert page.locator(".ai-assistant-conversation img, .ai-assistant-conversation script").count() == 0
+    assert page.locator(".ai-assistant-message.assistant a").count() == 1
+    safe_link = page.get_by_role("link", name="good")
+    expect(safe_link).to_have_attribute("href", "https://example.com/reference")
+    expect(safe_link).to_have_attribute("rel", "noopener noreferrer")
+    expect(page.get_by_text("bad (javascript:window.urlInjected=true)", exact=False)).to_be_visible()
+    assert page.evaluate("[window.studentInjected, window.assistantInjected, window.scriptInjected, window.urlInjected]") == [None, None, None, None]
+    assert page.ui_errors == []
+
+
+def test_requirejs_legacy_smoke_and_idempotent_assets(page):
+    load(page, requirejs=True)
+    expect(page.get_by_role("button", name="Send")).to_be_enabled()
+    page.add_script_tag(path=str(STATIC / "openedx_ai_assistant" / "assistant.js"))
+    expect(page.locator(".ai-assistant-empty")).to_have_count(1)
+    expect(page.locator(".ai-assistant")).to_have_attribute("data-ai-assistant-initialized", "true")
+    assert page.ui_errors == []
+    assert page.console_errors == []

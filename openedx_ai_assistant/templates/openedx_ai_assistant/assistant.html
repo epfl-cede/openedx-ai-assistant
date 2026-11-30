@@ -2,9 +2,29 @@
          data-history-url="{{ history_url }}"
          data-ask-url="{{ ask_url }}"
          data-reset-url="{{ reset_url }}">
-  <h1 id="ai-assistant-heading">AI Assistant</h1>
-  <p class="ai-assistant-course">
-    <span class="ai-assistant-course-name">{{ course_name }}</span>
-    <span class="ai-assistant-course-org">{{ course_org }}</span>
-  </p>
+  <header class="ai-assistant-header">
+    <div>
+      <h1 id="ai-assistant-heading">AI Assistant</h1>
+      <p class="ai-assistant-course">
+        <span class="ai-assistant-course-name">{{ course_name }}</span>
+        <span class="ai-assistant-course-org">{{ course_org }}</span>
+      </p>
+    </div>
+    <button class="ai-assistant-new" type="button">New conversation</button>
+  </header>
+
+  <div class="ai-assistant-conversation" role="log" aria-label="Conversation"
+       aria-live="polite" aria-relevant="additions text" aria-busy="true">
+    <p class="ai-assistant-empty">No messages yet. Ask a question to start the conversation.</p>
+  </div>
+  <p class="ai-assistant-status" role="status" aria-live="polite" aria-atomic="true"></p>
+  <p class="ai-assistant-error" role="alert" aria-live="assertive" aria-atomic="true"></p>
+
+  <form class="ai-assistant-form">
+    <label for="ai-assistant-question">Ask AI Assistant</label>
+    <textarea id="ai-assistant-question" name="question" rows="3" maxlength="4000"
+              required aria-describedby="ai-assistant-keyboard-help"></textarea>
+    <p id="ai-assistant-keyboard-help" class="ai-assistant-help">Press Enter to send. Use Shift+Enter for a new line.</p>
+    <button class="ai-assistant-send" type="submit">Send</button>
+  </form>
 </section>

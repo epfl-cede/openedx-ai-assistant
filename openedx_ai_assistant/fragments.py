@@ -30,4 +30,11 @@ class AIAssistantFragmentView:
                 **endpoint_urls,
             },
         )
-        return lms.make_fragment(content)
+        fragment = lms.make_fragment(content)
+        fragment.add_css_url(lms.static_asset_url("openedx_ai_assistant/assistant.css"))
+        for asset in (
+            "openedx_ai_assistant/vendor/markdown.js",
+            "openedx_ai_assistant/assistant.js",
+        ):
+            fragment.add_javascript_url(lms.static_asset_url(asset))
+        return fragment
