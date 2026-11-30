@@ -1,0 +1,32 @@
+{
+  "schema": "openedx-ai-assistant.verification.package",
+  "image": "python:3.11-slim",
+  "image_digest": "sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34",
+  "build": {
+    "wheel": "dist/openedx_ai_assistant-0.1.0-py3-none-any.whl",
+    "sdist": "dist/openedx_ai_assistant-0.1.0.tar.gz",
+    "result": "passed"
+  },
+  "package_data_check": {
+    "required_files": 7,
+    "result": "passed"
+  },
+  "fresh_install_checks": {
+    "wheel": {
+      "artifact": "dist/openedx_ai_assistant-0.1.0-py3-none-any.whl",
+      "import_chatgptxblock_fails": true,
+      "imports_and_configuration": true,
+      "entry_points_resolve": true,
+      "package_data_present": true,
+      "result": "passed"
+    },
+    "sdist": {
+      "artifact": "dist/openedx_ai_assistant-0.1.0.tar.gz",
+      "import_chatgptxblock_fails": true,
+      "imports_and_configuration": true,
+      "entry_points_resolve": true,
+      "package_data_present": true,
+      "result": "passed"
+    }
+  }
+}

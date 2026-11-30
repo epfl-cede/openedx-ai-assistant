@@ -1,0 +1,19 @@
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable.It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+
+[notice] A new release of pip is available: 24.3.1 -> 26.3
+[notice] To update, run: python -m pip install --upgrade pip
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspace
+configfile: pyproject.toml
+plugins: json-report-1.5.0, anyio-4.16.0, metadata-3.1.1
+collected 12 items
+
+tests_dom/test_dom_ask.py ....                                           [ 33%]
+tests_dom/test_dom_legacy.py .                                           [ 41%]
+tests_dom/test_dom_render.py ....                                        [ 75%]
+tests_dom/test_dom_reset.py ...                                          [100%]
+
+--------------------------------- JSON report ----------------------------------
+report saved to: /workspace/artifacts/verification/dom.json
+============================== 12 passed in 9.15s ==============================
