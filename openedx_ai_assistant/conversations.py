@@ -6,12 +6,25 @@ import time
 from django.db import OperationalError, connection, transaction
 from django.db.models import Max
 
+from openedx_ai_assistant import configuration, lms
 from openedx_ai_assistant.models import Conversation, Message
 
 
 HISTORY_LIMIT = 50
 PROVIDER_HISTORY_LIMIT = 20
 STORED_MESSAGE_LIMIT = 16000
+QUESTION_LIMIT = 4000
+COURSE_OVERVIEW_LIMIT = 2500
+COURSE_OVERVIEW_CHAPTER_LIMIT = 30
+COURSE_OVERVIEW_SUBSECTION_LIMIT = 12
+
+
+@dataclass(frozen=True)
+class ChatResult:
+    """The successful pair produced by moderation and completion."""
+
+    question: str
+    answer: str
 
 
 @dataclass(frozen=True)
@@ -111,6 +124,86 @@ def _append_completion(user, course_key, generation, question, answer):
         if expired:
             Message.objects.filter(id__in=expired).delete()
         return True
+
+
+def _course_overview(course_key):
+    """Build bounded, best-effort context from public course display data."""
+    lines = []
+    try:
+        overview = lms.get_public_course_overview(course_key)
+        name = getattr(overview, "display_name", "") or ""
+        organization = getattr(overview, "display_org_with_default", "") or ""
+        if name:
+            lines.append(f"Course: {name}")
+        if organization:
+            lines.append(f"Organization: {organization}")
+    except Exception:
+        # Optional context must never prevent a learner's request.
+        pass
+
+    try:
+        structure = lms.get_public_course_structure(course_key)
+        structure_lines = []
+        for chapter, subsections in structure[:COURSE_OVERVIEW_CHAPTER_LIMIT]:
+            line = f"- {chapter}"
+            if subsections:
+                names = subsections[:COURSE_OVERVIEW_SUBSECTION_LIMIT]
+                line += ": " + "; ".join(names)
+            structure_lines.append(line)
+        if structure_lines:
+            lines.extend(["Course structure:", *structure_lines])
+    except Exception:
+        pass
+    return "\n".join(lines)[:COURSE_OVERVIEW_LIMIT]
+
+
+def _system_prompt(config, overview):
+    if not overview:
+        return config.context_text
+    return (
+        f"{config.context_text}\n"
+        f"General information about this course:\n{overview}"
+    )
+
+
+def _openai_provider(config, overview):
+    from openedx_ai_assistant.providers import OpenAIProvider
+
+    return OpenAIProvider(config, overview=overview)
+
+
+def ask(user, course_key, question, *, provider_factory=None):
+    """Moderate and complete one question using only snapshotted server history."""
+    if not isinstance(question, str):
+        raise ValueError("Question must be text.")
+    question = question.strip()
+    if not 1 <= len(question) <= QUESTION_LIMIT:
+        raise ValueError("Question must contain 1 to 4000 non-whitespace characters.")
+
+    resolved = configuration.resolve_course_config(course_key)
+    if resolved.status is not configuration.ConfigStatus.CONFIGURED:
+        raise ValueError("AI Assistant is not configured for this course.")
+    config = resolved.config
+    overview = _course_overview(course_key) if config.include_course_overview else ""
+    snapshot = start_conversation(user, course_key)
+    messages = [
+        {"role": "system", "content": _system_prompt(config, overview)},
+        *snapshot.history,
+        {"role": "user", "content": question},
+    ]
+    factory = provider_factory or _openai_provider
+    provider = factory(config, overview)
+    # This snapshot transaction has committed before either external operation.
+    provider.moderate(question)
+    answer = provider.complete(messages)
+    persisted = append_completion(
+        user, course_key, snapshot.generation, question, answer
+    )
+    if not persisted:
+        return None
+    return ChatResult(
+        question=question, answer=answer[:STORED_MESSAGE_LIMIT]
+    )
 
 
 def reset(user, course_key):

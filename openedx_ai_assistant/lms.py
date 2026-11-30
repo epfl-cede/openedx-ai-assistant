@@ -110,6 +110,30 @@ def get_public_course_overview(course_key):
     return CourseOverview.get_from_id(course_key)
 
 
+def get_public_course_structure(course_key):
+    """Return bounded public chapter and subsection display names."""
+    course = get_course_block(course_key)
+    structure = []
+    for chapter in course.get_children():
+        name = getattr(chapter, "display_name", "") or ""
+        if name:
+            subsections = []
+            try:
+                children = chapter.get_children()
+            except Exception:
+                children = []
+            for subsection in children:
+                subsection_name = getattr(subsection, "display_name", "") or ""
+                if subsection_name:
+                    subsections.append(subsection_name)
+                if len(subsections) >= 12:
+                    break
+            structure.append((name, subsections))
+        if len(structure) >= 30:
+            break
+    return structure
+
+
 def render_fragment_template(template_name, context):
     """Render a package template through Django's escaping engine."""
     from django.template.loader import render_to_string
