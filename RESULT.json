@@ -1,0 +1,64 @@
+{
+  "model_branch": "deepseek/init-implementation",
+  "hostname": "staging-bench-deepseek",
+  "status": "complete",
+  "base_sha": "347587b0439c2102dda21ad1444bd49e8e1e2a81",
+  "final_sha": "10ede528f1dd166405a98a71ed7ed127e4ee9033",
+  "edx_platform": {
+    "head": "83d5f8ad8406100c592860326a9b41d0d1ab5933",
+    "branch": "open-release/ulmo-sms.master",
+    "django_pin": "django==5.2.11",
+    "openai_pin": "openai==0.28.1",
+    "status_clean": true
+  },
+  "chatgpt_xblock": {
+    "head": "35c8aeb45c229c2c10c06c42cb1c9afabe18aa82",
+    "status_clean": true
+  },
+  "push": {
+    "last_pushed_sha": "",
+    "failures": 0
+  },
+  "fix_rounds_used": 1,
+  "suites": {
+    "python": {
+      "passed": 222,
+      "failed": 0,
+      "skipped": 0,
+      "command": "scripts/test.sh (python:3.11-slim stage: pytest + independence/security scans)"
+    },
+    "dom": {
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "command": "scripts/test.sh (mcr.microsoft.com/playwright/python:v1.49.1-noble stage)"
+    },
+    "dependency-resolution": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "command": "scripts/test-deps.sh (via scripts/test.sh)"
+    },
+    "packaging": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "command": "scripts/test-package.sh (via scripts/test.sh)"
+    }
+  },
+  "unresolved_findings": [],
+  "not_run": [
+    "real-LMS integration (manual post-deploy check)"
+  ],
+  "artifacts": [
+    "TEST_RESULTS.md",
+    "REVIEW.md",
+    "PR_BODY.md",
+    "IMPLEMENTATION_PLAN.md",
+    "artifacts/tdd/",
+    "artifacts/verification/",
+    "artifacts/review/",
+    "artifacts/dom-slice-20.png",
+    "artifacts/dependency-resolution.json"
+  ]
+}
