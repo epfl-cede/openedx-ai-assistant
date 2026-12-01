@@ -3,6 +3,54 @@
 - Fixed point: BASE_SHA `347587b0439c2102dda21ad1444bd49e8e1e2a81`; branch `claude/init-implementation`.
 - Reference checkouts unchanged and clean: edx-platform `83d5f8ad8406100c592860326a9b41d0d1ab5933`, chatgpt-xblock `35c8aeb45c229c2c10c06c42cb1c9afabe18aa82`.
 - `code-review` skill not found on this VM; reviews applied the Fowler baseline and SPEC.md by hand.
+- Outcome: **both gates PASS in round 2**; fix rounds used: 1 of 3; unresolved findings: none. Final code commit `67bef51`; whole suite reran green on it in a fresh verification (`1e99f1f`, see `TEST_RESULTS.md`).
+
+## Summary per round
+
+| round | reviewed HEAD | standards (`artifacts/review/standards-round-<n>.md`) | spec (`artifacts/review/spec-round-<n>.md`) | fix |
+|---|---|---|---|---|
+| 1 | `880df13` | GATE: FAIL. REQUIRED-FIX ST-1 (major), ST-2; JUDGMENT ST-3..ST-12 | GATE: FAIL. REQUIRED-FIX S1 (major), S2; JUDGMENT S3..S5 | step 6 fix round 1 -> `67bef51`; step-4 verification GREEN on `c355be0` (`1e99f1f`) |
+| 2 | `1e99f1f` | GATE: PASS. All round-1 items resolved or justification accepted; no new findings | GATE: PASS. S1-S4 resolved, S5 justification accepted; no new findings (this was also the step-7 fresh spec re-review, since round 1 changed acceptance behaviour) | none needed |
+
+Process note: fix round 1 (step 6) was interrupted once by an API rate limit and resumed by a fresh subagent from the committed/handoff state; the resumed run produced `67bef51` and the red/green logs `artifacts/tdd/review-round-1-*.log`.
+
+## Commits `git log 347587b..1e99f1f --oneline` (reviewed in round 2)
+
+```
+1e99f1f Step 4 verification (round 1) on c355be0: GREEN
+c355be0 Handoff: review fix round 1 pushed (67bef51)
+67bef51 Review round 1 fixes (S1 S2 S3 S4 ST-1 ST-2 ST-4/7/9/11)
+87e518f Review round 1: standards and spec reports
+880df13 Step 4 verification (initial) on 99bb48e: GREEN
+99bb48e Handoff: slice 18 pushed (9a966d4)
+9a966d4 Slice 18 operator-docs
+7d205a6 Handoff: slice 17 pushed (8598f2c)
+8598f2c Slice 17 dist-install-independence
+aeeacd0 Handoff: slice 16 pushed (bf4839a)
+bf4839a Slice 16 browser-reset-sanitize-legacy
+e6cc260 Slice 15 browser-chat-ui
+04bc4f2 Slice 14 tab-fragment-page
+dfcd2a5 Slice 13 assistant-markdown-rendering
+618469d Slice 12 reset-isolation-concurrency
+6008797 Slice 11 course-overview-context
+40bcf56 Handoff: slice 10 push workaround
+99501ba Slice 10 history-and-payload-bounds
+19e48e5 Slice 9 provider-failures-moderation
+c56b569 Slice 8 provider-client-config
+958ec13 Slice 7 ask-persists-history
+d3526ad Slice 6 history-endpoint-access
+a3fe7c0 Slice 5 tab-enablement
+131f356 Handoff: record slice 4 push
+7bc9047 Slice 4 lms-adapters-signature
+92f47f2 Slice 3 configuration-validation
+a6f23c1 Slice 2 dependency-resolution
+7d041d1 Slice 1 packaging-registration
+2ac1a0a Add step-2 implementation plan and update handoff
+734699d Record git identity note and push status in handoff
+c6a07ee Add step-1 reconnaissance handoff and recon notes
+```
+
+Subjects shortened. After this list come only the step-8 delivery commits (round-2 reports, `REVIEW.md`, `TEST_RESULTS.md`, `PR_BODY.md`, then `RESULT.json`); they change no code.
 
 ## Round 1
 
@@ -32,3 +80,22 @@
 | ST-12 | minor | JUDGMENT | kept, justified | Each HTTP test module is a self-contained seam spec with its own course settings and helpers tuned to that behaviour (e.g. `include_course_overview` off in ask tests, on in overview tests); the shared parts that are real infrastructure (`fake_lms`, `gateway` fixture, Django client) already live in `tests/conftest.py`/`tests/fake_*.py`. Moving per-module helpers into `conftest.py` is test refactoring with no behaviour gain and would couple unrelated modules. | — | — |
 
 Evidence: red/green logs `artifacts/tdd/review-round-1-*.log`; full `scripts/test.sh` after the fixes: python 371, wheel 100, sdist 100, DOM 45 passed; 0 failed, 0 skipped. Acceptance behaviour changed (S1, S2, S3), so step 7 (fresh spec re-review) applies after step-4 verification.
+
+Standards judgment calls kept (justifications above, each confirmed against code/tests by the round-2 standards reviewer): ST-3 (literal limits in learner strings; import cycle; boundary tests pin them), ST-5 (string error codes; all 16 asserted by name), ST-6 (`conversations.ask` keeps the concurrency protocol in one place), ST-8 (ContextVar-gated `httpx` log filter), ST-10 (no translations; plan non-goal, documented), ST-12 (per-module test helpers).
+
+## Round 2
+
+- Reviewed HEAD `1e99f1f` (code = `67bef51`), both axes in fresh parallel contexts. Reports: `artifacts/review/standards-round-2.md`, `artifacts/review/spec-round-2.md`.
+- Standards: GATE: PASS. REQUIRED-FIX remaining 0; ST-1/ST-2 resolved and test-covered; ST-4/7/9/11 fixed; ST-3/5/6/8/10/12 justifications accepted. Two ungraded observations, no action: `conversations.py` uses both `USER_ROLE`/`ASSISTANT_ROLE` aliases and `Message.USER`/`Message.ASSISTANT` (same values, persistence vs interface); `assistant.js` `initAssistant` is long but follows the ES5 closure-per-root pattern with named inner functions.
+- Spec: GATE: PASS. S1-S4 resolved, S5 justification accepted. Explicit checks re-run: changes in this repo only; no chatgpt-xblock dependency/import/vendored resolver; SPEC §4 limits exact (table in the report); `openai` the only declared conflict; access control, isolation, CSRF and secret-leak checks verified against tests. One ungraded observation: the 1-hour overview cache can keep a newly hidden/restricted chapter title in the prompt for up to an hour (content was learner-visible when cached; README "Course overview freshness" mentions only released/renamed chapters). Left as a documented limitation; not a gate item.
+- Dispositions: no new findings, so no fix round 2.
+
+## Gates (PROMPT.md section 4.5)
+
+| gate | result |
+|---|---|
+| no unresolved spec omissions | pass (spec round 2: none) |
+| no authorization/isolation vulnerabilities | pass (checked against tests in both rounds) |
+| no secret leaks | pass (leak tests on responses, INFO logs, page, prompt) |
+| no reference-checkout modifications | pass (both HEADs unchanged, `git status --short` empty) |
+| no failing or skipped-as-proof checks | pass (616 passed, 0 failed, 0 skipped; all JUnit `skipped="0"`) |

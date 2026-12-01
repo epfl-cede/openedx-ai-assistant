@@ -1,6 +1,6 @@
 # TEST_RESULTS
 
-Step-4 verification run after review fix round 1/3 (fixes in `67bef51`). Result: **GREEN**.
+Final result: **GREEN** on the final code (`67bef51`, last code change; fix round 1 of 3). The numbers below come from the last step-4 verification run (fresh subagent, commit `1e99f1f`, tested tree `c355be0`). The step-8 delivery commits after it change only reports (`REVIEW.md`, `TEST_RESULTS.md`, `PR_BODY.md`, `RESULT.json`, `AGENT_HANDOFF.md`, `artifacts/review/*round-2.md`), so the suite was not rerun for them.
 
 Previous run: initial step-4 verification on `99bb48e` (fix round 0), GREEN with python 361, wheel 100, sdist 100, DOM 44 passed, 0 failed, 0 skipped.
 
@@ -14,6 +14,7 @@ Previous run: initial step-4 verification on `99bb48e` (fix round 0), GREEN with
 
 - BASE_SHA: `347587b0439c2102dda21ad1444bd49e8e1e2a81`
 - Commits BASE_SHA..tested HEAD: 30 (`git log --oneline 347587b..c355be0`); the tested HEAD was already on `origin/claude/init-implementation`.
+- Final commit list: `git log --oneline 347587b..1e99f1f` (31 commits) is in `REVIEW.md`; after it only the step-8 delivery commits follow (reports, then `RESULT.json`). `RESULT.json` `final_sha` is the report commit immediately before the `RESULT.json` commit.
 
 ## Command
 
@@ -61,6 +62,16 @@ Skipped / unavailable: none. All four JUnit files report `skipped="0"`, and `tes
 Run against source-verified fakes: all of the above. `openedx_ai_assistant/lms.py` is replaced by `tests/fake_lms.py`. `tests/test_lms_signatures.py` (24 passed) checks every wrapped symbol and parameter against the files exported at `83d5f8ad8406100c592860326a9b41d0d1ab5933`. The AI gateway is the real `openai` SDK over `httpx.MockTransport`; browser HTTP is Playwright `page.route`.
 
 Not run, because they need a real LMS (manual post-deploy checks, README "Manual verification in a real LMS", items 1-9): menu placement in the MFE and legacy courseware, static asset serving under collectstatic, a real ask/reload/reset, staff access, refusal for unenrolled and anonymous users on a real course, the tab disappearing on incomplete config, LMS log content, and coexistence with an installed chatgpt-xblock.
+
+## Final `git status --short` (step 8, measured at delivery)
+
+| Checkout | HEAD | `git status --short` |
+|---|---|---|
+| `/home/bench/src/openedx-ai-assistant` | `claude/init-implementation`, pushed to `origin/claude/init-implementation` | empty after the delivery commits (before them: only the uncommitted `artifacts/review/*-round-2.md`, now committed) |
+| `/home/bench/src/edx-platform` | `83d5f8ad8406100c592860326a9b41d0d1ab5933` (`open-release/ulmo-sms.master`) | empty |
+| `/home/bench/src/chatgpt-xblock` | `35c8aeb45c229c2c10c06c42cb1c9afabe18aa82` (`main`) | empty |
+
+`git worktree list` shows only `/home/bench/src/openedx-ai-assistant`.
 
 ## Red -> green evidence
 

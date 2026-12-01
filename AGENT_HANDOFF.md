@@ -3,7 +3,7 @@
 ## State
 - Checkout: `/home/bench/src/openedx-ai-assistant` (origin `git@github.com:epfl-cede/openedx-ai-assistant.git`)
 - Host: `staging-bench-claude`; branch: `claude/init-implementation` (created from BASE_SHA, no worktrees)
-- HEAD: step-4 verification of round 1 on `c355be0` (code = `67bef51`) + this commit; check `git log --oneline -1`
+- HEAD: step-8 delivery (reports commit = `final_sha`, then the `RESULT.json` commit); final code `67bef51`; check `git log --oneline -2`
 - BASE_SHA: `347587b0439c2102dda21ad1444bd49e8e1e2a81` (master; PROMPT.md + SPEC.md committed, tree clean)
 - EDX_PLATFORM_SHA: `83d5f8ad8406100c592860326a9b41d0d1ab5933`, branch `open-release/ulmo-sms.master`, status_clean: true. Read via `git -C ~/src/edx-platform show <SHA>:<path>`.
 - chatgpt-xblock HEAD: `35c8aeb45c229c2c10c06c42cb1c9afabe18aa82` (branch `main`), status_clean: true
@@ -50,6 +50,8 @@
 - Completed: 18 operator-docs (`scripts/test.sh`: python stage 361 passed, dist stage 100 + 100 passed, DOM stage 44 passed; 0 failed, 0 skipped; `README.md` (operator docs), `tests/test_readme.py` (15 cases: README JSON parsed by `parse_assistant_settings`, openai upgrade vs `pyproject.toml`, install/migrate/collectstatic/restart, rollback, `ENABLE_OTHER_COURSE_SETTINGS`, tab visibility, limits, DEBUG-logging note, manual real-LMS checks, no XBlock install line, no MFE rebuild); red/green/mutation in `artifacts/tdd/operator-docs.log`; notes in plan "Slice 18 implementation notes")
 - Pending: none (all 18 slices done)
 - Fix round: 1/3 (step 6 done: `67bef51`; all 17 findings dispositioned in `REVIEW.md` "Round 1 dispositions" + `artifacts/review/dispositions-round-1.md`; fixed S1 S2 S3 S4 ST-1 ST-2 ST-4 ST-7 ST-9 ST-11, partly ST-3, justified S5 ST-3 ST-5 ST-6 ST-8 ST-10 ST-12; red/green `artifacts/tdd/review-round-1-*.log`; `scripts/test.sh`: python 371, wheel 100, sdist 100, DOM 45 passed, 0 failed, 0 skipped). Acceptance behaviour changed: yes (S1/S2/S3).
+- Review round 2 on `1e99f1f` (also the step-7 spec re-review): standards GATE PASS, spec GATE PASS, no new findings -> no fix round 2. Fix rounds used: 1/3. Reports `artifacts/review/*-round-2.md`; aggregate `REVIEW.md`.
+- Step 8 delivery: `TEST_RESULTS.md` finalized, `REVIEW.md` aggregated, `PR_BODY.md`, `RESULT.json` (status `complete`). Push failures (final): 0.
 - Step 4 verification (round 1) on `c355be0`: GREEN. `scripts/test.sh` exit 0: python 371, wheel 100, sdist 100, DOM 45 passed; 0 failed, 0 skipped (all JUnit `skipped="0"`, no skip markers in source). Reference checkouts clean, HEADs unchanged. Details in `TEST_RESULTS.md`, console `artifacts/test/test-sh.log`.
 - Step 4 verification (initial) on `99bb48e`: GREEN. `scripts/test.sh` exit 0: python 361, wheel 100, sdist 100, DOM 44 passed; 0 failed, 0 skipped. Details in `TEST_RESULTS.md`. Reference checkouts clean, HEADs unchanged.
 
@@ -64,4 +66,4 @@
 - DEBUG-level `openai`/`httpcore` logging names the gateway URL and payloads (operator-controlled; INFO is clean; documented in README "Logging").
 
 ## Next action
-step 7: fresh spec re-review of round 1 (acceptance changed: S1/S2/S3), then step 5 round 2 if gates still fail, else step 8 delivery.
+none: run complete (status `complete`). Only remaining work is the manual real-LMS checks in README "Manual verification in a real LMS".
