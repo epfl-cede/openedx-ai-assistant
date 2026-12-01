@@ -3,7 +3,7 @@
 ## State
 - Checkout: `/home/bench/src/openedx-ai-assistant` (origin `git@github.com:epfl-cede/openedx-ai-assistant.git`)
 - Host: `staging-bench-claude`; branch: `claude/init-implementation` (created from BASE_SHA, no worktrees)
-- HEAD: step-4 verification commit (tested HEAD `99bb48e`); check `git log --oneline -1`
+- HEAD: review round 1 fixes `67bef51` (+ this handoff commit); check `git log --oneline -1`
 - BASE_SHA: `347587b0439c2102dda21ad1444bd49e8e1e2a81` (master; PROMPT.md + SPEC.md committed, tree clean)
 - EDX_PLATFORM_SHA: `83d5f8ad8406100c592860326a9b41d0d1ab5933`, branch `open-release/ulmo-sms.master`, status_clean: true. Read via `git -C ~/src/edx-platform show <SHA>:<path>`.
 - chatgpt-xblock HEAD: `35c8aeb45c229c2c10c06c42cb1c9afabe18aa82` (branch `main`), status_clean: true
@@ -49,13 +49,13 @@
 - Completed: 17 dist-install-independence (`scripts/test.sh`: python stage 346 passed, dist stage 100 passed for the wheel and 100 for the sdist (32 install cases + 68 configuration tests each), DOM stage 44 passed; 0 failed, 0 skipped; `MANIFEST.in`, `scripts/test.sh` `run_dist_suite` (clean `git ls-files` export -> `python -m build`; fresh container per artifact mounting only `dist/`, `tests/install/`, `tests/test_configuration.py`), `tests/install/test_installed_distribution.py`; logs `artifacts/test/dist.log`, `dist-{wheel,sdist}-junit.xml`; red/mutation/green in `artifacts/tdd/dist-install-independence.log`; notes in plan "Slice 17 implementation notes")
 - Completed: 18 operator-docs (`scripts/test.sh`: python stage 361 passed, dist stage 100 + 100 passed, DOM stage 44 passed; 0 failed, 0 skipped; `README.md` (operator docs), `tests/test_readme.py` (15 cases: README JSON parsed by `parse_assistant_settings`, openai upgrade vs `pyproject.toml`, install/migrate/collectstatic/restart, rollback, `ENABLE_OTHER_COURSE_SETTINGS`, tab visibility, limits, DEBUG-logging note, manual real-LMS checks, no XBlock install line, no MFE rebuild); red/green/mutation in `artifacts/tdd/operator-docs.log`; notes in plan "Slice 18 implementation notes")
 - Pending: none (all 18 slices done)
-- Fix round: 0/3
+- Fix round: 1/3 (step 6 done: `67bef51`; all 17 findings dispositioned in `REVIEW.md` "Round 1 dispositions" + `artifacts/review/dispositions-round-1.md`; fixed S1 S2 S3 S4 ST-1 ST-2 ST-4 ST-7 ST-9 ST-11, partly ST-3, justified S5 ST-3 ST-5 ST-6 ST-8 ST-10 ST-12; red/green `artifacts/tdd/review-round-1-*.log`; `scripts/test.sh`: python 371, wheel 100, sdist 100, DOM 45 passed, 0 failed, 0 skipped). Acceptance behaviour changed: yes (S1/S2/S3).
 - Step 4 verification (initial) on `99bb48e`: GREEN. `scripts/test.sh` exit 0: python 361, wheel 100, sdist 100, DOM 44 passed; 0 failed, 0 skipped. Details in `TEST_RESULTS.md`. Reference checkouts clean, HEADs unchanged.
 
 ## Logs / artifacts
 - `artifacts/recon.md` (step 1 reconnaissance)
 - `artifacts/tdd/<slice>.log` (red/green per slice); `artifacts/ai-assistant.png` (DOM screenshot, rewritten by every DOM run); `artifacts/test/python.log`, `python-junit.xml`, `dom.log`, `dom-junit.xml`, `dist.log`, `dist-{wheel,sdist}-junit.xml`, `python-deps.txt` (last `scripts/test.sh` run); `TEST_RESULTS.md`
-- Push: slice 18 (`9a966d4`) pushed first try with the workaround below. Slice 17 (`8598f2c`) pushed first try with the workaround below. Slice 16 (`bf4839a`) pushed first try with the workaround below; slices 11-15 pushed with the same workaround (see below). Slice 10 commits pushed to origin/claude/init-implementation (see `git log`); failures: 0 final. Slice 10: two `git push` attempts hung on the ssh-agent socket (`SSH_AUTH_SOCK`); works with `SSH_AUTH_SOCK= GIT_SSH_COMMAND="ssh -o BatchMode=yes -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519" git push -u origin claude/init-implementation`.
+- Push: review round 1 (`67bef51`) pushed first try with the workaround below. Slice 18 (`9a966d4`) pushed first try with the workaround below. Slice 17 (`8598f2c`) pushed first try with the workaround below. Slice 16 (`bf4839a`) pushed first try with the workaround below; slices 11-15 pushed with the same workaround (see below). Slice 10 commits pushed to origin/claude/init-implementation (see `git log`); failures: 0 final. Slice 10: two `git push` attempts hung on the ssh-agent socket (`SSH_AUTH_SOCK`); works with `SSH_AUTH_SOCK= GIT_SSH_COMMAND="ssh -o BatchMode=yes -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519" git push -u origin claude/init-implementation`.
 - No git identity is configured on this VM; commit with `git -c user.name=cede-bench-claude -c user.email=cede-bench-claude commit ...` (do not change git config).
 
 ## Known limitations
@@ -63,4 +63,4 @@
 - DEBUG-level `openai`/`httpcore` logging names the gateway URL and payloads (operator-controlled; INFO is clean; documented in README "Logging").
 
 ## Next action
-step 5: review round 1 (standards + spec reviewers in parallel -> `artifacts/review/{standards,spec}-round-1.md`).
+step 4: fresh verification of round 1 (`scripts/test.sh`, update `TEST_RESULTS.md`), then step 7 (fresh spec re-review, acceptance changed), then step 5 round 2 if gates still fail.
