@@ -11,6 +11,11 @@ from opaque_keys.edx.django.models import CourseKeyField
 
 
 class Conversation(models.Model):
+    """One learner's assistant conversation in one course (its messages are ``Message`` rows).
+
+    .. no_pii:
+    """
+
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
     course_key = CourseKeyField(max_length=255, db_index=True)
     reset_count = models.PositiveIntegerField(default=0)
@@ -26,6 +31,13 @@ class Conversation(models.Model):
 
 
 class Message(models.Model):
+    """One stored question (``user``) or answer (``assistant``) of a ``Conversation``.
+
+    .. pii: The learner's free-text questions and the AI answers to them, which can contain personal information.
+    .. pii_types: other
+    .. pii_retirement: retained
+    """
+
     USER = "user"
     ASSISTANT = "assistant"
     ROLE_CHOICES = [(USER, "user"), (ASSISTANT, "assistant")]

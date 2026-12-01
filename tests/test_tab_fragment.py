@@ -161,7 +161,6 @@ def test_tab_renders_the_assistant_page_for_an_enrolled_learner(tab, learner):
     assert root.attrs["data-history-url"] == f"/ai_assistant/courses/{COURSE_ID}/history/"
     assert root.attrs["data-ask-url"] == f"/ai_assistant/courses/{COURSE_ID}/ask/"
     assert root.attrs["data-reset-url"] == f"/ai_assistant/courses/{COURSE_ID}/reset/"
-    assert root.attrs["data-max-question-length"] == "4000"
 
 
 @pytest.mark.parametrize("member", ["course staff", "global staff"])
@@ -255,7 +254,8 @@ def test_question_field_and_buttons_are_labelled(tab, learner):
     (textarea,) = [element for element in form.iter() if element.tag == "textarea"]
     label = tree.find("label", **{"for": textarea.attrs["id"]})
     assert label.text == "Your question"
-    assert textarea.attrs["maxlength"] == "4000"
+    # No maxlength: the browser would silently cut an oversized question (SPEC section 4: rejected, never truncated).
+    assert "maxlength" not in textarea.attrs
     assert "required" in textarea.attrs
     buttons = {button.text: button.attrs for button in tree.find_all("button")}
     assert buttons["Send"]["type"] == "submit"

@@ -205,6 +205,34 @@ def test_limits_section_lists_every_fixed_limit():
         assert expected in limits
 
 
+def test_overview_description_names_every_kind_of_skipped_block():
+    when = flat(section("When the tab appears"))
+
+    for expected in ("staff-only", "hidden", "not yet released", "content group or cohort"):
+        assert expected in when
+
+
+def test_storage_note_does_not_claim_account_retirement_deletes_conversations():
+    # Open edX retires (scrubs) accounts instead of deleting auth_user rows, so the
+    # cascade on user deletion does not remove a retired learner's conversations.
+    storage = flat(section("Behaviour and data"))
+
+    assert "Rows are deleted with the user account" not in storage
+    assert "retire" in storage
+
+
+def test_known_limitations_cover_retirement_with_a_manual_deletion_step():
+    limitations = flat(section("Known limitations"))
+
+    assert "USER_RETIRE_LMS_MISC" in limitations
+    assert (
+        './manage.py lms shell -c "from openedx_ai_assistant.models import Conversation; '
+        'Conversation.objects.filter(user_id=<user_id>).delete()"'
+    ) in limitations
+    for expected in ("rate limit", "translat", "real LMS", "one hour"):
+        assert expected in limitations
+
+
 def test_logging_note_warns_about_debug_level_sdk_logging():
     operations = flat(section("Logging"))
 

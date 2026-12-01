@@ -201,6 +201,15 @@ def test_question_of_4001_characters_is_rejected_not_truncated(learner_client, g
     assert history_messages(learner_client) == []
 
 
+def test_question_too_long_message_states_the_inclusive_4000_character_limit(learner_client, gateway):
+    # 4000 characters are accepted, so the learner is told "at most", not "under".
+    response = ask(learner_client, "q" * 4001)
+
+    assert response.json()["error"]["message"] == (
+        "Your question is too long. Please use at most 4000 characters."
+    )
+
+
 @pytest.mark.parametrize("question", ["", " ", "\n\t  \n"])
 def test_blank_question_is_rejected(learner_client, gateway, question):
     assert_error(ask(learner_client, question), 400, "question_blank")

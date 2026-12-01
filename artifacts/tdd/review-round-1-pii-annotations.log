@@ -1,0 +1,19 @@
+# pyt.sh = docker run python:3.11-slim@sha256:7032841967d0... (repo at /workspace, .baseline ro) -> pip install -e '.[test]' -> pytest -q <args>; same container setup as scripts/test.sh stage 2
+# Review round 1, finding ST-2: models lacked OEP-30 PII docstring annotations
+# RED (models.py unchanged): pyt.sh tests/test_models.py
+E         {'no_pii': ''}
+E         Use -v to get more diff
+E       AssertionError: assert set() == {'pii', 'pii_..., 'pii_types'}
+E         
+E         Extra items in the right set:
+E         'pii'
+E         'pii_retirement'
+E         'pii_types'
+E         Use -v to get more diff
+FAILED tests/test_models.py::test_conversation_is_annotated_as_holding_no_pii
+FAILED tests/test_models.py::test_message_text_is_annotated_as_retained_free_text_pii
+2 failed, 2 passed in 0.18s
+
+# GREEN (model docstrings annotated; no migration change): pyt.sh tests/test_models.py tests/test_migrations.py
+.....                                                                    [100%]
+5 passed in 0.18s

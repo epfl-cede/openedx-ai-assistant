@@ -199,6 +199,25 @@ def test_failed_ask_shows_the_error_and_restores_the_question(assistant, reply, 
     expect(assistant.send).to_be_enabled()
 
 
+def test_oversized_question_is_sent_whole_and_kept_when_the_server_rejects_it(assistant):
+    # SPEC section 4: oversized questions are rejected, never truncated -- the
+    # browser must not cut a pasted question before the server sees it.
+    question = "Why does this proof fail? " + "x" * 4100
+    assistant.lms.ask_replies.append(error_reply("question_too_long"))
+    assistant.open()
+    expect(assistant.transcript).to_have_text(EMPTY_STATE)
+
+    assistant.question.focus()
+    assistant.page.keyboard.insert_text(question)
+    assistant.send.click()
+
+    expect(assistant.error).to_have_text("Your question is too long. Please use at most 4000 characters.")
+    (request,) = assistant.lms.requests_to(ASK_PATH)
+    assert json.loads(request.body) == {"question": question}
+    expect(assistant.question).to_have_value(question)
+    expect(assistant.transcript).to_have_text(EMPTY_STATE)
+
+
 def test_failed_first_question_brings_back_the_empty_state(assistant):
     assistant.lms.ask_replies.append(error_reply("provider_unreachable"))
     assistant.open()

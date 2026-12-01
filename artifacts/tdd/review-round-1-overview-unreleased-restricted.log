@@ -1,0 +1,20 @@
+# pyt.sh = docker run python:3.11-slim@sha256:7032841967d0... (repo at /workspace, .baseline ro) -> pip install -e '.[test]' -> pytest -q <args>; same container setup as scripts/test.sh stage 2
+# Review round 1, finding S3: course overview listed unreleased and content-group/cohort-restricted chapter/subsection titles
+# Fake/signature harness first: FakeBlock gains baseline InheritanceMixin fields start + group_access (signature test extended)
+# RED (course_overview.py unchanged): pyt.sh tests/test_course_overview_context.py tests/test_lms_signatures.py -k 'unreleased or block_fields'
+E       AssertionError: Course: Demo Course (EPFL Bio101, run 2025_T1)
+E         Course structure:
+E         - Week 1: Basics: Released lesson; Surprise quiz next week; Honors track lesson; Lesson for every group
+E         - Final exam reveal: Exam topics
+E         - Cohort A chapter: Cohort A lesson
+E       assert False
+E        +  where False = <built-in method endswith of str object at 0x7ff892d128b0>('Course structure:\n- Week 1: Basics: Released lesson; Lesson for every group')
+E        +    where <built-in method endswith of str object at 0x7ff892d128b0> = 'Course: Demo Course (EPFL Bio101, run 2025_T1)\nCourse structure:\n- Week 1: Basics: Released lesson; Surprise quiz n...ek; Honors track lesson; Lesson for every group\n- Final exam reveal: Exam topics\n- Cohort A chapter: Cohort A lesson'.endswith
+tests/test_course_overview_context.py:177: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_course_overview_context.py::test_unreleased_and_group_restricted_blocks_stay_out_of_the_prompt
+1 failed, 2 passed, 36 deselected in 0.90s
+
+# GREEN (course_overview._public_children also skips start > now and nonempty group_access): pyt.sh tests/test_course_overview_context.py tests/test_lms_signatures.py
+.......................................                                  [100%]
+39 passed in 1.11s

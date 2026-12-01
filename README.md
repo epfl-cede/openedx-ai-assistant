@@ -104,7 +104,7 @@ The **AI Assistant** tab (type `ai_assistant`, priority 45, between Course/Progr
 
 It is hidden for anonymous users, unenrolled users (also in public courses), and courses with an incomplete or malformed section. Menu visibility is not the access check: the tab page (`/courses/<course_id>/tab/ai_assistant/`) and the history, ask and reset endpoints (`/ai_assistant/courses/<course_id>/...`) each re-check membership and configuration on the server. Deprecated slash-separated course keys are not supported. The tab is dynamic: it is computed per request and never stored in a course's tab list.
 
-The page shows a disclaimer that answers are AI-generated. With `include_course_overview`, the AI's instructions also contain the course name, dates, about-page description and instructors, and the titles of visible chapters and subsections (staff-only and hidden ones are skipped; unit content is never sent). The assistant does not know which unit the learner last viewed.
+The page shows a disclaimer that answers are AI-generated. With `include_course_overview`, the AI's instructions also contain the course name, dates, about-page description and instructors, and the titles of the chapters and subsections every learner can see (staff-only, hidden, not yet released, and content group or cohort restricted ones are skipped; unit content is never sent). The assistant does not know which unit the learner last viewed.
 
 ## Limits
 
@@ -126,7 +126,7 @@ The browser sends only the new question; history always comes from the database.
 - **Moderation** runs on each question before the completion. Flagged questions are refused and nothing is stored. If the gateway has no moderation endpoint (HTTP 403, 404, 405 or 501), the question is answered without moderation, as in the reference XBlock.
 - **Provider failures** (authentication, timeout, connection, rate limit, empty or invalid response) give a fixed learner-safe message; the question stays in the input box and no assistant message is stored.
 - **Rendering**: assistant answers are Markdown rendered and sanitized on the server (no scripts, event handlers, images, or non-`http`/`https`/`mailto` links); learner text is always shown as plain text.
-- **Storage**: one conversation row per (user, course) plus append-only message rows (role and text only). Rows are deleted with the user account. **New conversation** deletes the messages after a confirmation.
+- **Storage**: one conversation row per (user, course) plus append-only message rows (role and text only). The rows are deleted if the Django user row is deleted, but Open edX account retirement keeps (and scrubs) that row, so a retired learner's conversations stay until deleted by hand (see [Known limitations](#known-limitations)). **New conversation** deletes the messages after a confirmation.
 - **Concurrency**: no database transaction or lock is held while the provider answers. Answers are appended (never overwritten) under a short row lock, so two concurrent questions are both kept. A reset bumps a counter; an answer that arrives after a reset is discarded and the learner is asked to ask again.
 - **Accessibility**: labelled question box, keyboard use (Enter sends, Shift+Enter adds a line), live status and error announcements, named buttons, a bounded scrolling transcript, and a layout that works on small screens.
 
@@ -135,6 +135,14 @@ The browser sends only the new question; history always comes from the database.
 The plugin logs provider failures as `openedx_ai_assistant provider failure code=<code> course=<course_key>`, without exception text, URLs, keys or response bodies. At INFO level and above, the gateway URL does not appear in logs.
 
 At DEBUG level, the `openai` and `httpx`/`httpcore` libraries log request details themselves, including the gateway URL and the prompt payload (with learner questions). Keep the `openai`, `httpx` and `httpcore` loggers at INFO or higher in production.
+
+## Known limitations
+
+- **Account retirement**: the plugin does not listen to the platform's `USER_RETIRE_LMS_MISC` retirement signal, so retiring a learner does not delete their stored questions and answers. Delete them by user id after the retirement: `./manage.py lms shell -c "from openedx_ai_assistant.models import Conversation; Conversation.objects.filter(user_id=<user_id>).delete()"` (the messages are deleted with the conversation).
+- **No per-user rate limit** in the plugin; add one at the gateway or reverse proxy.
+- **No translations**: learner-facing text is English; the template strings are marked for translation but no catalogs are shipped.
+- **Course overview freshness**: the overview is cached for one hour per course, so newly released or renamed chapters reach the AI's instructions up to one hour later.
+- **Not tested against a real LMS** by `scripts/test.sh`; see the manual checks below.
 
 ## Rollback
 

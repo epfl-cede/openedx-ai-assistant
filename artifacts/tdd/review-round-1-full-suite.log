@@ -1,0 +1,12 @@
+# Review round 1: full scripts/test.sh after all round-1 fixes, rerun by the fix subagent on the final round-1 tree (on top of 87e518f); exit 0
+== stage: baseline export (edx-platform 83d5f8ad8406100c592860326a9b41d0d1ab5933)
+== stage: python suite (python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34)
+============================= 371 passed in 17.33s =============================
+== stage: distribution + independence (python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34)
+== stage: fresh install of openedx_ai_assistant-0.1.0-py3-none-any.whl
+============================= 100 passed in 1.16s ==============================
+== stage: fresh install of openedx_ai_assistant-0.1.0.tar.gz
+============================= 100 passed in 1.30s ==============================
+== stage: DOM suite (mcr.microsoft.com/playwright/python:v1.58.0-noble@sha256:678457c4c323b981d8b4befc57b95366bb1bb6aa30057b1269f6b171e8d9975a)
+============================= 45 passed in 13.87s ==============================
+exit 0

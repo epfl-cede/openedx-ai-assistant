@@ -72,7 +72,8 @@ def reply(config, messages):
                 max_tokens=config.max_tokens,
                 temperature=TEMPERATURE,
             )
-        except Exception as error:  # noqa: BLE001 - every SDK failure maps to a fixed code
+        except Exception as error:  # pylint: disable=broad-except
+            # Every SDK failure maps to a fixed code.
             raise AssistantError(_failure_code(error)) from None
     return _answer_text(completion)
 
@@ -80,11 +81,10 @@ def reply(config, messages):
 def _is_flagged(client, text):
     try:
         moderation = client.moderations.create(input=text)
-    except openai.APIStatusError as error:
-        if error.status_code in MODERATION_DISABLED_STATUSES:
+    except Exception as error:  # pylint: disable=broad-except
+        if isinstance(error, openai.APIStatusError) and error.status_code in MODERATION_DISABLED_STATUSES:
             return False
-        raise AssistantError(_failure_code(error)) from None
-    except Exception as error:  # noqa: BLE001 - every SDK failure maps to a fixed code
+        # Every other SDK failure maps to a fixed code.
         raise AssistantError(_failure_code(error)) from None
     results = getattr(moderation, "results", None)
     flagged = getattr(results[0], "flagged", None) if isinstance(results, list) and results else None

@@ -4,8 +4,7 @@
          data-history-url="{{ history_url }}"
          data-ask-url="{{ ask_url }}"
          data-reset-url="{{ reset_url }}"
-         data-csrf-token="{{ csrf_token }}"
-         data-max-question-length="{{ max_question_length }}">
+         data-csrf-token="{{ csrf_token }}">
   <header class="openedx-ai-assistant__header">
     <h2 id="openedx-ai-assistant-title" class="openedx-ai-assistant__title">{% trans "AI Assistant" %}</h2>
     <p class="openedx-ai-assistant__course">{{ course_name }}</p>
@@ -34,7 +33,7 @@
   <form class="openedx-ai-assistant__form">
     <label class="openedx-ai-assistant__label" for="openedx-ai-assistant-question">{% trans "Your question" %}</label>
     <textarea id="openedx-ai-assistant-question" class="openedx-ai-assistant__question" name="question"
-              rows="3" maxlength="{{ max_question_length }}" required
+              rows="3" required
               aria-describedby="openedx-ai-assistant-hint"></textarea>
     <p id="openedx-ai-assistant-hint" class="openedx-ai-assistant__hint">{% trans "Press Enter to send, Shift+Enter for a new line." %}</p>
     <button type="submit" class="openedx-ai-assistant__send">{% trans "Send" %}</button>

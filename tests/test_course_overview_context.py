@@ -6,7 +6,7 @@ the system message is observed in the chat request the fake AI gateway records
 """
 
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import pytest
 from opaque_keys.edx.keys import CourseKey
@@ -148,6 +148,39 @@ def test_staff_only_and_hidden_blocks_and_unit_content_stay_out_of_the_prompt(
         "Staff notes", "Unlisted lesson", "DNA quiz answer key",
     ):
         assert private not in system
+
+
+def test_unreleased_and_group_restricted_blocks_stay_out_of_the_prompt(
+    learner_client, learner, gateway
+):
+    # Learners cannot see these titles in the outline yet (unreleased) or outside
+    # their content group/cohort; the overview is cached per course, not per user.
+    next_month = datetime.now(timezone.utc) + timedelta(days=30)
+    add_course(
+        children=[
+            FakeBlock(
+                "Week 1: Basics",
+                [
+                    FakeBlock("Released lesson"),
+                    FakeBlock("Surprise quiz next week", start=next_month),
+                    FakeBlock("Honors track lesson", group_access={50: [1]}),
+                    FakeBlock("Lesson for every group", group_access={50: []}),
+                ],
+            ),
+            FakeBlock("Final exam reveal", [FakeBlock("Exam topics")], start=next_month),
+            FakeBlock("Cohort A chapter", [FakeBlock("Cohort A lesson")], group_access={51: [2]}),
+        ],
+    )
+
+    overview = overview_in(system_message(learner_client, gateway, learner))
+
+    assert overview.endswith(
+        "Course structure:\n- Week 1: Basics: Released lesson; Lesson for every group"
+    ), overview
+    for private in (
+        "Surprise quiz", "Honors track", "Final exam reveal", "Exam topics", "Cohort A",
+    ):
+        assert private not in overview
 
 
 def test_default_start_sentinel_is_never_presented_as_a_date(learner_client, learner, gateway):

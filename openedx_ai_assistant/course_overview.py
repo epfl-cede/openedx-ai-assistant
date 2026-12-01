@@ -3,10 +3,11 @@
 Ports the reference XBlock's course-overview behaviour with this package's own
 code: heading, dates, about-page description and instructors, and the course
 structure (chapter and subsection titles) read from the modulestore course
-block. Only what enrolled learners can see in the course outline is used:
-chapters and subsections that are staff-only or hidden from the table of
-contents are skipped together with their children, unit content is never read,
-and course settings never take part.
+block. Only what every enrolled learner can see in the course outline is used
+(the overview is cached per course, not per user): chapters and subsections
+that are staff-only, hidden from the table of contents, not yet released, or
+restricted to content groups/cohorts are skipped together with their children,
+unit content is never read, and course settings never take part.
 """
 
 import logging
@@ -95,8 +96,9 @@ def _about_line(course_key, section, label):
 
 
 def _structure(course):
+    now = datetime.now(timezone.utc)
     lines = []
-    for chapter in _public_children(course):
+    for chapter in _public_children(course, now):
         chapter_name = _plain_text(chapter.display_name, BLOCK_NAME_MAX_LENGTH)
         if not chapter_name:
             continue
@@ -104,7 +106,7 @@ def _structure(course):
             name
             for name in (
                 _plain_text(sequential.display_name, BLOCK_NAME_MAX_LENGTH)
-                for sequential in _public_children(chapter)
+                for sequential in _public_children(chapter, now)
             )
             if name
         ][:MAX_SUBSECTIONS_PER_CHAPTER]
@@ -114,10 +116,17 @@ def _structure(course):
     return "Course structure:\n" + "\n".join(lines) if lines else ""
 
 
-def _public_children(block):
+def _public_children(block, now):
+    """Children of ``block`` shown to every learner at ``now``."""
     return [
         child for child in block.get_children()
-        if not (child.visible_to_staff_only or child.hide_from_toc)
+        if not (
+            child.visible_to_staff_only
+            or child.hide_from_toc
+            or (isinstance(child.start, datetime) and child.start > now)
+            # group_access maps partition ids to group ids; any nonempty list restricts.
+            or any((child.group_access or {}).values())
+        )
     ]
 
 

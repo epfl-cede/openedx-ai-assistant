@@ -1,0 +1,11 @@
+# pyt.sh = docker run python:3.11-slim@sha256:7032841967d0... (repo at /workspace, .baseline ro) -> pip install -e '.[test]' -> pytest -q <args>; same container setup as scripts/test.sh stage 2
+# Review round 1, finding S4: no test that the migration rolls back to zero (README rollback relies on it)
+# New test passes on the shipped migration (characterization). RED via mutation: append an irreversible migrations.RunPython(lambda apps, schema_editor: None) to 0001_initial.operations
+# RED (mutated migration): pyt.sh tests/test_migrations.py
+E               django.db.migrations.exceptions.IrreversibleError: Operation <RunPython <function Migration.<lambda> at 0x7fdbb7a6cc20>> in openedx_ai_assistant.0001_initial is not reversible
+FAILED tests/test_migrations.py::test_migrations_roll_back_to_zero_and_forward_again
+1 failed, 1 passed in 0.39s
+
+# GREEN (mutation reverted, shipped migration): pyt.sh tests/test_migrations.py
+..                                                                       [100%]
+2 passed in 0.25s

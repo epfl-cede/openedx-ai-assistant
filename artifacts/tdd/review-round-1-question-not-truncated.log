@@ -1,0 +1,36 @@
+# domt.sh = docker run mcr.microsoft.com/playwright/python:v1.58.0-noble@sha256:678457c4c323... (repo at /workspace, .baseline ro) -> pip install -e '.[test,dom]' -> pytest -q --browser chromium <args>; same container setup as scripts/test.sh stage 4
+# Review round 1, finding S1 (+ ST-9): textarea maxlength=4000 truncated oversized questions in the browser
+# RED (template still has maxlength): domt.sh tests/dom/test_chat_ui.py -k oversized
+    def test_oversized_question_is_sent_whole_and_kept_when_the_server_rejects_it(assistant):
+        # SPEC section 4: oversized questions are rejected, never truncated -- the
+        # browser must not cut a pasted question before the server sees it.
+        question = "Why does this proof fail? " + "x" * 4100
+        assistant.lms.ask_replies.append(error_reply("question_too_long"))
+        assistant.open()
+        expect(assistant.transcript).to_have_text(EMPTY_STATE)
+    
+        assistant.question.focus()
+        assistant.page.keyboard.insert_text(question)
+        assistant.send.click()
+    
+        expect(assistant.error).to_have_text("Your question is too long. Please use at most 4000 characters.")
+        (request,) = assistant.lms.requests_to(ASK_PATH)
+>       assert json.loads(request.body) == {"question": question}
+E       AssertionError: assert {'question': ...xxxxxxxxxxxx'} == {'question': ...xxxxxxxxxxxx'}
+E         
+E         Differing items:
+E         {'question': 'Why does this proof fail? xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'} != {'question': 'Why does this proof fail? xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'}
+E         Use -v to get more diff
+
+tests/dom/test_chat_ui.py:216: AssertionError
+=========================== short test summary info ============================
+FAILED tests/dom/test_chat_ui.py::test_oversized_question_is_sent_whole_and_kept_when_the_server_rejects_it[chromium]
+1 failed, 20 deselected in 1.47s
+
+# GREEN (template without maxlength/data-max-question-length; fragments.py context trimmed): domt.sh tests/dom
+.............................................                            [100%]
+45 passed in 14.53s
+
+# GREEN: pyt.sh tests/test_tab_fragment.py
+............................                                             [100%]
+28 passed in 0.47s

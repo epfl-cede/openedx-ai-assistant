@@ -27,6 +27,8 @@ _course_staff = set()
 
 # xmodule/course_metadata_utils.py DEFAULT_START_DATE: the default of CourseFields.start.
 DEFAULT_START_DATE = datetime(2030, 1, 1, tzinfo=timezone.utc)
+# The default start of a FakeBlock: long past, so the block is released.
+RELEASED_START_DATE = datetime(2020, 1, 1, tzinfo=timezone.utc)
 
 
 @dataclass
@@ -38,6 +40,10 @@ class FakeBlock:
     # xmodule/modulestore/inheritance.py InheritanceMixin fields.
     visible_to_staff_only: bool = False
     hide_from_toc: bool = False
+    # Real blocks inherit the course start; fake blocks are released unless a test says otherwise.
+    start: datetime = RELEASED_START_DATE
+    # {partition_id: [group_id, ...]}; empty (or only empty lists) means no group restriction.
+    group_access: dict = field(default_factory=dict)
 
     def get_children(self):
         return list(self.children)

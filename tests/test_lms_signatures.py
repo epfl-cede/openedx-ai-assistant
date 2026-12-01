@@ -405,7 +405,9 @@ OVERVIEW_BLOCK_FIELDS = {
     ("xmodule/course_block.py", "CourseFields"): [
         "display_name", "start", "end", "enrollment_start", "enrollment_end", "self_paced",
     ],
-    ("xmodule/modulestore/inheritance.py", "InheritanceMixin"): ["visible_to_staff_only", "hide_from_toc"],
+    ("xmodule/modulestore/inheritance.py", "InheritanceMixin"): [
+        "visible_to_staff_only", "hide_from_toc", "start", "group_access",
+    ],
 }
 
 

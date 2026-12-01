@@ -16,7 +16,6 @@ from web_fragments.fragment import Fragment
 from web_fragments.views import FragmentView
 
 from openedx_ai_assistant.access import authorize
-from openedx_ai_assistant.conversations import QUESTION_MAX_LENGTH
 from openedx_ai_assistant.errors import AssistantError
 
 TEMPLATE = "openedx_ai_assistant/assistant.html"
@@ -37,7 +36,6 @@ class AiAssistantFragmentView(FragmentView):
             "history_url": reverse("openedx_ai_assistant:history", args=[course_id]),
             "ask_url": reverse("openedx_ai_assistant:ask", args=[course_id]),
             "reset_url": reverse("openedx_ai_assistant:reset", args=[course_id]),
-            "max_question_length": QUESTION_MAX_LENGTH,
             "include_course_overview": access.config.include_course_overview,
         }
         fragment = Fragment(render_to_string(TEMPLATE, context, request=request))

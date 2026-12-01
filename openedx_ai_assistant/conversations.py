@@ -33,8 +33,12 @@ COURSE_OVERVIEW_INTRO = "\n\nGeneral information about this course:\n"
 
 @dataclass(frozen=True)
 class ChatMessage:
-    role: str
+    role: str  # USER_ROLE or ASSISTANT_ROLE
     content: str
+
+
+USER_ROLE = Message.USER
+ASSISTANT_ROLE = Message.ASSISTANT
 
 
 def history(user, course_key):
@@ -75,7 +79,7 @@ def ask(user, course_key, config, question):
     prompt = (
         [{"role": "system", "content": _system_prompt(course_key, config)}]
         + [{"role": message.role, "content": message.content} for message in recent]
-        + [{"role": Message.USER, "content": question}]
+        + [{"role": USER_ROLE, "content": question}]
     )
     try:
         answer = providers.reply(config, prompt)
@@ -92,7 +96,7 @@ def ask(user, course_key, config, question):
         Message.objects.create(conversation=conversation, role=Message.USER, content=question)
         Message.objects.create(conversation=conversation, role=Message.ASSISTANT, content=answer)
         _drop_messages_beyond_limit(conversation)
-    return ChatMessage(Message.USER, question), ChatMessage(Message.ASSISTANT, answer)
+    return ChatMessage(USER_ROLE, question), ChatMessage(ASSISTANT_ROLE, answer)
 
 
 def reset(user, course_key):

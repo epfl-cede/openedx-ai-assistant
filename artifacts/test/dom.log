@@ -4,13 +4,13 @@ django: version: 5.2.19, settings: tests.settings (from ini)
 rootdir: /workspace
 configfile: pyproject.toml
 plugins: base-url-2.1.0, anyio-4.16.0, django-4.14.0, playwright-0.7.2
-collected 44 items
+collected 45 items
 
-tests/dom/test_chat_ui.py ....................                           [ 45%]
-tests/dom/test_layout.py ....                                            [ 54%]
-tests/dom/test_legacy_requirejs.py ..                                    [ 59%]
+tests/dom/test_chat_ui.py .....................                          [ 46%]
+tests/dom/test_layout.py ....                                            [ 55%]
+tests/dom/test_legacy_requirejs.py ..                                    [ 60%]
 tests/dom/test_reset.py ...............                                  [ 93%]
 tests/dom/test_sanitization.py ...                                       [100%]
 
 --------- generated xml file: /workspace/artifacts/test/dom-junit.xml ----------
-============================= 44 passed in 15.05s ==============================
+============================= 45 passed in 13.87s ==============================

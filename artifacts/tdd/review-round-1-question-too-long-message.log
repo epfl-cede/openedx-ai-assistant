@@ -1,0 +1,22 @@
+# pyt.sh = docker run python:3.11-slim@sha256:7032841967d0... (repo at /workspace, .baseline ro) -> pip install -e '.[test]' -> pytest -q <args>; same container setup as scripts/test.sh stage 2
+# Review round 1, finding S2: question_too_long message says 'at most 4000' (4000 is accepted)
+# RED (before errors.py change): /tmp/rf/pyt.sh tests/test_http_ask.py -k inclusive
+            "Your question is too long. Please use at most 4000 characters."
+        )
+E       AssertionError: assert 'Your questio...0 characters.' == 'Your questio...0 characters.'
+E         
+E         - Your question is too long. Please use at most 4000 characters.
+E         ?                                    ^ ^^^^^^^^
+E         + Your question is too long. Please keep it under 4000 characters.
+E         ?                                   ++++++++ ^^ ^
+
+tests/test_http_ask.py:208: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Bad Request: /ai_assistant/courses/course-v1:edX+Demo+2025/ask/
+=========================== short test summary info ============================
+FAILED tests/test_http_ask.py::test_question_too_long_message_states_the_inclusive_4000_character_limit
+1 failed, 33 deselected in 0.39s
+
+# GREEN (after errors.py change): /tmp/rf/pyt.sh tests/test_http_ask.py
+..................................                                       [100%]
+34 passed in 0.94s

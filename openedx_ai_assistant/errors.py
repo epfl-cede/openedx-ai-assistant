@@ -18,7 +18,7 @@ ERRORS = {
     "question_blank": (400, "Please enter a question."),
     "question_too_long": (
         400,
-        "Your question is too long. Please keep it under 4000 characters.",
+        "Your question is too long. Please use at most 4000 characters.",
     ),
     "content_flagged": (
         422,

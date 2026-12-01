@@ -14,10 +14,10 @@ from opaque_keys.edx.keys import CourseKey
 from openedx_ai_assistant import lms
 from openedx_ai_assistant.configuration import (
     INCOMPLETE,
+    AssistantConfig,
     ConfigurationError,
     parse_assistant_settings,
 )
-from openedx_ai_assistant.configuration import AssistantConfig
 from openedx_ai_assistant.errors import AssistantError
 
 
@@ -36,8 +36,7 @@ def assistant_config_for(user, course):
     Codes: ``authentication_required``, ``forbidden``, ``not_configured``
     (incomplete settings), ``misconfigured`` (malformed settings).
     """
-    if user is None or not user.is_authenticated:
-        raise AssistantError("authentication_required")
+    _require_authenticated(user)
     if not lms.EnrolledTab.is_enabled(course, user=user):
         raise AssistantError("forbidden")
     try:
@@ -57,9 +56,14 @@ def authorize(user, course_id):
         course_key = CourseKey.from_string(course_id)
     except InvalidKeyError as error:
         raise AssistantError("not_found") from error
-    if user is None or not user.is_authenticated:
-        raise AssistantError("authentication_required")
+    # Before the course lookup: anonymous requests never reach the modulestore.
+    _require_authenticated(user)
     course = lms.get_course(course_key)
     if course is None:
         raise AssistantError("not_found")
     return CourseAccess(course_key, course, assistant_config_for(user, course))
+
+
+def _require_authenticated(user):
+    if user is None or not user.is_authenticated:
+        raise AssistantError("authentication_required")

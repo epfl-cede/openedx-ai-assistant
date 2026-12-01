@@ -1,0 +1,12 @@
+# pyt.sh = docker run python:3.11-slim@sha256:7032841967d0... (repo at /workspace, .baseline ro) -> pip install -e '.[test]' -> pytest -q <args>; same container setup as scripts/test.sh stage 2
+# Review round 1, findings ST-1 (README claimed rows are deleted with the user account; retirement not documented) and S3 (README overview wording)
+# RED (README unchanged): pyt.sh tests/test_readme.py
+E       assert None
+FAILED tests/test_readme.py::test_overview_description_names_every_kind_of_skipped_block
+FAILED tests/test_readme.py::test_storage_note_does_not_claim_account_retirement_deletes_conversations
+FAILED tests/test_readme.py::test_known_limitations_cover_retirement_with_a_manual_deletion_step
+3 failed, 15 passed in 0.20s
+
+# GREEN (README: overview wording, storage note, new 'Known limitations' section): pyt.sh tests/test_readme.py
+..................                                                       [100%]
+18 passed in 0.10s
