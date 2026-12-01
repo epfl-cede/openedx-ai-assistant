@@ -1,17 +1,19 @@
 # TEST_RESULTS
 
-Step-4 verification run (initial, after implementation; fix round 0/3). Result: **GREEN**.
+Step-4 verification run after review fix round 1/3 (fixes in `67bef51`). Result: **GREEN**.
+
+Previous run: initial step-4 verification on `99bb48e` (fix round 0), GREEN with python 361, wheel 100, sdist 100, DOM 44 passed, 0 failed, 0 skipped.
 
 ## Checkouts
 
 | Checkout | Branch | HEAD | `git status --short` |
 |---|---|---|---|
-| `/home/bench/src/openedx-ai-assistant` (target) | `claude/init-implementation` | tested `99bb48e6f9cd6976189131cb399e701a3806e5fa` | clean before the run; after it only the regenerated `artifacts/test/*` |
+| `/home/bench/src/openedx-ai-assistant` (target) | `claude/init-implementation` | tested `c355be0520e93b77ae5802de8db22725d6bf2ca7` (round-1 fixes `67bef51` + handoff commit) | clean before the run; after it only the regenerated `artifacts/test/*` |
 | `/home/bench/src/edx-platform` (read-only reference) | `open-release/ulmo-sms.master` | `83d5f8ad8406100c592860326a9b41d0d1ab5933` (= EDX_PLATFORM_SHA, unchanged) | empty |
 | `/home/bench/src/chatgpt-xblock` (read-only reference) | `main` | `35c8aeb45c229c2c10c06c42cb1c9afabe18aa82` (unchanged) | empty |
 
 - BASE_SHA: `347587b0439c2102dda21ad1444bd49e8e1e2a81`
-- Commits BASE_SHA..tested HEAD: 26 (`git log --oneline 347587b..99bb48e`); the tested HEAD was already on `origin/claude/init-implementation`.
+- Commits BASE_SHA..tested HEAD: 30 (`git log --oneline 347587b..c355be0`); the tested HEAD was already on `origin/claude/init-implementation`.
 
 ## Command
 
@@ -21,7 +23,7 @@ The single documented command, run from the checkout root on the host (it only c
 scripts/test.sh
 ```
 
-Exit code 0, wall time 2m06s. Its stages:
+Exit code 0, wall time 2m06s. Full console output: `artifacts/test/test-sh.log`. Its stages:
 
 1. Baseline export: `git -C ~/src/edx-platform show 83d5f8a…:<path>` for each file listed in `scripts/test.sh` into `.baseline/<SHA>/` (git-ignored). edx-platform is never mounted and never on `sys.path`.
 2. Python suite: `docker run --rm … -v <repo>:/workspace -v .baseline/<SHA>:/baseline:ro python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34` → `pip install -e /workspace[test]`, `pytest --ignore=tests/dom --ignore=tests/install --junitxml=artifacts/test/python-junit.xml`.
@@ -34,23 +36,23 @@ None of the containers mounts `~/src/chatgpt-xblock`. No `docker build`, no `epf
 
 | Suite | Image | Tests | Passed | Failed | Errors | Skipped | Log / JUnit |
 |---|---|---|---|---|---|---|---|
-| Python (HTTP, conversation/provider, tab, fragment, config, LMS signatures, dependency resolution, packaging, migrations, README) | python:3.11-slim | 361 | 361 | 0 | 0 | 0 | `artifacts/test/python.log`, `python-junit.xml` |
+| Python (HTTP, conversation/provider, tab, fragment, config, LMS signatures, dependency resolution, packaging, models, migrations, README) | python:3.11-slim | 371 | 371 | 0 | 0 | 0 | `artifacts/test/python.log`, `python-junit.xml` |
 | Installed wheel (fresh container) | python:3.11-slim | 100 | 100 | 0 | 0 | 0 | `artifacts/test/dist.log`, `dist-wheel-junit.xml` |
 | Installed sdist (fresh container) | python:3.11-slim | 100 | 100 | 0 | 0 | 0 | `artifacts/test/dist.log`, `dist-sdist-junit.xml` |
-| DOM (Playwright, Chromium) | playwright/python v1.58.0-noble | 44 | 44 | 0 | 0 | 0 | `artifacts/test/dom.log`, `dom-junit.xml` |
-| **Total** | | **605** | **605** | **0** | **0** | **0** | |
+| DOM (Playwright, Chromium) | playwright/python v1.58.0-noble | 45 | 45 | 0 | 0 | 0 | `artifacts/test/dom.log`, `dom-junit.xml` |
+| **Total** | | **616** | **616** | **0** | **0** | **0** | |
 
 Per-module counts:
-- Python: test_configuration 68, test_markdown_rendering 40, test_http_provider_failures 39, test_http_ask 33, test_tab_fragment 28, test_http_reset_isolation 27, test_tab 26, test_lms_signatures 24, test_http_access 18, test_readme 15, test_course_overview_context 14, test_http_history_bounds 10, test_providers 10, test_packaging 5, test_dependency_resolution 3, test_migrations 1.
+- Python: test_configuration 68, test_markdown_rendering 40, test_http_provider_failures 39, test_http_ask 34, test_tab_fragment 28, test_http_reset_isolation 27, test_tab 26, test_lms_signatures 24, test_http_access 18, test_readme 18, test_course_overview_context 15, test_http_history_bounds 10, test_providers 10, test_packaging 5, test_models 4, test_dependency_resolution 3, test_migrations 2.
 - Wheel and sdist (each): test_installed_distribution 32 (incl. `test_chatgptxblock_is_not_importable`, `test_no_chatgpt_xblock_distribution_is_installed`, metadata/import/`ai_endpoint` scans, entry points, shipped templates/static/migrations) + test_configuration 68.
-- DOM: test_chat_ui 20, test_reset 15, test_layout 4, test_sanitization 3, test_legacy_requirejs 2. Screenshot: `artifacts/ai-assistant.png`.
+- DOM: test_chat_ui 21, test_reset 15, test_layout 4, test_sanitization 3, test_legacy_requirejs 2. Screenshot: `artifacts/ai-assistant.png`.
 
 Skipped / unavailable: none. All four JUnit files report `skipped="0"`, and `tests/` and `openedx_ai_assistant/` contain no `skip`, `skipif`, `xfail` or `importorskip`.
 
 ## Independence (no chatgpt-xblock)
 
 - The wheel and sdist containers assert that `import chatgptxblock` fails and that no `chatgpt-xblock` distribution is installed (passed in both).
-- `artifacts/test/python-deps.txt`: freeze of the Python-suite environment (`pip install -e /workspace[test]` in the same image). `import chatgptxblock` → `ModuleNotFoundError`.
+- `artifacts/test/python-deps.txt`: freeze of the Python-suite environment (`pip install -e /workspace[test]` in the same image). `import chatgptxblock` → `ModuleNotFoundError`. Re-frozen for this run: identical package set.
 - Main resolved versions there: Django 5.2.19, openai 2.54.0, edx-opaque-keys 4.0.0, web-fragments 4.0.0, Markdown 3.11.4, nh3 0.3.8, httpx 0.29.0, pytest 9.2.0, pytest-django 4.14.0. DOM image: playwright 1.58.0. The build tools are listed in `artifacts/test/dist.log`.
 - Dependency resolution against `base.txt` at EDX_PLATFORM_SHA (`tests/test_dependency_resolution.py`, 3 passed): the only conflict is the documented `openai==0.28.1` pin, and every other pin resolves.
 
@@ -66,3 +68,4 @@ Each of the 18 slices keeps its red output and green rerun in `artifacts/tdd/<sl
 - `artifacts/tdd/tab-enablement.log`: `FAILED tests/test_tab.py::test_disabled_for_unenrolled_user` … `2 failed, 24 passed` → green.
 - `artifacts/tdd/provider-failures-moderation.log`: `FAILED …test_flagged_question_is_refused_without_a_completion_and_history_is_unchanged`, `…test_disabled_moderation_endpoint_fails_open[403]` → green.
 - `artifacts/tdd/browser-chat-ui.log`: `test_failed_ask_shows_the_error_and_restores_the_question[chromium-provider-timeout]` failing → green.
+- Review round 1 fixes keep their red/green output in `artifacts/tdd/review-round-1-*.log` (question not truncated, 4000-char message, overview skips unreleased/group-restricted blocks, migration rollback, PII annotations, README retirement/overview).

@@ -32,4 +32,4 @@ tests/test_readme.py ..................                                  [ 98%]
 tests/test_tab.py ......                                                 [100%]
 
 -------- generated xml file: /workspace/artifacts/test/python-junit.xml --------
-============================= 371 passed in 17.33s =============================
+============================= 371 passed in 17.29s =============================
