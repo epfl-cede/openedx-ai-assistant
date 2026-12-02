@@ -162,6 +162,42 @@ def test_another_courses_configuration_does_not_enable_the_tab(tab_class, make_u
     assert tab_class.is_enabled(unconfigured, user=learner) is False
 
 
+# The Learning MFE's course_metadata view builds the tab list from a CourseOverview
+# (lms/djangoapps/course_home_api/course_metadata/views.py), not the course block.
+
+
+@pytest.mark.django_db
+def test_enabled_when_the_lms_passes_a_course_overview(tab_class, make_user):
+    add_course()
+    learner = make_user()
+    fake_lms.enroll(learner, COURSE_KEY)
+
+    overview = fake_lms.FakeCourseOverview(id=COURSE_KEY)
+
+    assert tab_class.is_enabled(overview, user=learner) is True
+
+
+@pytest.mark.django_db
+def test_disabled_when_the_lms_passes_an_unconfigured_course_overview(tab_class, make_user):
+    add_course(other_course_settings={})
+    learner = make_user()
+    fake_lms.enroll(learner, COURSE_KEY)
+
+    overview = fake_lms.FakeCourseOverview(id=COURSE_KEY)
+
+    assert tab_class.is_enabled(overview, user=learner) is False
+
+
+@pytest.mark.django_db
+def test_disabled_when_the_course_overview_has_no_course_block(tab_class, make_user):
+    learner = make_user()
+    fake_lms.enroll(learner, COURSE_KEY)
+
+    overview = fake_lms.FakeCourseOverview(id=COURSE_KEY)
+
+    assert tab_class.is_enabled(overview, user=learner) is False
+
+
 INCOMPLETE_SETTINGS = {
     "no other course settings": {},
     "section not an object": {"ai_assistant": "https://gateway.example.com/v1"},

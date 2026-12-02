@@ -38,6 +38,10 @@ BASELINE_FILES=(
     lms/djangoapps/courseware/views/views.py
     xmodule/course_block.py
     xmodule/course_metadata_utils.py
+    # The Learning MFE builds the tab list from a CourseOverview, not the course block.
+    lms/djangoapps/course_home_api/course_metadata/views.py
+    lms/djangoapps/course_api/api.py
+    openedx/core/djangoapps/content/course_overviews/models.py
     xmodule/modulestore/inheritance.py
     openedx/core/djangoapps/plugins/constants.py
     openedx/envs/common.py

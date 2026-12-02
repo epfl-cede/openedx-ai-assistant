@@ -386,6 +386,33 @@ def test_other_course_settings_is_a_dict_course_field():
     assert isinstance(field.value, ast.Call) and ast.unparse(field.value.func) == "Dict"
 
 
+def test_mfe_tab_list_is_built_from_a_course_overview_without_other_course_settings():
+    """``is_enabled`` may get a ``CourseOverview``: it has ``id`` but no ``other_course_settings``."""
+    get = _find(_baseline_tree("lms/djangoapps/course_home_api/course_metadata/views.py"),
+                "CourseHomeMetadataView.get")
+    statements = [ast.unparse(node) for node in ast.walk(get) if isinstance(node, ast.Assign)]
+    calls = [ast.unparse(node) for node in ast.walk(get) if isinstance(node, ast.Call)]
+    assert "course = course_detail(request, request.user.username, course_key)" in statements
+    assert "get_course_tab_list(request.user, course)" in calls
+
+    course_detail = _find(_baseline_tree("lms/djangoapps/course_api/api.py"), "course_detail")
+    assert ast.unparse(course_detail.body[-1]) == "return overview"
+    assert "overview = get_course_overview_with_access(user, get_permission_for_course_about(), course_key)" in [
+        ast.unparse(node) for node in course_detail.body if isinstance(node, ast.Assign)
+    ]
+
+    overview = _find(_baseline_tree("openedx/core/djangoapps/content/course_overviews/models.py"), "CourseOverview")
+    for name in fake_lms.FakeCourseOverview.__dataclass_fields__:
+        _find(overview, name)
+    members = {getattr(node, "name", None) for node in overview.body} | {
+        target.id for node in overview.body if isinstance(node, ast.Assign)
+        for target in node.targets if isinstance(target, ast.Name)
+    }
+    assert "other_course_settings" not in members
+    assert "__getattr__" not in members
+    assert not hasattr(fake_lms.FakeCourseOverview(id=None), "other_course_settings")
+
+
 def test_default_start_date_sentinel_is_2030_01_01_utc():
     from openedx_ai_assistant import course_overview
 

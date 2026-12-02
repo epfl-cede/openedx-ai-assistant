@@ -33,6 +33,9 @@ class CourseAccess:
 def assistant_config_for(user, course):
     """The course's ``AssistantConfig`` for ``user``, or raise ``AssistantError``.
 
+    ``course`` is the course block or a ``CourseOverview`` (the Learning MFE's
+    ``course_metadata`` view builds the tab list from one).
+
     Codes: ``authentication_required``, ``forbidden``, ``not_configured``
     (incomplete settings), ``misconfigured`` (malformed settings).
     """
@@ -40,7 +43,7 @@ def assistant_config_for(user, course):
     if not lms.EnrolledTab.is_enabled(course, user=user):
         raise AssistantError("forbidden")
     try:
-        return parse_assistant_settings(course.other_course_settings)
+        return parse_assistant_settings(_other_course_settings(course))
     except ConfigurationError as error:
         code = "not_configured" if error.kind == INCOMPLETE else "misconfigured"
         raise AssistantError(code) from error
@@ -62,6 +65,17 @@ def authorize(user, course_id):
     if course is None:
         raise AssistantError("not_found")
     return CourseAccess(course_key, course, assistant_config_for(user, course))
+
+
+def _other_course_settings(course):
+    """The block field ``other_course_settings``; ``None`` if the course block is missing.
+
+    A ``CourseOverview`` lacks the field, so its course block is loaded by ``id``.
+    """
+    if hasattr(course, "other_course_settings"):
+        return course.other_course_settings
+    block = lms.get_course(course.id)
+    return None if block is None else block.other_course_settings
 
 
 def _require_authenticated(user):

@@ -24,7 +24,11 @@ class AiAssistantTab(lms.TabFragmentViewMixin, lms.EnrolledTab):
 
     @classmethod
     def is_enabled(cls, course, user=None):
-        """Enrolled learner or course staff, and complete, valid course settings."""
+        """Enrolled learner or course staff, and complete, valid course settings.
+
+        ``course`` is the course block (legacy courseware) or a ``CourseOverview``
+        (Learning MFE ``course_metadata`` API).
+        """
         try:
             assistant_config_for(user, course)
         except AssistantError:

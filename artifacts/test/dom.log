@@ -1,6 +1,6 @@
 ============================= test session starts ==============================
 platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0
-django: version: 5.2.19, settings: tests.settings (from ini)
+django: version: 5.2.20, settings: tests.settings (from ini)
 rootdir: /workspace
 configfile: pyproject.toml
 plugins: base-url-2.1.0, anyio-4.16.0, django-4.14.0, playwright-0.7.2
@@ -13,4 +13,4 @@ tests/dom/test_reset.py ...............                                  [ 93%]
 tests/dom/test_sanitization.py ...                                       [100%]
 
 --------- generated xml file: /workspace/artifacts/test/dom-junit.xml ----------
-============================= 45 passed in 14.60s ==============================
+============================= 45 passed in 13.98s ==============================

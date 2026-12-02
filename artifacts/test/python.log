@@ -1,30 +1,30 @@
 ============================= test session starts ==============================
 platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0
-django: version: 5.2.19, settings: tests.settings (from ini)
+django: version: 5.2.20, settings: tests.settings (from ini)
 rootdir: /workspace
 configfile: pyproject.toml
 testpaths: tests
 plugins: anyio-4.16.0, django-4.14.0
-collected 371 items
+collected 375 items
 
 tests/test_course_overview_context.py ...............                    [  4%]
 tests/test_http_access.py ..................                             [  8%]
-tests/test_http_ask.py ..................................                [ 18%]
+tests/test_http_ask.py ..................................                [ 17%]
 tests/test_http_history_bounds.py ..........                             [ 20%]
-tests/test_http_provider_failures.py ................................... [ 30%]
-....                                                                     [ 31%]
+tests/test_http_provider_failures.py ................................... [ 29%]
+....                                                                     [ 30%]
 tests/test_http_reset_isolation.py .......................               [ 37%]
 tests/test_markdown_rendering.py ....................................... [ 47%]
-.                                                                        [ 48%]
+.                                                                        [ 47%]
 tests/test_migrations.py .                                               [ 48%]
-tests/test_tab.py ....................                                   [ 53%]
+tests/test_tab.py .......................                                [ 54%]
 tests/test_tab_fragment.py ............................                  [ 61%]
 tests/test_http_reset_isolation.py ....                                  [ 62%]
 tests/test_migrations.py .                                               [ 62%]
 tests/test_configuration.py ............................................ [ 74%]
 ........................                                                 [ 81%]
 tests/test_dependency_resolution.py ...                                  [ 81%]
-tests/test_lms_signatures.py ........................                    [ 88%]
+tests/test_lms_signatures.py .........................                   [ 88%]
 tests/test_models.py ....                                                [ 89%]
 tests/test_packaging.py .....                                            [ 90%]
 tests/test_providers.py ..........                                       [ 93%]
@@ -32,4 +32,4 @@ tests/test_readme.py ..................                                  [ 98%]
 tests/test_tab.py ......                                                 [100%]
 
 -------- generated xml file: /workspace/artifacts/test/python-junit.xml --------
-============================= 371 passed in 17.29s =============================
+============================= 375 passed in 18.73s =============================

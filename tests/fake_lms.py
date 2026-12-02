@@ -69,6 +69,18 @@ class FakeCourse:
         return list(self.children)
 
 
+@dataclass
+class FakeCourseOverview:
+    """A ``CourseOverview`` (openedx/core/djangoapps/content/course_overviews/models.py).
+
+    What the Learning MFE's ``course_metadata`` view passes to ``get_course_tab_list``.
+    It has the course ``id`` but, unlike the course block, no ``other_course_settings``.
+    """
+
+    id: object
+    display_name: str = "Demo Course"
+
+
 def reset():
     """Forget every course, about item, enrollment and course staff role."""
     _courses.clear()
