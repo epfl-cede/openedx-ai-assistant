@@ -16,7 +16,7 @@ class Conversation(models.Model):
     """Head row per ``(user, course_key)`` owning the next message sequence."""
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
-    course_key = CourseKeyField()
+    course_key = CourseKeyField(max_length=255)
     next_seq = models.PositiveBigIntegerField(default=1)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -42,7 +42,7 @@ class ConversationMessage(models.Model):
         on_delete=models.CASCADE,
         db_index=True,
     )
-    course_key = CourseKeyField()
+    course_key = CourseKeyField(max_length=255)
     seq = models.PositiveBigIntegerField()
     role = models.CharField(max_length=16, choices=ROLE_CHOICES)
     content = models.TextField()

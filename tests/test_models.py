@@ -39,6 +39,11 @@ def test_conversation_fields_and_constraints():
 
     course_key_field = Conversation._meta.get_field("course_key")
     assert isinstance(course_key_field, CourseKeyField)
+    # Regression: edx-opaque-keys==3.0.0 (pinned by edx-platform ulmo) has no
+    # default max_length, so an unset max_length raises Django's fields.E120
+    # system check on MySQL (Docker build failure). The committed 0001_initial
+    # migration already declares max_length=255; the model must match it.
+    assert course_key_field.max_length == 255
 
     next_seq_field = Conversation._meta.get_field("next_seq")
     assert isinstance(next_seq_field, models.PositiveBigIntegerField)
@@ -56,9 +61,9 @@ def test_conversation_message_fields_and_constraints():
     assert user_field.remote_field.model == get_user_model()
     assert user_field.db_index is True
 
-    assert isinstance(
-        ConversationMessage._meta.get_field("course_key"), CourseKeyField
-    )
+    course_key_field = ConversationMessage._meta.get_field("course_key")
+    assert isinstance(course_key_field, CourseKeyField)
+    assert course_key_field.max_length == 255
 
     seq_field = ConversationMessage._meta.get_field("seq")
     assert isinstance(seq_field, models.PositiveBigIntegerField)
