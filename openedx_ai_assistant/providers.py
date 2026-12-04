@@ -2,15 +2,14 @@
 
 from openai import (
     APIConnectionError,
+    APIStatusError,
     APITimeoutError,
     AuthenticationError,
-    APIStatusError,
     OpenAI,
     RateLimitError,
 )
 
 from openedx_ai_assistant.configuration import PLACEHOLDER_API_KEY
-
 
 PROVIDER_TIMEOUT = 30
 
@@ -21,9 +20,7 @@ ERROR_MESSAGES = {
     "authentication": (
         "The AI service could not authenticate the request. Please contact course staff."
     ),
-    "timeout": (
-        "The AI service did not respond within 30 seconds. Please try again."
-    ),
+    "timeout": ("The AI service did not respond within 30 seconds. Please try again."),
     "rate_limit": (
         "The AI service is receiving too many requests right now. "
         "Please wait a moment and try again."

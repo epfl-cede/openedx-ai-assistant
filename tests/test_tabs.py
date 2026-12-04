@@ -4,14 +4,13 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import django
+import pytest
 from django.conf import settings
 from django.core.exceptions import PermissionDenied
-import pytest
 
-from openedx_ai_assistant import configuration, lms
+from openedx_ai_assistant import lms
 from openedx_ai_assistant.fragments import AIAssistantFragmentView
 from openedx_ai_assistant.tabs import AIAssistantTab
-
 
 COURSE_KEY = "course-v1:Example+Course+2026"
 VALID_SECTION = {
@@ -22,13 +21,18 @@ VALID_SECTION = {
 
 if not settings.configured:
     settings.configure(
-        TEMPLATES=[{
-            "BACKEND": "django.template.backends.django.DjangoTemplates",
-            "DIRS": [
-                str(Path(__file__).resolve().parents[1]
-                    / "openedx_ai_assistant" / "templates")
-            ],
-        }],
+        TEMPLATES=[
+            {
+                "BACKEND": "django.template.backends.django.DjangoTemplates",
+                "DIRS": [
+                    str(
+                        Path(__file__).resolve().parents[1]
+                        / "openedx_ai_assistant"
+                        / "templates"
+                    )
+                ],
+            }
+        ],
     )
     django.setup()
 
@@ -64,7 +68,11 @@ def learner():
 
 @pytest.fixture
 def enabled_lms(monkeypatch, course):
-    monkeypatch.setattr(lms, "is_enrolled_or_staff", lambda user, requested: bool(user and user.is_authenticated))
+    monkeypatch.setattr(
+        lms,
+        "is_enrolled_or_staff",
+        lambda user, requested: bool(user and user.is_authenticated),
+    )
     monkeypatch.setattr(lms, "get_course_block", lambda course_key: course)
     monkeypatch.setattr(lms, "get_authorized_course", lambda user, course_key: course)
     monkeypatch.setattr(
@@ -104,9 +112,7 @@ def test_anonymous_and_unenrolled_users_do_not_get_an_enabled_tab(
     assert not AIAssistantTab.is_enabled(
         course, SimpleNamespace(is_authenticated=False)
     )
-    assert not AIAssistantTab.is_enabled(
-        course, SimpleNamespace(is_authenticated=True)
-    )
+    assert not AIAssistantTab.is_enabled(course, SimpleNamespace(is_authenticated=True))
 
 
 @pytest.mark.parametrize("role", ["staff", "instructor"])
@@ -237,9 +243,7 @@ def test_fragment_uses_the_authorized_course_key_for_configuration_and_overview(
     ]
 
 
-def test_fragment_exposes_only_same_course_http_endpoint_urls(
-    enabled_lms, learner
-):
+def test_fragment_exposes_only_same_course_http_endpoint_urls(enabled_lms, learner):
     fragment = AIAssistantFragmentView().render_to_fragment(
         SimpleNamespace(user=learner), COURSE_KEY
     )

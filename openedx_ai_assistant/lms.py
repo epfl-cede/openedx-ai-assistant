@@ -94,9 +94,7 @@ def get_authorized_course(user, course_key):
 
         course_key = CourseKey.from_string(course_key)
     try:
-        return get_course_with_access(
-            user, "load", course_key, check_if_enrolled=True
-        )
+        return get_course_with_access(user, "load", course_key, check_if_enrolled=True)
     except CourseAccessRedirect:
         raise PermissionDenied from None
 

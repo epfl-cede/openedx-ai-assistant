@@ -1,7 +1,7 @@
 """Thin authorized JSON adapters for course-scoped conversations."""
 
-from functools import wraps
 import json
+from functools import wraps
 
 from django.core.exceptions import PermissionDenied
 from django.http import Http404, JsonResponse
@@ -10,13 +10,15 @@ from django.views.decorators.http import require_http_methods
 from openedx_ai_assistant import configuration, conversations, lms
 from openedx_ai_assistant.providers import ProviderError
 
-
 PUBLIC_ERRORS = {
     "access_denied": (403, "You do not have access to this AI Assistant."),
     "course_not_found": (404, "The requested course was not found."),
     "not_configured": (409, "AI Assistant is not configured for this course."),
     "invalid_json": (400, "Send a JSON object with a question."),
-    "invalid_question": (400, "Question must contain 1 to 4000 non-whitespace characters."),
+    "invalid_question": (
+        400,
+        "Question must contain 1 to 4000 non-whitespace characters.",
+    ),
     "reset_conflict": (409, "This conversation was reset. Please try again."),
 }
 
@@ -44,6 +46,7 @@ def _authorized(view):
         if resolved.status is not configuration.ConfigStatus.CONFIGURED:
             return _error("not_configured")
         return view(request, course.id)
+
     return wrapped
 
 
@@ -51,9 +54,11 @@ def _authorized(view):
 @_authorized
 def history(request, course_key):
     """Return only the authenticated user's history in the authorized course."""
-    return JsonResponse({
-        "messages": conversations.get_history(request.user, course_key),
-    })
+    return JsonResponse(
+        {
+            "messages": conversations.get_history(request.user, course_key),
+        }
+    )
 
 
 @require_http_methods(["POST"])

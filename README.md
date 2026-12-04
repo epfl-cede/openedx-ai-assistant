@@ -23,15 +23,15 @@ The same pinned `base.txt` declares `openai==0.28.1`. **This is an intentional p
 
    ```sh
    mkdir -p dist
-   docker run --rm -v "$PWD:/workspace" -w /workspace python:3.11-slim \
-     sh -c 'python -m pip install build && python -m build'
+   docker run --rm -v "$PWD:/workspace" -w /workspace \
+     ghcr.io/astral-sh/uv:python3.11-bookworm-slim uv build
    ```
 
 2. In the LMS Python 3.11 environment, install the wheel and explicitly apply the bounded client upgrade:
 
    ```sh
-   python -m pip install /path/to/openedx_ai_assistant-0.1.0-py3-none-any.whl
-   python -m pip install 'openai>=1,<3'
+   uv pip install /path/to/openedx_ai_assistant-0.1.0-py3-none-any.whl
+   uv pip install 'openai>=1,<3'
    ```
 
    Installing the plugin does not require any other assistant package.
@@ -104,6 +104,23 @@ python manage.py lms migrate openedx_ai_assistant zero
 
 Do not reverse the migration while a newer release still needs the tables. Restore from the site backup if removed conversation data must be recovered.
 
+## Development
+
+Install [uv](https://docs.astral.sh/uv/), then create the locked Python 3.11 environment and development tools:
+
+```sh
+make sync
+```
+
+Run the formatter/import sorter and the non-mutating checks with:
+
+```sh
+make format
+make check
+```
+
+`make check` runs Ruff linting and formatting checks plus Django's `makemigrations --check`. `make build` builds the wheel and source distribution with `uv build`; `make lock` updates `uv.lock` after dependency changes.
+
 ## Tests
 
 From a clean checkout with Docker and the pinned read-only edx-platform checkout at `~/src/edx-platform`, run the complete public-image suite with one command:
@@ -118,7 +135,7 @@ make test
 make test-distribution
 ```
 
-Set `EDX_PLATFORM_SOURCE` if the read-only checkout is elsewhere. `EDX_PLATFORM_SHA` defaults to the target commit above; do not change it for this compatibility claim. Test dependencies are declared by the `test` extra. The pinned Playwright image provides Python 3.12, so its install command uses `--ignore-requires-python` solely for the DOM runner; Python product compatibility is tested separately under Python 3.11.
+Set `EDX_PLATFORM_SOURCE` if the read-only checkout is elsewhere. `EDX_PLATFORM_SHA` defaults to the target commit above; do not change it for this compatibility claim. Test dependencies are declared by the `test` extra and locked in `uv.lock`; all containerized Python dependency installation and resolution uses uv. Both application and Playwright tests run in Python 3.11 virtual environments selected by `.python-version`.
 
 Application tests use SQLite, fake providers, and adapters whose interfaces are checked against the pinned LMS source. Distribution checks build fresh isolated environments and also run installed-artifact smoke checks in fresh containers. No real provider credentials or network calls are used.
 

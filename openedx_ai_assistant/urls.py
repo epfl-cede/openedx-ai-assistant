@@ -4,7 +4,6 @@ from django.urls import path
 
 from openedx_ai_assistant import views
 
-
 app_name = "ai_assistant"
 
 urlpatterns = [

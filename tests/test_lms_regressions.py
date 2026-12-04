@@ -3,8 +3,8 @@
 import sys
 from types import ModuleType, SimpleNamespace
 
-from django.core.exceptions import PermissionDenied
 import pytest
+from django.core.exceptions import PermissionDenied
 
 from openedx_ai_assistant import lms
 
@@ -52,9 +52,7 @@ def test_public_course_structure_excludes_staff_only_blocks(monkeypatch):
         visible_to_staff_only=True,
         get_children=lambda: [public_subsection],
     )
-    course = SimpleNamespace(
-        get_children=lambda: [public_chapter, hidden_chapter]
-    )
+    course = SimpleNamespace(get_children=lambda: [public_chapter, hidden_chapter])
     monkeypatch.setattr(lms, "get_course_block", lambda course_key: course)
 
     assert lms.get_public_course_structure("course-v1:Example+One+2026") == [

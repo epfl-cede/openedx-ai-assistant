@@ -14,7 +14,7 @@ class AIAssistantConfig(AppConfig):
         "url_config": {
             "lms.djangoapp": {
                 "namespace": "ai_assistant",
-                "regex": fr"^courses/{course_id_pattern()}/ai-assistant/",
+                "regex": rf"^courses/{course_id_pattern()}/ai-assistant/",
                 "relative_path": "urls",
             }
         }

@@ -2,16 +2,15 @@
 
 from types import SimpleNamespace
 
+import pytest
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied
 from django.http import Http404
 from django.middleware.csrf import get_token
 from django.test import Client, RequestFactory
-import pytest
 
-from openedx_ai_assistant import configuration, lms, providers
+from openedx_ai_assistant import lms, providers
 from openedx_ai_assistant.providers import ERROR_MESSAGES, ProviderError
-
 
 COURSE_A = "course-v1:Example+One+2026"
 COURSE_B = "course-v1:Example+Two+2026"
@@ -52,9 +51,12 @@ def courses():
         ),
         COURSE_B: SimpleNamespace(
             id=COURSE_B,
-            other_course_settings={"ai_assistant": VALID_SECTION | {
-                "model_name": "course-b-model",
-            }},
+            other_course_settings={
+                "ai_assistant": VALID_SECTION
+                | {
+                    "model_name": "course-b-model",
+                }
+            },
             public=False,
         ),
     }
@@ -96,9 +98,7 @@ class FakeProvider:
 
 
 def install_provider(monkeypatch, provider):
-    monkeypatch.setattr(
-        providers, "OpenAIProvider", lambda config, overview: provider
-    )
+    monkeypatch.setattr(providers, "OpenAIProvider", lambda config, overview: provider)
 
 
 def csrf_client(user=None):
@@ -127,7 +127,9 @@ def test_direct_history_requires_enrollment_and_valid_course_configuration(
 def test_anonymous_cannot_access_any_direct_endpoint(action, authorized_lms):
     client = Client(enforce_csrf_checks=True)
 
-    response = client.post(endpoint(COURSE_A, action), "{}", content_type="application/json")
+    response = client.post(
+        endpoint(COURSE_A, action), "{}", content_type="application/json"
+    )
     if action == "history":
         response = client.get(endpoint(COURSE_A, action))
 
@@ -235,9 +237,7 @@ def test_csrf_token_enables_ask_and_reset(learner, authorized_lms, monkeypatch):
         content_type="application/json",
         HTTP_X_CSRFTOKEN=token,
     )
-    reset = client.post(
-        endpoint(COURSE_A, "reset"), HTTP_X_CSRFTOKEN=token
-    )
+    reset = client.post(endpoint(COURSE_A, "reset"), HTTP_X_CSRFTOKEN=token)
 
     assert asked.status_code == 200
     assert reset.status_code == 200
@@ -259,9 +259,7 @@ def test_malformed_json_missing_question_and_wrong_media_type_are_safe_400(
     client = Client()
     client.force_login(learner)
 
-    response = client.post(
-        endpoint(COURSE_A, "ask"), body, content_type=content_type
-    )
+    response = client.post(endpoint(COURSE_A, "ask"), body, content_type=content_type)
 
     assert response.status_code == 400
     assert response.json()["error"] == "invalid_json"
@@ -280,7 +278,8 @@ def test_invalid_blank_and_oversized_questions_do_not_reach_provider(
     client.force_login(learner)
 
     response = client.post(
-        endpoint(COURSE_A, "ask"), {"question": question},
+        endpoint(COURSE_A, "ask"),
+        {"question": question},
         content_type="application/json",
     )
 
@@ -309,11 +308,11 @@ def test_successful_ask_ignores_browser_history_and_persists_over_http(
 
     assert response.status_code == 200
     assert response.json() == {
-        "question": "Verify sources.", "answer": "HTTP provider answer"
+        "question": "Verify sources.",
+        "answer": "HTTP provider answer",
     }
     assert all(
-        message.get("content") != "browser injected"
-        for message in provider.calls[1][1]
+        message.get("content") != "browser injected" for message in provider.calls[1][1]
     )
     assert client.get(endpoint(COURSE_A, "history")).json() == {
         "messages": [
@@ -332,22 +331,26 @@ def test_different_users_cannot_read_or_reset_each_others_history(
     second = Client()
     second.force_login(other_learner)
     first.post(
-        endpoint(COURSE_A, "ask"), {"question": "learner A question"},
+        endpoint(COURSE_A, "ask"),
+        {"question": "learner A question"},
         content_type="application/json",
     )
     second.post(
-        endpoint(COURSE_A, "ask"), {"question": "learner B question"},
+        endpoint(COURSE_A, "ask"),
+        {"question": "learner B question"},
         content_type="application/json",
     )
 
-    assert second.get(endpoint(COURSE_A, "history")).json()["messages"][0][
-        "content"
-    ] == "learner B question"
+    assert (
+        second.get(endpoint(COURSE_A, "history")).json()["messages"][0]["content"]
+        == "learner B question"
+    )
     second.post(endpoint(COURSE_A, "reset"))
     assert second.get(endpoint(COURSE_A, "history")).json() == {"messages": []}
-    assert first.get(endpoint(COURSE_A, "history")).json()["messages"][0][
-        "content"
-    ] == "learner A question"
+    assert (
+        first.get(endpoint(COURSE_A, "history")).json()["messages"][0]["content"]
+        == "learner A question"
+    )
 
 
 def test_course_scoping_uses_only_authorized_course_config_and_history(
@@ -364,21 +367,25 @@ def test_course_scoping_uses_only_authorized_course_config_and_history(
     client = Client()
     client.force_login(learner)
     client.post(
-        endpoint(COURSE_A, "ask"), {"question": "course A question"},
+        endpoint(COURSE_A, "ask"),
+        {"question": "course A question"},
         content_type="application/json",
     )
     client.post(
-        endpoint(COURSE_B, "ask"), {"question": "course B question"},
+        endpoint(COURSE_B, "ask"),
+        {"question": "course B question"},
         content_type="application/json",
     )
 
     assert [item[0] for item in observed] == ["provider-model", "course-b-model"]
-    assert client.get(endpoint(COURSE_A, "history")).json()["messages"][0][
-        "content"
-    ] == "course A question"
-    assert client.get(endpoint(COURSE_B, "history")).json()["messages"][0][
-        "content"
-    ] == "course B question"
+    assert (
+        client.get(endpoint(COURSE_A, "history")).json()["messages"][0]["content"]
+        == "course A question"
+    )
+    assert (
+        client.get(endpoint(COURSE_B, "history")).json()["messages"][0]["content"]
+        == "course B question"
+    )
     client.post(endpoint(COURSE_A, "reset"))
     assert client.get(endpoint(COURSE_B, "history")).json()["messages"] != []
 
@@ -403,7 +410,8 @@ def test_provider_errors_have_stable_status_and_never_leak_details(
     client.force_login(learner)
 
     response = client.post(
-        endpoint(COURSE_A, "ask"), {"question": "safe question"},
+        endpoint(COURSE_A, "ask"),
+        {"question": "safe question"},
         content_type="application/json",
     )
 
@@ -411,8 +419,12 @@ def test_provider_errors_have_stable_status_and_never_leak_details(
     assert response.json() == {"error": code, "message": ERROR_MESSAGES[code]}
     assert client.get(endpoint(COURSE_A, "history")).json() == {"messages": []}
     for forbidden in (
-        "Traceback", "RuntimeError", "gateway.example.com", "sk-course-secret",
-        "raw provider body", "response headers",
+        "Traceback",
+        "RuntimeError",
+        "gateway.example.com",
+        "sk-course-secret",
+        "raw provider body",
+        "response headers",
     ):
         assert forbidden not in response.content.decode()
 

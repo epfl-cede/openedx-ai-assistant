@@ -17,7 +17,13 @@ dependencies = [
 
 [project.optional-dependencies]
 test = [
+    "edx-opaque-keys[django]==3.0.0",
     "pytest>=8,<10",
+]
+
+[dependency-groups]
+dev = [
+    "ruff==0.15.8",
 ]
 
 [project.entry-points."openedx.course_tab"]
@@ -38,3 +44,14 @@ openedx_ai_assistant = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["openedx_ai_assistant", "tests"]

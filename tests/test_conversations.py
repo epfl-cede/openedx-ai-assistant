@@ -1,16 +1,15 @@
 """Persistent history, reset, and moderated multi-turn ask behavior."""
 
-from concurrent.futures import ThreadPoolExecutor
 import threading
+from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace
 
+import pytest
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.db import connection
-import pytest
 
 from openedx_ai_assistant import conversations, lms
-
 
 COURSE_A = "course-v1:Example+One+2026"
 COURSE_B = "course-v1:Example+Two+2026"
@@ -36,11 +35,13 @@ def other_learner():
 @pytest.fixture
 def configured_course(monkeypatch):
     course = SimpleNamespace(
-        other_course_settings={"ai_assistant": {
-            "base_url": "https://gateway.example.com/v1",
-            "model_name": "provider-model",
-            "context_text": "Teach this course accurately.",
-        }}
+        other_course_settings={
+            "ai_assistant": {
+                "base_url": "https://gateway.example.com/v1",
+                "model_name": "provider-model",
+                "context_text": "Teach this course accurately.",
+            }
+        }
     )
     monkeypatch.setattr(lms, "get_course_block", lambda course_key: course)
     monkeypatch.setattr(
@@ -72,16 +73,12 @@ class FakeProvider:
         return self.answer
 
 
-def test_history_is_scoped_and_reset_wins_over_late_completion(
-    learner, other_learner
-):
+def test_history_is_scoped_and_reset_wins_over_late_completion(learner, other_learner):
     late_request = conversations.start_conversation(learner, COURSE_A)
     conversations.append_completion(
         learner, COURSE_A, late_request.generation, "mine", "first answer"
     )
-    other_user_request = conversations.start_conversation(
-        other_learner, COURSE_A
-    )
+    other_user_request = conversations.start_conversation(other_learner, COURSE_A)
     other_course_request = conversations.start_conversation(learner, COURSE_B)
     conversations.append_completion(
         other_learner,
@@ -137,10 +134,12 @@ def test_history_keeps_only_the_last_50_messages(learner):
 
     expected = []
     for index in range(1, 26):
-        expected.extend([
-            {"role": "user", "content": f"question-{index:02}"},
-            {"role": "assistant", "content": f"answer-{index:02}"},
-        ])
+        expected.extend(
+            [
+                {"role": "user", "content": f"question-{index:02}"},
+                {"role": "assistant", "content": f"answer-{index:02}"},
+            ]
+        )
     history = conversations.get_history(learner, COURSE_A)
     assert history == expected
     assert len(history) == 50
@@ -238,10 +237,12 @@ def test_ask_moderates_then_sends_bounded_server_history_and_persists_pair(
                 for index in range(2, 12)
                 for role, kind in (("user", "question"), ("assistant", "answer"))
             ]
-            + [{
-                "role": "user",
-                "content": "Should I verify generated claims?",
-            }],
+            + [
+                {
+                    "role": "user",
+                    "content": "Should I verify generated claims?",
+                }
+            ],
         ),
     ]
     assert len(calls[1][1]) == 22
@@ -265,7 +266,8 @@ def test_ask_accepts_inclusive_question_boundaries(
     )
 
     assert conversations.get_history(learner, COURSE_A)[-1] == {
-        "role": "assistant", "content": "provider answer"
+        "role": "assistant",
+        "content": "provider answer",
     }
 
 
@@ -325,9 +327,7 @@ def test_provider_failure_does_not_add_or_change_history(
     assert conversations.get_history(learner, COURSE_A) == before
 
 
-def test_reset_during_completion_discards_the_late_reply(
-    learner, configured_course
-):
+def test_reset_during_completion_discards_the_late_reply(learner, configured_course):
     class ResettingProvider(FakeProvider):
         def complete(self, messages):
             self.calls.append(("complete", messages))
@@ -415,8 +415,7 @@ def test_course_context_is_best_effort_bounded_and_uses_public_structure(
         ),
     )
     structure = [
-        (str(index), [f"{index}-{child}" for child in range(13)])
-        for index in range(31)
+        (str(index), [f"{index}-{child}" for child in range(13)]) for index in range(31)
     ]
     monkeypatch.setattr(lms, "get_public_course_structure", lambda key: structure)
     calls = []
@@ -429,11 +428,19 @@ def test_course_context_is_best_effort_bounded_and_uses_public_structure(
     )
 
     overview = calls[1][1][0]["content"]
-    assert len(overview) <= len("Teach this course accurately.\nGeneral information about this course:\n") + 2500
+    assert (
+        len(overview)
+        <= len(
+            "Teach this course accurately.\nGeneral information about this course:\n"
+        )
+        + 2500
+    )
     monkeypatch.setattr(
         lms,
         "get_public_course_overview",
-        lambda key: SimpleNamespace(display_name="Bounded Course", display_org_with_default="Org"),
+        lambda key: SimpleNamespace(
+            display_name="Bounded Course", display_org_with_default="Org"
+        ),
     )
     calls.clear()
     conversations.ask(
@@ -461,7 +468,8 @@ def test_course_context_is_best_effort_bounded_and_uses_public_structure(
         provider_factory=lambda config, overview: FakeProvider(calls),
     )
     assert calls[1][1][0] == {
-        "role": "system", "content": "Teach this course accurately."
+        "role": "system",
+        "content": "Teach this course accurately.",
     }
 
 
@@ -505,9 +513,7 @@ def test_staff_only_structure_names_never_reach_provider_payload(
     assert "Confidential subsection" not in system_prompt
 
 
-def test_ask_truncates_the_stored_successful_reply(
-    learner, configured_course
-):
+def test_ask_truncates_the_stored_successful_reply(learner, configured_course):
     result = conversations.ask(
         learner,
         COURSE_A,

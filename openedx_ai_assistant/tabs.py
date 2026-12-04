@@ -11,9 +11,7 @@ class AIAssistantTab(lms.fragment_tab_base(), lms.enrolled_tab_base()):
     priority = 45
     is_dynamic = True
     allow_multiple = False
-    fragment_view_name = (
-        "openedx_ai_assistant.fragments.AIAssistantFragmentView"
-    )
+    fragment_view_name = "openedx_ai_assistant.fragments.AIAssistantFragmentView"
 
     @classmethod
     def is_enabled(cls, course, user=None):

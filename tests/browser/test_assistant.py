@@ -1,13 +1,12 @@
 """Chromium tests of the real shipped assistant template and static assets."""
 
 import json
-from pathlib import Path
 import time
+from pathlib import Path
 
-from django.template.loader import render_to_string
 import pytest
+from django.template.loader import render_to_string
 from playwright.sync_api import expect, sync_playwright
-
 
 ROOT = Path(__file__).resolve().parents[2]
 STATIC = ROOT / "openedx_ai_assistant" / "static"
@@ -28,9 +27,10 @@ def document(requirejs=False):
         },
     )
     legacy = (
-        '<script>window.define=function(){};window.define.amd={};'
-        'window.requirejs=function(){};window.require=window.requirejs;</script>'
-        if requirejs else ""
+        "<script>window.define=function(){};window.define.amd={};"
+        "window.requirejs=function(){};window.require=window.requirejs;</script>"
+        if requirejs
+        else ""
     )
     return f"""<!doctype html><html><head><meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -56,7 +56,12 @@ def page(browser):
     errors = []
     console_errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
-    page.on("console", lambda message: console_errors.append(message.text) if message.type == "error" else None)
+    page.on(
+        "console",
+        lambda message: (
+            console_errors.append(message.text) if message.type == "error" else None
+        ),
+    )
 
     def asset(route):
         relative = route.request.url.split("/static/", 1)[1].split("?", 1)[0]
@@ -72,12 +77,14 @@ def page(browser):
 
 
 def load(page, history=None, requirejs=False):
-    page.route("**" + HISTORY_URL, lambda route: route.fulfill(
-        json={"messages": history or []}
-    ))
-    page.route("http://assistant.test/", lambda route: route.fulfill(
-        body=document(requirejs), content_type="text/html"
-    ))
+    page.route(
+        "**" + HISTORY_URL,
+        lambda route: route.fulfill(json={"messages": history or []}),
+    )
+    page.route(
+        "http://assistant.test/",
+        lambda route: route.fulfill(body=document(requirejs), content_type="text/html"),
+    )
     page.goto("http://assistant.test/")
     expect(page.locator(".ai-assistant")).to_be_visible()
 
@@ -90,12 +97,17 @@ def test_history_send_failure_reload_and_reset_using_shipped_assets(page):
     load(page, history)
     expect(page.locator(".ai-assistant-message")).to_have_count(2)
     expect(page.get_by_text("Earlier student question", exact=True)).to_be_visible()
-    expect(page.locator(".ai-assistant-message.assistant strong")).to_have_text("assistant")
+    expect(page.locator(".ai-assistant-message.assistant strong")).to_have_text(
+        "assistant"
+    )
     assert page.locator(".ai-assistant-empty").count() == 0
 
-    page.route("**" + ASK_URL, lambda route: route.fulfill(
-        json={"question": "New question", "answer": "A useful answer"}
-    ))
+    page.route(
+        "**" + ASK_URL,
+        lambda route: route.fulfill(
+            json={"question": "New question", "answer": "A useful answer"}
+        ),
+    )
     question = page.get_by_label("Ask AI Assistant")
     question.fill("New question")
     page.get_by_role("button", name="Send").click()
@@ -104,10 +116,16 @@ def test_history_send_failure_reload_and_reset_using_shipped_assets(page):
     expect(question).to_have_value("")
 
     page.unroute("**" + ASK_URL)
-    page.route("**" + ASK_URL, lambda route: route.fulfill(
-        status=502,
-        json={"error": "connection", "message": "The assistant is temporarily unavailable."},
-    ))
+    page.route(
+        "**" + ASK_URL,
+        lambda route: route.fulfill(
+            status=502,
+            json={
+                "error": "connection",
+                "message": "The assistant is temporarily unavailable.",
+            },
+        ),
+    )
     question.fill("Question to retry")
     page.get_by_role("button", name="Send").click()
     expect(page.get_by_role("alert")).to_contain_text("temporarily unavailable")
@@ -133,8 +151,12 @@ def test_history_send_failure_reload_and_reset_using_shipped_assets(page):
 def test_empty_accessible_layout_and_history_failure(page):
     load(page)
 
-    expect(page.get_by_role("log", name="Conversation")).to_have_attribute("aria-live", "polite")
-    expect(page.get_by_role("log", name="Conversation")).to_have_attribute("aria-busy", "false")
+    expect(page.get_by_role("log", name="Conversation")).to_have_attribute(
+        "aria-live", "polite"
+    )
+    expect(page.get_by_role("log", name="Conversation")).to_have_attribute(
+        "aria-busy", "false"
+    )
     expect(page.get_by_role("status")).to_be_visible()
     expect(page.get_by_role("button", name="New conversation")).to_be_enabled()
     expect(page.get_by_label("Ask AI Assistant")).to_have_attribute("maxlength", "4000")
@@ -146,7 +168,9 @@ def test_empty_accessible_layout_and_history_failure(page):
     page.get_by_label("Ask AI Assistant").evaluate(
         "element => { element.style.height = (element.offsetHeight + 100) + 'px'; }"
     )
-    assert page.get_by_label("Ask AI Assistant").bounding_box()["height"] > question_height
+    assert (
+        page.get_by_label("Ask AI Assistant").bounding_box()["height"] > question_height
+    )
     page.unroute("**" + HISTORY_URL)
     page.route("**" + HISTORY_URL, lambda route: route.fulfill(status=502, json={}))
     page.reload()
@@ -165,18 +189,25 @@ def test_keyboard_loading_one_flight_and_csrf(page):
     requests = []
 
     def answer(route):
-        requests.append({
-            "body": json.loads(route.request.post_data),
-            "csrf": route.request.headers.get("x-csrftoken"),
-        })
+        requests.append(
+            {
+                "body": json.loads(route.request.post_data),
+                "csrf": route.request.headers.get("x-csrftoken"),
+            }
+        )
         time.sleep(1)
         route.fulfill(json={"question": "First line\nSecond line", "answer": "Done"})
 
     page.route("**" + ASK_URL, answer)
-    page.context.add_cookies([{
-        "name": "csrftoken", "value": "test-csrf-token",
-        "url": "http://assistant.test/",
-    }])
+    page.context.add_cookies(
+        [
+            {
+                "name": "csrftoken",
+                "value": "test-csrf-token",
+                "url": "http://assistant.test/",
+            }
+        ]
+    )
     during_request = question.evaluate("""element => {
       element.dispatchEvent(new KeyboardEvent('keydown', {
         key: 'Enter', bubbles: true, cancelable: true
@@ -193,36 +224,57 @@ def test_keyboard_loading_one_flight_and_csrf(page):
     assert during_request["resetDisabled"] is True
     assert during_request["readOnly"] is True
     assert "answering" in during_request["status"]
-    question.evaluate("element => element.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true, cancelable: true}))")
+    question.evaluate(
+        "element => element.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true, cancelable: true}))"
+    )
     expect(page.get_by_text("Done", exact=True)).to_be_visible()
     expect(page.get_by_role("button", name="Send")).to_be_enabled()
-    assert requests == [{
-        "body": {"question": "First line\nSecond line"}, "csrf": "test-csrf-token",
-    }]
+    assert requests == [
+        {
+            "body": {"question": "First line\nSecond line"},
+            "csrf": "test-csrf-token",
+        }
+    ]
 
 
 def test_student_html_and_assistant_markdown_are_safely_rendered(page):
     student = '<img src=x onerror="window.studentInjected=true">Student <b>text</b>'
     assistant = (
         '<img src=x onerror="window.assistantInjected=true">'
-        '<script>window.scriptInjected=true</script>'
-        '**Safe emphasis** [bad](javascript:window.urlInjected=true) '
-        '[good](https://example.com/reference)'
+        "<script>window.scriptInjected=true</script>"
+        "**Safe emphasis** [bad](javascript:window.urlInjected=true) "
+        "[good](https://example.com/reference)"
     )
-    load(page, [
-        {"role": "user", "content": student},
-        {"role": "assistant", "content": assistant},
-    ])
+    load(
+        page,
+        [
+            {"role": "user", "content": student},
+            {"role": "assistant", "content": assistant},
+        ],
+    )
 
-    expect(page.locator(".ai-assistant-message.user .ai-assistant-message-body")).to_have_text(student)
-    expect(page.locator(".ai-assistant-message.assistant strong")).to_have_text("Safe emphasis")
-    assert page.locator(".ai-assistant-conversation img, .ai-assistant-conversation script").count() == 0
+    expect(
+        page.locator(".ai-assistant-message.user .ai-assistant-message-body")
+    ).to_have_text(student)
+    expect(page.locator(".ai-assistant-message.assistant strong")).to_have_text(
+        "Safe emphasis"
+    )
+    assert (
+        page.locator(
+            ".ai-assistant-conversation img, .ai-assistant-conversation script"
+        ).count()
+        == 0
+    )
     assert page.locator(".ai-assistant-message.assistant a").count() == 1
     safe_link = page.get_by_role("link", name="good")
     expect(safe_link).to_have_attribute("href", "https://example.com/reference")
     expect(safe_link).to_have_attribute("rel", "noopener noreferrer")
-    expect(page.get_by_text("bad (javascript:window.urlInjected=true)", exact=False)).to_be_visible()
-    assert page.evaluate("[window.studentInjected, window.assistantInjected, window.scriptInjected, window.urlInjected]") == [None, None, None, None]
+    expect(
+        page.get_by_text("bad (javascript:window.urlInjected=true)", exact=False)
+    ).to_be_visible()
+    assert page.evaluate(
+        "[window.studentInjected, window.assistantInjected, window.scriptInjected, window.urlInjected]"
+    ) == [None, None, None, None]
     assert page.ui_errors == []
 
 
@@ -231,6 +283,8 @@ def test_requirejs_legacy_smoke_and_idempotent_assets(page):
     expect(page.get_by_role("button", name="Send")).to_be_enabled()
     page.add_script_tag(path=str(STATIC / "openedx_ai_assistant" / "assistant.js"))
     expect(page.locator(".ai-assistant-empty")).to_have_count(1)
-    expect(page.locator(".ai-assistant")).to_have_attribute("data-ai-assistant-initialized", "true")
+    expect(page.locator(".ai-assistant")).to_have_attribute(
+        "data-ai-assistant-initialized", "true"
+    )
     assert page.ui_errors == []
     assert page.console_errors == []

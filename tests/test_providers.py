@@ -2,8 +2,9 @@
 
 from types import SimpleNamespace
 
-from django.contrib.auth import get_user_model
 import httpx
+import pytest
+from django.contrib.auth import get_user_model
 from openai import (
     APIConnectionError,
     APITimeoutError,
@@ -11,11 +12,9 @@ from openai import (
     PermissionDeniedError,
     RateLimitError,
 )
-import pytest
 
 from openedx_ai_assistant import conversations, lms, providers
 from openedx_ai_assistant.configuration import CourseConfig
-
 
 COURSE = "course-v1:Example+Provider+2026"
 
@@ -105,12 +104,14 @@ def test_sdk_configuration_and_moderation_disabled_fail_open(monkeypatch):
     provider = providers.OpenAIProvider(make_config(api_key=""))
 
     assert provider.moderate("A safe question") is None
-    assert construction == [{
-        "base_url": "https://gateway.example.com/v1",
-        "api_key": "EMPTY",
-        "timeout": 30,
-        "max_retries": 0,
-    }]
+    assert construction == [
+        {
+            "base_url": "https://gateway.example.com/v1",
+            "api_key": "EMPTY",
+            "timeout": 30,
+            "max_retries": 0,
+        }
+    ]
     assert moderation_calls == [{"input": "A safe question"}]
 
 
@@ -151,27 +152,33 @@ def test_completion_sends_exact_model_history_and_token_arguments(monkeypatch):
     class Completions:
         def create(self, **kwargs):
             completion_calls.append(kwargs)
-            return SimpleNamespace(choices=[SimpleNamespace(
-                message=SimpleNamespace(content="  A complete answer.  ")
-            )])
+            return SimpleNamespace(
+                choices=[
+                    SimpleNamespace(
+                        message=SimpleNamespace(content="  A complete answer.  ")
+                    )
+                ]
+            )
 
     install_client(monkeypatch, allowed_moderation_client(Completions()))
     provider = providers.OpenAIProvider(make_config())
 
     assert provider.complete(messages) == "A complete answer."
-    assert completion_calls == [{
-        "model": "course-model",
-        "messages": messages,
-        "max_tokens": 700,
-    }]
+    assert completion_calls == [
+        {
+            "model": "course-model",
+            "messages": messages,
+            "max_tokens": 700,
+        }
+    ]
 
 
 def test_unflagged_moderation_allows_completion(monkeypatch):
     class Completions:
         def create(self, **kwargs):
-            return SimpleNamespace(choices=[SimpleNamespace(
-                message=SimpleNamespace(content="answer")
-            )])
+            return SimpleNamespace(
+                choices=[SimpleNamespace(message=SimpleNamespace(content="answer"))]
+            )
 
     client = allowed_moderation_client(Completions())
     install_client(monkeypatch, client)
@@ -181,9 +188,9 @@ def test_unflagged_moderation_allows_completion(monkeypatch):
 
 
 def test_flagged_moderation_is_a_stable_safe_error(monkeypatch, caplog):
-    moderations = SimpleNamespace(create=lambda **kwargs: SimpleNamespace(
-        results=[SimpleNamespace(flagged=True)]
-    ))
+    moderations = SimpleNamespace(
+        create=lambda **kwargs: SimpleNamespace(results=[SimpleNamespace(flagged=True)])
+    )
     install_client(monkeypatch, SimpleNamespace(moderations=moderations))
     provider = providers.OpenAIProvider(make_config())
 
@@ -213,9 +220,7 @@ def test_moderation_failures_other_than_disabled_are_not_fail_open(
             calls.append(kwargs)
             raise error
 
-    install_client(
-        monkeypatch, SimpleNamespace(moderations=FailingModerations())
-    )
+    install_client(monkeypatch, SimpleNamespace(moderations=FailingModerations()))
     provider = providers.OpenAIProvider(make_config())
 
     with pytest.raises(providers.ProviderError) as caught:
@@ -234,9 +239,7 @@ def test_moderation_failures_other_than_disabled_are_not_fail_open(
         SimpleNamespace(results=[None]),
     ],
 )
-def test_malformed_moderation_responses_fail_safely(
-    monkeypatch, caplog, response
-):
+def test_malformed_moderation_responses_fail_safely(monkeypatch, caplog, response):
     moderations = SimpleNamespace(create=lambda **kwargs: response)
     install_client(monkeypatch, SimpleNamespace(moderations=moderations))
     provider = providers.OpenAIProvider(make_config())
@@ -284,15 +287,15 @@ def test_completion_failures_are_mapped_once_without_retries_or_leaks(
         SimpleNamespace(choices=[]),
         SimpleNamespace(choices=[None]),
         SimpleNamespace(choices=[SimpleNamespace(message=None)]),
-        SimpleNamespace(choices=[SimpleNamespace(
-            message=SimpleNamespace(content=None)
-        )]),
-        SimpleNamespace(choices=[SimpleNamespace(
-            message=SimpleNamespace(content="  \n ")
-        )]),
-        SimpleNamespace(choices=[SimpleNamespace(
-            message=SimpleNamespace(content=123)
-        )]),
+        SimpleNamespace(
+            choices=[SimpleNamespace(message=SimpleNamespace(content=None))]
+        ),
+        SimpleNamespace(
+            choices=[SimpleNamespace(message=SimpleNamespace(content="  \n "))]
+        ),
+        SimpleNamespace(
+            choices=[SimpleNamespace(message=SimpleNamespace(content=123))]
+        ),
     ],
 )
 def test_empty_and_malformed_completion_responses_fail_safely(
@@ -331,13 +334,15 @@ def learner():
 def configured_provider_course(monkeypatch):
     config = make_config(include_course_overview=False)
     course = SimpleNamespace(
-        other_course_settings={"ai_assistant": {
-            "base_url": config.base_url,
-            "model_name": config.model_name,
-            "api_key": config.api_key,
-            "max_tokens": config.max_tokens,
-            "include_course_overview": False,
-        }}
+        other_course_settings={
+            "ai_assistant": {
+                "base_url": config.base_url,
+                "model_name": config.model_name,
+                "api_key": config.api_key,
+                "max_tokens": config.max_tokens,
+                "include_course_overview": False,
+            }
+        }
     )
     monkeypatch.setattr(lms, "get_course_block", lambda course_key: course)
 
@@ -368,16 +373,19 @@ def test_real_provider_flagged_question_never_calls_completion_or_persists(
     monkeypatch, learner, configured_provider_course
 ):
     completion_calls = []
-    moderations = SimpleNamespace(create=lambda **kwargs: SimpleNamespace(
-        results=[SimpleNamespace(flagged=True)]
-    ))
+    moderations = SimpleNamespace(
+        create=lambda **kwargs: SimpleNamespace(results=[SimpleNamespace(flagged=True)])
+    )
     completions = SimpleNamespace(
         create=lambda **kwargs: completion_calls.append(kwargs)
     )
-    install_client(monkeypatch, SimpleNamespace(
-        moderations=moderations,
-        chat=SimpleNamespace(completions=completions),
-    ))
+    install_client(
+        monkeypatch,
+        SimpleNamespace(
+            moderations=moderations,
+            chat=SimpleNamespace(completions=completions),
+        ),
+    )
 
     with pytest.raises(providers.ProviderError) as error:
         conversations.ask(learner, COURSE, "flagged question")

@@ -7,7 +7,6 @@ import pytest
 
 from openedx_ai_assistant import configuration
 
-
 COURSE_KEY = "course-v1:Example+Course+2026"
 VALID_SECTION = {
     "base_url": "https://gateway.example.com/v1",
@@ -35,7 +34,9 @@ def test_course_section_is_validated_without_unit_settings(monkeypatch):
     monkeypatch.setattr(
         configuration.lms,
         "get_course_block",
-        lambda course_key: SimpleNamespace(other_course_settings={"ai_assistant": section}),
+        lambda course_key: SimpleNamespace(
+            other_course_settings={"ai_assistant": section}
+        ),
     )
 
     result = configuration.resolve_course_config(COURSE_KEY)
@@ -52,7 +53,8 @@ def test_course_section_is_validated_without_unit_settings(monkeypatch):
 def test_defaults_and_unknown_keys(monkeypatch):
     result = resolve(
         monkeypatch,
-        VALID_SECTION | {
+        VALID_SECTION
+        | {
             "unknown_key": "ignored",
             "context_text": "   ",
         },
@@ -105,9 +107,7 @@ def test_missing_required_values_are_incomplete(monkeypatch, required_field):
 
 @pytest.mark.parametrize("required_field", ["base_url", "model_name"])
 @pytest.mark.parametrize("blank_value", ["", "   "])
-def test_blank_required_values_are_incomplete(
-    monkeypatch, required_field, blank_value
-):
+def test_blank_required_values_are_incomplete(monkeypatch, required_field, blank_value):
     result = resolve(monkeypatch, VALID_SECTION | {required_field: blank_value})
 
     assert result.status is configuration.ConfigStatus.INCOMPLETE
@@ -115,7 +115,8 @@ def test_blank_required_values_are_incomplete(
     assert result.config is None
 
 
-@pytest.mark.parametrize("base_url",
+@pytest.mark.parametrize(
+    "base_url",
     [
         "gateway.example.com/v1",
         "ftp://gateway.example.com/v1",

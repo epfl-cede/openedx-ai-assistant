@@ -1,16 +1,14 @@
 """Built-distribution independence and baseline dependency-resolution tests."""
 
 import ast
-from email.parser import Parser
-import json
 import os
-from pathlib import Path
+import re
 import subprocess
-import sys
 import tarfile
 import venv
 import zipfile
-
+from email.parser import Parser
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_FILES = {
@@ -42,9 +40,7 @@ def _artifact_metadata(artifact):
                 for name in archive.getnames()
                 if name != "."
             }
-            metadata_name = next(
-                name for name in names if name.endswith("PKG-INFO")
-            )
+            metadata_name = next(name for name in names if name.endswith("PKG-INFO"))
             archive_metadata_name = next(
                 member.name
                 for member in archive.getmembers()
@@ -80,18 +76,18 @@ def _baseline_requirements(tmp_path):
 
 def _verify_only_openai_conflicts(wheel, tmp_path):
     original, upgraded = _baseline_requirements(tmp_path)
+    plugin = tmp_path / "plugin.txt"
+    plugin.write_text(f"openedx-ai-assistant @ {wheel.as_uri()}\n")
 
     conflict = subprocess.run(
         [
-            sys.executable,
-            "-m",
+            "uv",
             "pip",
-            "install",
-            "--dry-run",
-            "--ignore-installed",
-            "--requirement",
+            "compile",
+            "--no-header",
+            "--no-annotate",
             str(original),
-            str(wheel),
+            str(plugin),
         ],
         text=True,
         capture_output=True,
@@ -99,30 +95,24 @@ def _verify_only_openai_conflicts(wheel, tmp_path):
     assert conflict.returncode != 0
     conflict_report = conflict.stdout + conflict.stderr
     assert "openai==0.28.1" in conflict_report, conflict_report
-    assert "openai<3 and >=1" in conflict_report, conflict_report
-    assert "Cannot install" in conflict_report, conflict_report
+    assert "openai>=1,<3" in conflict_report, conflict_report
 
-    report_path = tmp_path / "resolver-report.json"
-    _run(
+    resolved = _run(
         [
-            sys.executable,
-            "-m",
+            "uv",
             "pip",
-            "install",
-            "--dry-run",
-            "--ignore-installed",
-            "--report",
-            str(report_path),
-            "--requirement",
+            "compile",
+            "--no-header",
+            "--no-annotate",
             str(upgraded),
-            str(wheel),
+            str(plugin),
         ],
-        stdout=subprocess.DEVNULL,
-    )
-    report = json.loads(report_path.read_text())
+        capture_output=True,
+    ).stdout
     versions = {
-        item["metadata"]["name"].lower(): item["metadata"]["version"]
-        for item in report["install"]
+        match[1].lower().replace("_", "-"): match[2]
+        for line in resolved.splitlines()
+        if (match := re.fullmatch(r"([A-Za-z0-9_.-]+)==([^\\\s]+)", line.strip()))
     }
     assert versions["django"] == "5.2.11"
     assert versions["openai"].split(".", 1)[0] in {"1", "2"}
@@ -137,11 +127,14 @@ def test_baseline_requirements_come_from_the_fixed_revision(tmp_path):
     assert len(original_requirements) > 500
     assert len(original_requirements) == len(upgraded_requirements)
     assert [
-        index for index, (before, after) in enumerate(
+        index
+        for index, (before, after) in enumerate(
             zip(original_requirements, upgraded_requirements, strict=True)
-        ) if before != after
+        )
+        if before != after
     ] == [
-        index for index, line in enumerate(original_requirements)
+        index
+        for index, line in enumerate(original_requirements)
         if line == "openai==0.28.1"
     ]
 
@@ -151,7 +144,7 @@ def test_wheel_and_sdist_install_independently_and_resolve_only_openai_conflict(
 ):
     artifacts = tmp_path / "dist"
     _run(
-        [sys.executable, "-m", "build", "--outdir", str(artifacts), str(ROOT)],
+        ["uv", "build", "--out-dir", str(artifacts), str(ROOT)],
         stdout=subprocess.DEVNULL,
     )
     wheel = next(artifacts.glob("*.whl"))
@@ -160,9 +153,9 @@ def test_wheel_and_sdist_install_independently_and_resolve_only_openai_conflict(
     for artifact in (wheel, sdist):
         _artifact_metadata(artifact)
         target = tmp_path / f"install-{artifact.suffix.removeprefix('.')}"
-        venv.EnvBuilder(with_pip=True).create(target)
+        venv.EnvBuilder(with_pip=False).create(target)
         python = target / "bin" / "python"
-        _run([str(python), "-m", "pip", "install", str(artifact)])
+        _run(["uv", "pip", "install", "--python", str(python), str(artifact)])
         _run(
             [str(python), str(ROOT / "scripts" / "verify_installed.py")],
             cwd=tmp_path,

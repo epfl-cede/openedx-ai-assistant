@@ -1,12 +1,11 @@
 """Resolve and validate the course-owned AI Assistant settings."""
 
+import logging
 from dataclasses import dataclass
 from enum import Enum
-import logging
 from urllib.parse import urlsplit
 
 from openedx_ai_assistant import lms
-
 
 DEFAULT_MAX_TOKENS = 500
 DEFAULT_CONTEXT_TEXT = (
@@ -106,9 +105,7 @@ def resolve_course_config(course_key):
 
     include_course_overview = section.get("include_course_overview", True)
     if not isinstance(include_course_overview, bool):
-        return _error(
-            course_key, ConfigStatus.MALFORMED, "include_course_overview"
-        )
+        return _error(course_key, ConfigStatus.MALFORMED, "include_course_overview")
 
     return ConfigResult(
         status=ConfigStatus.CONFIGURED,

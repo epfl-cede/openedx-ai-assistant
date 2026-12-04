@@ -35,9 +35,7 @@ def main():
     tab = tab_entry.load()
     assert (tab.title, tab.type, tab.priority) == ("AI Assistant", "ai_assistant", 45)
     app_entries = tuple(
-        metadata.entry_points(
-            group="lms.djangoapp", name="openedx_ai_assistant"
-        )
+        metadata.entry_points(group="lms.djangoapp", name="openedx_ai_assistant")
     )
     (app_entry,) = app_entries
     app = app_entry.load()

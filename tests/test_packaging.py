@@ -1,9 +1,8 @@
 """Packaging and Open edX plugin-discovery tests."""
 
-from importlib import metadata as importlib_metadata
 import tomllib
+from importlib import metadata as importlib_metadata
 from pathlib import Path
-
 
 ROOT = Path(__file__).resolve().parents[1]
 

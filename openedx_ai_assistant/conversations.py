@@ -1,14 +1,13 @@
 """Persistent history, bounded appends, and generation-based reset."""
 
-from dataclasses import dataclass
 import time
+from dataclasses import dataclass
 
 from django.db import OperationalError, connection, transaction
 from django.db.models import Max
 
 from openedx_ai_assistant import configuration, lms
 from openedx_ai_assistant.models import Conversation, Message
-
 
 HISTORY_LIMIT = 50
 PROVIDER_HISTORY_LIMIT = 20
@@ -45,9 +44,7 @@ def _messages(conversation, limit):
 
 def get_history(user, course_key):
     """Return only this user's newest 50 messages in chronological order."""
-    conversation = Conversation.objects.filter(
-        user=user, course_key=course_key
-    ).first()
+    conversation = Conversation.objects.filter(user=user, course_key=course_key).first()
     if conversation is None:
         return []
     return _messages(conversation, HISTORY_LIMIT)
@@ -70,9 +67,7 @@ def append_completion(user, course_key, generation, question, answer):
     attempts = 5 if connection.vendor == "sqlite" else 1
     for attempt in range(attempts):
         try:
-            return _append_completion(
-                user, course_key, generation, question, answer
-            )
+            return _append_completion(user, course_key, generation, question, answer)
         except OperationalError as error:
             # SQLite's deferred transactions need a fresh snapshot after a writer.
             if (
@@ -103,23 +98,26 @@ def _append_completion(user, course_key, generation, question, answer):
         next_sequence = (
             conversation.messages.aggregate(value=Max("sequence"))["value"] or 0
         ) + 1
-        Message.objects.bulk_create([
-            Message(
-                conversation=conversation,
-                role="user",
-                content=question,
-                sequence=next_sequence,
-            ),
-            Message(
-                conversation=conversation,
-                role="assistant",
-                content=answer[:STORED_MESSAGE_LIMIT],
-                sequence=next_sequence + 1,
-            ),
-        ])
+        Message.objects.bulk_create(
+            [
+                Message(
+                    conversation=conversation,
+                    role="user",
+                    content=question,
+                    sequence=next_sequence,
+                ),
+                Message(
+                    conversation=conversation,
+                    role="assistant",
+                    content=answer[:STORED_MESSAGE_LIMIT],
+                    sequence=next_sequence + 1,
+                ),
+            ]
+        )
         expired = list(
-            conversation.messages.order_by("-sequence")
-            .values_list("id", flat=True)[HISTORY_LIMIT:]
+            conversation.messages.order_by("-sequence").values_list("id", flat=True)[
+                HISTORY_LIMIT:
+            ]
         )
         if expired:
             Message.objects.filter(id__in=expired).delete()
@@ -160,10 +158,7 @@ def _course_overview(course_key):
 def _system_prompt(config, overview):
     if not overview:
         return config.context_text
-    return (
-        f"{config.context_text}\n"
-        f"General information about this course:\n{overview}"
-    )
+    return f"{config.context_text}\nGeneral information about this course:\n{overview}"
 
 
 def _openai_provider(config, overview):
@@ -201,9 +196,7 @@ def ask(user, course_key, question, *, provider_factory=None):
     )
     if not persisted:
         return None
-    return ChatResult(
-        question=question, answer=answer[:STORED_MESSAGE_LIMIT]
-    )
+    return ChatResult(question=question, answer=answer[:STORED_MESSAGE_LIMIT])
 
 
 def reset(user, course_key):
