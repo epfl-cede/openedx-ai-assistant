@@ -253,6 +253,29 @@ def test_keyboard_loading_one_flight_and_csrf(page):
     ]
 
 
+def test_assistant_details_and_summary_are_collapsible(page):
+    assistant = (
+        "Before\n\n<details>\n<summary>Part i) **explained**</summary>\n\n"
+        "The **error** is dividing by zero.\n\n</details>\n\nAfter"
+    )
+    load(page, [{"role": "assistant", "content": assistant}])
+
+    details = page.locator(".ai-assistant-message.assistant details")
+    summary = details.locator("summary")
+    explanation = details.locator("p")
+    expect(details).not_to_have_attribute("open", "")
+    expect(summary).to_be_visible()
+    expect(summary.locator("strong")).to_have_text("explained")
+    expect(explanation).not_to_be_visible()
+    expect(explanation.locator("strong")).to_have_text("error")
+
+    summary.click()
+    expect(details).to_have_attribute("open", "")
+    expect(explanation).to_be_visible()
+    expect(page.get_by_text("After", exact=True)).to_be_visible()
+    assert page.ui_errors == []
+
+
 def test_student_html_and_assistant_markdown_are_safely_rendered(page):
     student = '<img src=x onerror="window.studentInjected=true">Student <b>text</b>'
     assistant = (

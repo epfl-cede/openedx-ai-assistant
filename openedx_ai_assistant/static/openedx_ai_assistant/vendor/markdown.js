@@ -56,6 +56,11 @@
     var paragraph = [];
     var list = null;
     var code = null;
+    var containers = [container];
+
+    function currentContainer() {
+      return containers[containers.length - 1];
+    }
 
     function flushParagraph() {
       if (!paragraph.length) { return; }
@@ -64,7 +69,7 @@
         if (index) { element.appendChild(document.createElement("br")); }
         inline(element, line);
       });
-      container.appendChild(element);
+      currentContainer().appendChild(element);
       paragraph = [];
     }
 
@@ -79,7 +84,7 @@
           var codeElement = document.createElement("code");
           codeElement.textContent = code.join("\n");
           pre.appendChild(codeElement);
-          container.appendChild(pre);
+          currentContainer().appendChild(pre);
           code = null;
         } else {
           code.push(line);
@@ -97,13 +102,36 @@
         closeList();
         return;
       }
+      if (/^\s*<details>\s*$/i.test(line)) {
+        flushParagraph();
+        closeList();
+        var detailsElement = document.createElement("details");
+        currentContainer().appendChild(detailsElement);
+        containers.push(detailsElement);
+        return;
+      }
+      var summary = /^\s*<summary>(.*)<\/summary>\s*$/i.exec(line);
+      if (summary && containers.length > 1) {
+        flushParagraph();
+        closeList();
+        var summaryElement = document.createElement("summary");
+        inline(summaryElement, summary[1]);
+        currentContainer().appendChild(summaryElement);
+        return;
+      }
+      if (/^\s*<\/details>\s*$/i.test(line) && containers.length > 1) {
+        flushParagraph();
+        closeList();
+        containers.pop();
+        return;
+      }
       var heading = /^(#{1,3})\s+(.+)$/.exec(line);
       if (heading) {
         flushParagraph();
         closeList();
         var headingElement = document.createElement("h" + (heading[1].length + 2));
         inline(headingElement, heading[2]);
-        container.appendChild(headingElement);
+        currentContainer().appendChild(headingElement);
         return;
       }
       var item = /^\s*[-*]\s+(.+)$/.exec(line);
@@ -111,7 +139,7 @@
         flushParagraph();
         if (!list || list.tagName !== "UL") {
           list = document.createElement("ul");
-          container.appendChild(list);
+          currentContainer().appendChild(list);
         }
         var listItem = document.createElement("li");
         inline(listItem, item[1]);
@@ -125,7 +153,7 @@
     if (code) {
       var unfinished = document.createElement("pre");
       unfinished.textContent = code.join("\n");
-      container.appendChild(unfinished);
+      currentContainer().appendChild(unfinished);
     }
   }
 
