@@ -24,8 +24,11 @@
     var reset = root.querySelector(".ai-assistant-new");
     var status = root.querySelector(".ai-assistant-status");
     var error = root.querySelector(".ai-assistant-error");
+    var historyWarning = root.querySelector(".ai-assistant-history-warning");
     var pending = false;
+    var messageCount = 0;
     var QUESTION_LIMIT = 4000;
+    var HISTORY_LIMIT = 50;
 
     function emptyState() {
       var empty = document.createElement("p");
@@ -51,16 +54,38 @@
       article.appendChild(author);
       article.appendChild(body);
       conversation.appendChild(article);
+      messageCount += 1;
+    }
+
+    function pruneHistory() {
+      while (messageCount > HISTORY_LIMIT) {
+        conversation.querySelector(".ai-assistant-message").remove();
+        messageCount -= 1;
+      }
+    }
+
+    function updateHistoryWarning() {
+      historyWarning.hidden = messageCount < HISTORY_LIMIT - 2;
+      if (historyWarning.hidden) {
+        historyWarning.textContent = "";
+      } else if (messageCount < HISTORY_LIMIT) {
+        historyWarning.textContent = "Almost at the history limit. Once 50 messages are stored, each new exchange permanently removes the oldest exchange.";
+      } else {
+        historyWarning.textContent = "History limit reached. Sending another exchange will permanently remove the oldest exchange.";
+      }
     }
 
     function replaceHistory(messages) {
       conversation.replaceChildren();
+      messageCount = 0;
       messages.forEach(function (item) {
         if ((item.role === "user" || item.role === "assistant") && typeof item.content === "string") {
           message(item.role, item.content);
         }
       });
       if (!conversation.children.length) { emptyState(); }
+      pruneHistory();
+      updateHistoryWarning();
       conversation.scrollTop = conversation.scrollHeight;
     }
 
@@ -113,6 +138,8 @@
         if (empty) { empty.remove(); }
         message("user", payload.question);
         message("assistant", payload.answer);
+        pruneHistory();
+        updateHistoryWarning();
         question.value = "";
         status.textContent = "Answer received.";
         conversation.scrollTop = conversation.scrollHeight;

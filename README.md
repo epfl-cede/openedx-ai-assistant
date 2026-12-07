@@ -76,7 +76,7 @@ Store real keys only in this server-side course setting through the site's autho
 
 Unknown keys are ignored. A missing section/value or whitespace-only required value makes the configuration **incomplete**. Wrong types, an invalid URL, an out-of-range token count, or overlong context make it **malformed**. In either case the tab is hidden and direct API requests return a learner-safe configuration error. Correct the indicated Advanced Setting and save the course; values are never silently clamped. There is no public-OpenAI, environment-variable, SiteConfiguration, Django-settings, or XBlock-unit fallback.
 
-Learners can send a question with Enter, insert a newline with Shift+Enter, reload to retrieve server-side history, and use **New conversation** after confirmation to clear their own history for that course. Assistant Markdown is sanitized and learner text is rendered as plain text.
+Learners can send a question with Enter, insert a newline with Shift+Enter, reload to retrieve server-side history, and use **New conversation** after confirmation to clear their own history for that course. The page always explains the retention and context limits, warns as history approaches its cap, and removes the oldest displayed exchange when a new exchange exceeds that cap. Assistant Markdown is sanitized and learner text is rendered as plain text.
 
 ## Security and request limits
 

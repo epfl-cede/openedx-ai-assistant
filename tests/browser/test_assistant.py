@@ -157,6 +157,9 @@ def test_empty_accessible_layout_and_history_failure(page):
         "aria-busy", "false"
     )
     expect(page.get_by_role("status")).to_be_visible()
+    expect(page.locator(".ai-assistant-limits")).to_contain_text("50 messages")
+    expect(page.locator(".ai-assistant-limits")).to_contain_text("20 messages")
+    expect(page.locator(".ai-assistant-history-warning")).to_be_hidden()
     expect(page.get_by_role("button", name="New conversation")).to_be_enabled()
     assert page.get_by_label("Ask AI Assistant").get_attribute("maxlength") is None
     expect(page.locator(".ai-assistant-empty")).to_contain_text("No messages yet")
@@ -175,6 +178,48 @@ def test_empty_accessible_layout_and_history_failure(page):
     page.reload()
     expect(page.get_by_role("alert")).to_contain_text("temporarily unavailable")
     expect(page.get_by_role("button", name="Send")).to_be_enabled()
+
+
+def test_history_cap_warning_and_oldest_exchange_pruning(page):
+    history = []
+    for number in range(1, 25):
+        history.extend(
+            [
+                {"role": "user", "content": f"Question {number}"},
+                {"role": "assistant", "content": f"Answer {number}"},
+            ]
+        )
+    load(page, history)
+
+    warning = page.locator(".ai-assistant-history-warning")
+    expect(warning).to_be_visible()
+    expect(warning).to_contain_text("Almost at the history limit")
+    expect(page.locator(".ai-assistant-message")).to_have_count(48)
+
+    def answer(route):
+        question = json.loads(route.request.post_data)["question"]
+        route.fulfill(json={"question": question, "answer": f"Answer to {question}"})
+
+    page.route("**" + ASK_URL, answer)
+    question = page.get_by_label("Ask AI Assistant")
+    question.fill("Question 25")
+    page.get_by_role("button", name="Send").click()
+
+    expect(page.locator(".ai-assistant-message")).to_have_count(50)
+    expect(page.get_by_text("Question 1", exact=True)).to_be_visible()
+    expect(warning).to_contain_text("History limit reached")
+
+    question.fill("Question 26")
+    page.get_by_role("button", name="Send").click()
+
+    expect(page.locator(".ai-assistant-message")).to_have_count(50)
+    expect(page.get_by_text("Question 1", exact=True)).to_have_count(0)
+    expect(page.get_by_text("Answer 1", exact=True)).to_have_count(0)
+    expect(page.get_by_text("Question 2", exact=True)).to_be_visible()
+    expect(page.get_by_text("Question 26", exact=True)).to_be_visible()
+    expect(page.get_by_text("Answer to Question 26", exact=True)).to_be_visible()
+    expect(warning).to_contain_text("permanently remove the oldest exchange")
+    assert page.ui_errors == []
 
 
 def test_oversized_question_is_rejected_before_any_request(page):
