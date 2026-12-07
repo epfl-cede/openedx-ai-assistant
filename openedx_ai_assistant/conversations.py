@@ -161,10 +161,10 @@ def _system_prompt(config, overview):
     return f"{config.context_text}\nGeneral information about this course:\n{overview}"
 
 
-def _openai_provider(config, overview):
+def _openai_provider(config):
     from openedx_ai_assistant.providers import OpenAIProvider
 
-    return OpenAIProvider(config, overview=overview)
+    return OpenAIProvider(config)
 
 
 def ask(user, course_key, question, *, provider_factory=None):
@@ -187,7 +187,7 @@ def ask(user, course_key, question, *, provider_factory=None):
         {"role": "user", "content": question},
     ]
     factory = provider_factory or _openai_provider
-    provider = factory(config, overview)
+    provider = factory(config)
     # This snapshot transaction has committed before either external operation.
     provider.moderate(question)
     answer = provider.complete(messages)

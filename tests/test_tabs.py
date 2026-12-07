@@ -141,6 +141,17 @@ def test_incomplete_or_malformed_configuration_disables_tab(
     assert not AIAssistantTab.is_enabled(course, learner)
 
 
+def test_configuration_failure_hides_the_tab_instead_of_raising(
+    enabled_lms, course, learner, monkeypatch
+):
+    def unavailable(course_key):
+        raise RuntimeError("modulestore unavailable")
+
+    monkeypatch.setattr(lms, "get_course_block", unavailable)
+
+    assert AIAssistantTab.is_enabled(course, learner) is False
+
+
 def test_link_uses_the_generic_native_course_tab_route(enabled_lms, course):
     tab = AIAssistantTab({})
     calls = []

@@ -145,7 +145,6 @@ def test_history_send_failure_reload_and_reset_using_shipped_assets(page):
     expect(page.locator(".ai-assistant-message")).to_have_count(2)
     expect(page.get_by_text("Earlier student question", exact=True)).to_be_visible()
     assert page.ui_errors == []
-    page.screenshot(path=str(ROOT / "artifacts" / "assistant.png"), full_page=True)
 
 
 def test_empty_accessible_layout_and_history_failure(page):
@@ -159,7 +158,7 @@ def test_empty_accessible_layout_and_history_failure(page):
     )
     expect(page.get_by_role("status")).to_be_visible()
     expect(page.get_by_role("button", name="New conversation")).to_be_enabled()
-    expect(page.get_by_label("Ask AI Assistant")).to_have_attribute("maxlength", "4000")
+    assert page.get_by_label("Ask AI Assistant").get_attribute("maxlength") is None
     expect(page.locator(".ai-assistant-empty")).to_contain_text("No messages yet")
 
     page.set_viewport_size({"width": 375, "height": 667})
@@ -176,6 +175,23 @@ def test_empty_accessible_layout_and_history_failure(page):
     page.reload()
     expect(page.get_by_role("alert")).to_contain_text("temporarily unavailable")
     expect(page.get_by_role("button", name="Send")).to_be_enabled()
+
+
+def test_oversized_question_is_rejected_before_any_request(page):
+    load(page)
+    requests = []
+    page.route(
+        "**" + ASK_URL,
+        lambda route: requests.append(route.request) or route.fulfill(json={}),
+    )
+
+    question = page.get_by_label("Ask AI Assistant")
+    question.fill("x" * 4001)
+    page.get_by_role("button", name="Send").click()
+
+    expect(page.get_by_role("alert")).to_contain_text("1 to 4000")
+    assert requests == []
+    expect(question).to_have_value("x" * 4001)
 
 
 def test_keyboard_loading_one_flight_and_csrf(page):

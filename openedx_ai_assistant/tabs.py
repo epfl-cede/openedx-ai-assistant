@@ -1,6 +1,10 @@
 """Native Open edX course tab for the AI Assistant."""
 
+import logging
+
 from openedx_ai_assistant import configuration, lms
+
+logger = logging.getLogger(__name__)
 
 
 class AIAssistantTab(lms.fragment_tab_base(), lms.enrolled_tab_base()):
@@ -15,8 +19,18 @@ class AIAssistantTab(lms.fragment_tab_base(), lms.enrolled_tab_base()):
 
     @classmethod
     def is_enabled(cls, course, user=None):
-        """Require both inherited learner access and usable course settings."""
+        """Require learner access plus usable settings; never break the LMS."""
         if not super().is_enabled(course, user):
             return False
-        result = configuration.resolve_course_config(course.id)
+        try:
+            result = configuration.resolve_course_config(course.id)
+        except Exception:
+            # Tab enablement must be total: a resolver/modulestore failure hides
+            # the tab instead of failing the platform page or API request.
+            logger.warning(
+                "AI Assistant configuration failed for course %s",
+                getattr(course, "id", ""),
+                exc_info=True,
+            )
+            return False
         return result.status is configuration.ConfigStatus.CONFIGURED

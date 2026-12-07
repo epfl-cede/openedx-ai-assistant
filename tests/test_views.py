@@ -11,6 +11,7 @@ from django.test import Client, RequestFactory
 
 from openedx_ai_assistant import lms, providers
 from openedx_ai_assistant.providers import ERROR_MESSAGES, ProviderError
+from tests.fakes import FakeProvider
 
 COURSE_A = "course-v1:Example+One+2026"
 COURSE_B = "course-v1:Example+Two+2026"
@@ -81,24 +82,8 @@ def authorized_lms(monkeypatch, learner, other_learner, courses):
     )
 
 
-class FakeProvider:
-    def __init__(self, answer="HTTP provider answer", failure=None):
-        self.answer = answer
-        self.failure = failure
-        self.calls = []
-
-    def moderate(self, question):
-        self.calls.append(("moderate", question))
-        if self.failure:
-            raise self.failure
-
-    def complete(self, messages):
-        self.calls.append(("complete", messages))
-        return self.answer
-
-
 def install_provider(monkeypatch, provider):
-    monkeypatch.setattr(providers, "OpenAIProvider", lambda config, overview: provider)
+    monkeypatch.setattr(providers, "OpenAIProvider", lambda config: provider)
 
 
 def csrf_client(user=None):
@@ -309,7 +294,7 @@ def test_successful_ask_ignores_browser_history_and_persists_over_http(
     assert response.status_code == 200
     assert response.json() == {
         "question": "Verify sources.",
-        "answer": "HTTP provider answer",
+        "answer": "provider answer",
     }
     assert all(
         message.get("content") != "browser injected" for message in provider.calls[1][1]
@@ -317,7 +302,7 @@ def test_successful_ask_ignores_browser_history_and_persists_over_http(
     assert client.get(endpoint(COURSE_A, "history")).json() == {
         "messages": [
             {"role": "user", "content": "Verify sources."},
-            {"role": "assistant", "content": "HTTP provider answer"},
+            {"role": "assistant", "content": "provider answer"},
         ]
     }
 
@@ -359,7 +344,7 @@ def test_course_scoping_uses_only_authorized_course_config_and_history(
     observed = []
 
     class CourseProvider(FakeProvider):
-        def __init__(self, config, overview):
+        def __init__(self, config):
             super().__init__(answer=f"answer for {config.model_name}")
             observed.append((config.model_name, dict(config.__dict__)))
 

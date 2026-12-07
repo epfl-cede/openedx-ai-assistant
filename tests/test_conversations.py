@@ -10,6 +10,7 @@ from django.core.management import call_command
 from django.db import connection
 
 from openedx_ai_assistant import conversations, lms
+from tests.fakes import FakeProvider
 
 COURSE_A = "course-v1:Example+One+2026"
 COURSE_B = "course-v1:Example+Two+2026"
@@ -53,24 +54,6 @@ def configured_course(monkeypatch):
         ),
     )
     return course
-
-
-class FakeProvider:
-    """Observable provider boundary; it never performs network I/O."""
-
-    def __init__(self, calls, answer="provider answer", failure=None):
-        self.calls = calls
-        self.answer = answer
-        self.failure = failure
-
-    def moderate(self, question):
-        self.calls.append(("moderate", question))
-        if self.failure:
-            raise self.failure
-
-    def complete(self, messages):
-        self.calls.append(("complete", messages))
-        return self.answer
 
 
 def test_history_is_scoped_and_reset_wins_over_late_completion(learner, other_learner):
@@ -218,7 +201,7 @@ def test_ask_moderates_then_sends_bounded_server_history_and_persists_pair(
         learner,
         COURSE_A,
         "  Should I verify generated claims?  ",
-        provider_factory=lambda config, overview: provider,
+        provider_factory=lambda config: provider,
     )
 
     prompt = (
@@ -262,7 +245,7 @@ def test_ask_accepts_inclusive_question_boundaries(
         learner,
         COURSE_A,
         question,
-        provider_factory=lambda config, overview: provider,
+        provider_factory=lambda config: provider,
     )
 
     assert conversations.get_history(learner, COURSE_A)[-1] == {
@@ -283,7 +266,7 @@ def test_ask_rejects_blank_oversized_and_non_text_questions_without_provider(
             learner,
             COURSE_A,
             question,
-            provider_factory=lambda config, overview: pytest.fail(
+            provider_factory=lambda config: pytest.fail(
                 "invalid questions must not construct a provider"
             ),
         )
@@ -317,7 +300,7 @@ def test_provider_failure_does_not_add_or_change_history(
             learner,
             COURSE_A,
             "new question",
-            provider_factory=lambda config, overview: FailingProvider(calls),
+            provider_factory=lambda config: FailingProvider(calls),
         )
 
     expected_calls = [("moderate", "new question")]
@@ -338,7 +321,7 @@ def test_reset_during_completion_discards_the_late_reply(learner, configured_cou
         learner,
         COURSE_A,
         "question racing reset",
-        provider_factory=lambda config, overview: ResettingProvider([]),
+        provider_factory=lambda config: ResettingProvider([]),
     )
 
     assert result is None
@@ -370,7 +353,7 @@ def test_provider_calls_run_outside_transactions_and_cannot_use_network(
         learner,
         COURSE_A,
         "safe question",
-        provider_factory=lambda config, overview: ObservedProvider([]),
+        provider_factory=lambda config: ObservedProvider([]),
     )
 
     assert observations == [("moderate", False), ("complete", False)]
@@ -394,7 +377,7 @@ def test_disabled_overview_never_reads_or_sends_course_context(
         learner,
         COURSE_A,
         "question",
-        provider_factory=lambda config, overview: provider,
+        provider_factory=lambda config: provider,
     )
 
     assert calls[1][1] == [
@@ -424,7 +407,7 @@ def test_course_context_is_best_effort_bounded_and_uses_public_structure(
         learner,
         COURSE_A,
         "question",
-        provider_factory=lambda config, overview: FakeProvider(calls),
+        provider_factory=lambda config: FakeProvider(calls),
     )
 
     overview = calls[1][1][0]["content"]
@@ -447,7 +430,7 @@ def test_course_context_is_best_effort_bounded_and_uses_public_structure(
         learner,
         COURSE_A,
         "second question",
-        provider_factory=lambda config, overview: FakeProvider(calls),
+        provider_factory=lambda config: FakeProvider(calls),
     )
     context = calls[1][1][0]["content"]
     assert "\n- 29:" in context
@@ -465,7 +448,7 @@ def test_course_context_is_best_effort_bounded_and_uses_public_structure(
         learner,
         COURSE_A,
         "third question",
-        provider_factory=lambda config, overview: FakeProvider(calls),
+        provider_factory=lambda config: FakeProvider(calls),
     )
     assert calls[1][1][0] == {
         "role": "system",
@@ -503,7 +486,7 @@ def test_staff_only_structure_names_never_reach_provider_payload(
         learner,
         COURSE_A,
         "question",
-        provider_factory=lambda config, overview: FakeProvider(calls),
+        provider_factory=lambda config: FakeProvider(calls),
     )
 
     system_prompt = calls[1][1][0]["content"]
@@ -518,7 +501,7 @@ def test_ask_truncates_the_stored_successful_reply(learner, configured_course):
         learner,
         COURSE_A,
         "long response question",
-        provider_factory=lambda config, overview: FakeProvider([], "x" * 16001),
+        provider_factory=lambda config: FakeProvider([], "x" * 16001),
     )
 
     assert len(result.answer) == 16000

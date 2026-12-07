@@ -1,5 +1,7 @@
 """Thin, lazily imported adapters for Open edX LMS APIs."""
 
+from datetime import datetime, timezone
+
 from django.core.exceptions import PermissionDenied
 
 
@@ -124,12 +126,31 @@ def get_public_course_overview(course_key):
     return CourseOverview.get_from_id(course_key)
 
 
+def _visible_to_every_learner(block, now):
+    """Return whether every enrolled learner can see ``block`` in the outline."""
+    if getattr(block, "visible_to_staff_only", False):
+        return False
+    if getattr(block, "hide_from_toc", False):
+        return False
+    # ``group_access`` maps partition ids to group ids; any nonempty list restricts.
+    if any((getattr(block, "group_access", None) or {}).values()):
+        return False
+    start = getattr(block, "start", None)
+    if isinstance(start, datetime):
+        if start.tzinfo is None:
+            start = start.replace(tzinfo=timezone.utc)
+        if start > now:
+            return False
+    return True
+
+
 def get_public_course_structure(course_key):
-    """Return bounded public chapter and subsection display names."""
+    """Return bounded chapter and subsection names every learner can see."""
     course = get_course_block(course_key)
+    now = datetime.now(timezone.utc)
     structure = []
     for chapter in course.get_children():
-        if getattr(chapter, "visible_to_staff_only", False):
+        if not _visible_to_every_learner(chapter, now):
             continue
         name = getattr(chapter, "display_name", "") or ""
         if name:
@@ -139,7 +160,7 @@ def get_public_course_structure(course_key):
             except Exception:
                 children = []
             for subsection in children:
-                if getattr(subsection, "visible_to_staff_only", False):
+                if not _visible_to_every_learner(subsection, now):
                     continue
                 subsection_name = getattr(subsection, "display_name", "") or ""
                 if subsection_name:

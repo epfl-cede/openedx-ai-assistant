@@ -63,7 +63,7 @@ def _mapped_error(error):
 class OpenAIProvider:
     """Own the only OpenAI SDK construction and request boundary."""
 
-    def __init__(self, config, overview=""):
+    def __init__(self, config):
         self.model_name = config.model_name
         self.max_tokens = config.max_tokens
         api_key = "" if config.api_key == PLACEHOLDER_API_KEY else config.api_key

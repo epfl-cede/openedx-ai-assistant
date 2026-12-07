@@ -1,6 +1,7 @@
 """Regression tests for real LMS access and public-course adapter behavior."""
 
 import sys
+from datetime import datetime, timedelta, timezone
 from types import ModuleType, SimpleNamespace
 
 import pytest
@@ -57,4 +58,66 @@ def test_public_course_structure_excludes_staff_only_blocks(monkeypatch):
 
     assert lms.get_public_course_structure("course-v1:Example+One+2026") == [
         ("Public chapter", ["Public subsection"])
+    ]
+
+
+def test_public_course_structure_excludes_hidden_unreleased_and_restricted_blocks(
+    monkeypatch,
+):
+    now = datetime.now(timezone.utc)
+    future = now + timedelta(days=1)
+    public_chapter = SimpleNamespace(
+        display_name="Public chapter",
+        visible_to_staff_only=False,
+        get_children=lambda: [
+            SimpleNamespace(
+                display_name="Public subsection", visible_to_staff_only=False
+            ),
+            SimpleNamespace(display_name="Hidden subsection", hide_from_toc=True),
+            SimpleNamespace(display_name="Unreleased subsection", start=future),
+            SimpleNamespace(
+                display_name="Cohort subsection", group_access={"group": [1]}
+            ),
+            SimpleNamespace(
+                display_name="Unrestricted subsection", group_access={"group": []}
+            ),
+        ],
+    )
+    hidden_chapter = SimpleNamespace(
+        display_name="Hidden chapter",
+        hide_from_toc=True,
+        get_children=lambda: [
+            SimpleNamespace(display_name="Hidden child", visible_to_staff_only=False)
+        ],
+    )
+    unreleased_chapter = SimpleNamespace(
+        display_name="Unreleased chapter",
+        start=future,
+        get_children=lambda: [
+            SimpleNamespace(
+                display_name="Unreleased child", visible_to_staff_only=False
+            )
+        ],
+    )
+    restricted_chapter = SimpleNamespace(
+        display_name="Restricted chapter",
+        group_access={"enrollment_track": ["verified"]},
+        get_children=lambda: [
+            SimpleNamespace(
+                display_name="Restricted child", visible_to_staff_only=False
+            )
+        ],
+    )
+    course = SimpleNamespace(
+        get_children=lambda: [
+            public_chapter,
+            hidden_chapter,
+            unreleased_chapter,
+            restricted_chapter,
+        ]
+    )
+    monkeypatch.setattr(lms, "get_course_block", lambda course_key: course)
+
+    assert lms.get_public_course_structure("course-v1:Example+One+2026") == [
+        ("Public chapter", ["Public subsection", "Unrestricted subsection"])
     ]

@@ -25,6 +25,7 @@
     var status = root.querySelector(".ai-assistant-status");
     var error = root.querySelector(".ai-assistant-error");
     var pending = false;
+    var QUESTION_LIMIT = 4000;
 
     function emptyState() {
       var empty = document.createElement("p");
@@ -94,8 +95,10 @@
 
     function submit() {
       var value = question.value.trim();
-      if (pending || !value) {
-        if (!value) { error.textContent = "Enter a question before sending."; }
+      if (pending) { return; }
+      if (!value) { error.textContent = "Enter a question before sending."; return; }
+      if (value.length > QUESTION_LIMIT) {
+        error.textContent = "Question must contain 1 to " + QUESTION_LIMIT + " characters.";
         return;
       }
       error.textContent = "";
