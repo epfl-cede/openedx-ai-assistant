@@ -11,38 +11,64 @@
     }
   }
 
+  function math(parent, source, displayMode) {
+    var element = document.createElement("span");
+    try {
+      if (!window.katex || typeof window.katex.render !== "function") {
+        throw new Error("Math renderer unavailable");
+      }
+      window.katex.render(source, element, {
+        displayMode: displayMode,
+        throwOnError: false,
+        trust: false,
+        maxExpand: 100
+      });
+    } catch (error) {
+      var delimiter = displayMode ? "$$" : "$";
+      element.replaceChildren();
+      element.textContent = delimiter + source + delimiter;
+    }
+    parent.appendChild(element);
+  }
+
   function inline(parent, text) {
-    var token = /(\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*|`([^`]+)`|\*([^*\n]+)\*)/g;
+    var token = /(\$\$([^$\n]+)\$\$|\$([^\s$](?:[^$\n]*[^\s$])?)\$(?!\d))|\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*|`([^`]+)`|\*([^*\n]+)\*/g;
     var cursor = 0;
     var match;
     while ((match = token.exec(text)) !== null) {
       if (match.index > cursor) {
         parent.appendChild(document.createTextNode(text.slice(cursor, match.index)));
       }
-      if (match[2] !== undefined) {
-        if (allowedUrl(match[3])) {
+      if (match[1] !== undefined) {
+        math(
+          parent,
+          match[2] !== undefined ? match[2] : match[3],
+          match[2] !== undefined
+        );
+      } else if (match[4] !== undefined) {
+        if (allowedUrl(match[5])) {
           var link = document.createElement("a");
-          link.href = match[3];
-          link.textContent = match[2];
+          link.href = match[5];
+          link.textContent = match[4];
           if (/^https?:/i.test(link.protocol)) {
             link.target = "_blank";
             link.rel = "noopener noreferrer";
           }
           parent.appendChild(link);
         } else {
-          parent.appendChild(document.createTextNode(match[2] + " (" + match[3] + ")"));
+          parent.appendChild(document.createTextNode(match[4] + " (" + match[5] + ")"));
         }
-      } else if (match[4] !== undefined) {
+      } else if (match[6] !== undefined) {
         var strong = document.createElement("strong");
-        strong.textContent = match[4];
+        strong.textContent = match[6];
         parent.appendChild(strong);
-      } else if (match[5] !== undefined) {
+      } else if (match[7] !== undefined) {
         var code = document.createElement("code");
-        code.textContent = match[5];
+        code.textContent = match[7];
         parent.appendChild(code);
       } else {
         var emphasis = document.createElement("em");
-        emphasis.textContent = match[6];
+        emphasis.textContent = match[8];
         parent.appendChild(emphasis);
       }
       cursor = token.lastIndex;
@@ -56,6 +82,7 @@
     var paragraph = [];
     var list = null;
     var code = null;
+    var displayMath = null;
     var containers = [container];
 
     function currentContainer() {
@@ -95,6 +122,31 @@
         flushParagraph();
         closeList();
         code = [];
+        return;
+      }
+      if (displayMath) {
+        var displayEnd = /^(.*?)\$\$\s*$/.exec(line);
+        if (displayEnd) {
+          displayMath.push(displayEnd[1]);
+          math(currentContainer(), displayMath.join("\n").trim(), true);
+          displayMath = null;
+        } else {
+          displayMath.push(line);
+        }
+        return;
+      }
+      var singleLineDisplay = /^\s*\$\$(.+?)\$\$\s*$/.exec(line);
+      if (singleLineDisplay) {
+        flushParagraph();
+        closeList();
+        math(currentContainer(), singleLineDisplay[1], true);
+        return;
+      }
+      var displayStart = /^\s*\$\$(.*)$/.exec(line);
+      if (displayStart) {
+        flushParagraph();
+        closeList();
+        displayMath = [displayStart[1]];
         return;
       }
       if (/^\s*$/.test(line)) {
@@ -150,6 +202,11 @@
       paragraph.push(line);
     });
     flushParagraph();
+    if (displayMath) {
+      var unfinishedMath = document.createElement("pre");
+      unfinishedMath.textContent = "$$\n" + displayMath.join("\n");
+      currentContainer().appendChild(unfinishedMath);
+    }
     if (code) {
       var unfinished = document.createElement("pre");
       unfinished.textContent = code.join("\n");

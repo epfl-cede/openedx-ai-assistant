@@ -262,8 +262,12 @@ def test_fragment_exposes_only_same_course_http_endpoint_urls(enabled_lms, learn
     expected_prefix = f"/courses/{COURSE_KEY}/ai-assistant/"
     for action in ("history", "ask", "reset"):
         assert f'data-{action}-url="{expected_prefix}{action}/"' in fragment.content
-    assert fragment.css_urls == ["/static/openedx_ai_assistant/assistant.css"]
+    assert fragment.css_urls == [
+        "/static/openedx_ai_assistant/vendor/katex/katex.min.css",
+        "/static/openedx_ai_assistant/assistant.css",
+    ]
     assert fragment.javascript_urls == [
+        "/static/openedx_ai_assistant/vendor/katex/katex.min.js",
         "/static/openedx_ai_assistant/vendor/markdown.js",
         "/static/openedx_ai_assistant/assistant.js",
     ]

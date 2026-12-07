@@ -38,6 +38,7 @@
 .ai-assistant-message-body > :last-child { margin-bottom: 0; }
 .ai-assistant-message-body pre { max-width: 100%; overflow-x: auto; white-space: pre-wrap; }
 .ai-assistant-message-body code { overflow-wrap: anywhere; }
+.ai-assistant-message-body .katex-display { max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: .2rem 0; }
 .ai-assistant-message-body a { color: var(--ai-assistant-accent); }
 .ai-assistant-message-body details { border: 1px solid var(--ai-assistant-border); border-radius: .35rem; margin: 0 0 .75rem; padding: .5rem .75rem; }
 .ai-assistant-message-body summary { cursor: pointer; font-weight: 600; }

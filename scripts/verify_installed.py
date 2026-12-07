@@ -48,6 +48,10 @@ def main():
         "static/openedx_ai_assistant/assistant.css",
         "static/openedx_ai_assistant/assistant.js",
         "static/openedx_ai_assistant/vendor/markdown.js",
+        "static/openedx_ai_assistant/vendor/katex/katex.min.js",
+        "static/openedx_ai_assistant/vendor/katex/katex.min.css",
+        "static/openedx_ai_assistant/vendor/katex/fonts/KaTeX_Main-Regular.woff2",
+        "static/openedx_ai_assistant/vendor/katex/LICENSE",
     ):
         assert package_root.joinpath(relative_path).is_file(), relative_path
 

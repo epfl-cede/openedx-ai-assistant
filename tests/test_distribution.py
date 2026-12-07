@@ -15,6 +15,10 @@ REQUIRED_FILES = {
     "openedx_ai_assistant/static/openedx_ai_assistant/assistant.css",
     "openedx_ai_assistant/static/openedx_ai_assistant/assistant.js",
     "openedx_ai_assistant/static/openedx_ai_assistant/vendor/markdown.js",
+    "openedx_ai_assistant/static/openedx_ai_assistant/vendor/katex/katex.min.js",
+    "openedx_ai_assistant/static/openedx_ai_assistant/vendor/katex/katex.min.css",
+    "openedx_ai_assistant/static/openedx_ai_assistant/vendor/katex/fonts/KaTeX_Main-Regular.woff2",
+    "openedx_ai_assistant/static/openedx_ai_assistant/vendor/katex/LICENSE",
 }
 FORBIDDEN_MODULES = {"chatgptxblock", "chatgpt-xblock"}
 

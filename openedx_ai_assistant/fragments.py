@@ -31,8 +31,13 @@ class AIAssistantFragmentView:
             },
         )
         fragment = lms.make_fragment(content)
-        fragment.add_css_url(lms.static_asset_url("openedx_ai_assistant/assistant.css"))
         for asset in (
+            "openedx_ai_assistant/vendor/katex/katex.min.css",
+            "openedx_ai_assistant/assistant.css",
+        ):
+            fragment.add_css_url(lms.static_asset_url(asset))
+        for asset in (
+            "openedx_ai_assistant/vendor/katex/katex.min.js",
             "openedx_ai_assistant/vendor/markdown.js",
             "openedx_ai_assistant/assistant.js",
         ):

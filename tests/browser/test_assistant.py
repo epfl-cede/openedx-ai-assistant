@@ -35,8 +35,10 @@ def document(requirejs=False):
     return f"""<!doctype html><html><head><meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       <title>AI Assistant</title>
+      <link rel="stylesheet" href="/static/openedx_ai_assistant/vendor/katex/katex.min.css">
       <link rel="stylesheet" href="/static/openedx_ai_assistant/assistant.css">
       {legacy}</head><body>{fragment}
+      <script src="/static/openedx_ai_assistant/vendor/katex/katex.min.js"></script>
       <script src="/static/openedx_ai_assistant/vendor/markdown.js"></script>
       <script src="/static/openedx_ai_assistant/assistant.js"></script>
       </body></html>"""
@@ -318,6 +320,40 @@ def test_assistant_details_and_summary_are_collapsible(page):
     expect(details).to_have_attribute("open", "")
     expect(explanation).to_be_visible()
     expect(page.get_by_text("After", exact=True)).to_be_visible()
+    assert page.ui_errors == []
+
+
+def test_tex_math_is_typeset_and_code_remains_literal(page):
+    inline = (
+        r"The Error: The argument incorrectly groups terms in an infinite sum: "
+        r"$(1 - 1) + (1 - 1) + \ldots = 0$. Compare $a * b * c$."
+    )
+    display = "$$\n" + r"\int_0^1 x^2\,dx = \frac{1}{3}" + "\n$$"
+    load(
+        page,
+        [
+            {
+                "role": "assistant",
+                "content": (
+                    inline
+                    + "\n\nPrice: $5 and $10."
+                    + "\n\n"
+                    + display
+                    + "\n\n`$not_math$`"
+                ),
+            }
+        ],
+    )
+
+    messages = page.locator(".ai-assistant-message.assistant")
+    expect(messages.locator(".katex")).to_have_count(3)
+    expect(messages.locator(".katex-display")).to_have_count(1)
+    expect(messages.locator(".katex-mathml math")).to_have_count(3)
+    expect(messages.locator("em")).to_have_count(0)
+    expect(messages.locator("code")).to_have_text("$not_math$")
+    expect(messages.locator("code .katex")).to_have_count(0)
+    expect(messages).to_contain_text("The Error")
+    expect(messages).to_contain_text("Price: $5 and $10.")
     assert page.ui_errors == []
 
 
