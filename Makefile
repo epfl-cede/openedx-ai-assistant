@@ -1,6 +1,10 @@
 UV ?= uv
+COMPOSE ?= docker compose
+RUN := $(COMPOSE) run --rm --no-deps
+UV_CACHE_VOLUME ?= openedx-ai-assistant-uv-cache
 
-.PHONY: sync lock format lint check migrations-check test test-distribution build clean
+.PHONY: sync lock format lint check migrations-check uv-cache test test-unit \
+	test-distribution test-browser shell build clean
 
 sync:
 	$(UV) sync --extra test
@@ -21,11 +25,25 @@ migrations-check:
 
 check: lint migrations-check
 
-test:
-	./scripts/test.sh
+uv-cache:
+	@docker volume create $(UV_CACHE_VOLUME) >/dev/null
 
-test-distribution:
-	./scripts/test-distribution.sh
+test: uv-cache ## full suite: python, distribution, browser
+	$(COMPOSE) build --quiet
+	$(RUN) tests
+	$(RUN) browser
+
+test-unit: uv-cache ## python tests without browser or built-artifact installs
+	$(RUN) tests uv run --frozen --no-sync pytest -q tests --ignore=tests/browser --ignore=tests/test_distribution.py
+
+test-distribution: uv-cache ## built-artifact metadata and isolated install checks
+	$(RUN) tests uv run --frozen --no-sync pytest -q tests/test_distribution.py
+
+test-browser: uv-cache ## Playwright Chromium tests of the shipped assets
+	$(RUN) browser
+
+shell: uv-cache ## interactive shell in the test image
+	$(RUN) tests sh
 
 build:
 	$(UV) build

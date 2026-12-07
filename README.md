@@ -15,7 +15,7 @@ The target is Python 3.11, Django 5.2.11, and the Ulmo LMS baseline at edx-platf
 - `Django==5.2.11`, matching `requirements/edx/base.txt` at that commit;
 - `openai>=1,<3`, required for the `OpenAI(...)` 1.x/2.x client API, moderation support, timeout, and disabled retries.
 
-The same pinned `base.txt` declares `openai==0.28.1`. **This is an intentional process-wide dependency conflict and the only declared conflict.** Installing this plugin requires an operator-controlled upgrade to `openai>=1,<3`; assess every other Python consumer in that LMS environment before upgrading. Coexistence with legacy consumers of the 0.28.1 API is not guaranteed. Dependency tests first demonstrate that the unmodified baseline rejects this upgrade, then successfully resolve the plugin against the baseline with only the OpenAI pin revised.
+The same pinned `base.txt` declares `openai==0.28.1`. **This is an intentional process-wide dependency conflict and the only declared conflict.** Installing this plugin requires an operator-controlled upgrade to `openai>=1,<3`; assess every other Python consumer in that LMS environment before upgrading. Coexistence with legacy consumers of the 0.28.1 API is not guaranteed.
 
 ## Install, activate, migrate, and restart
 
@@ -123,21 +123,26 @@ make check
 
 ## Tests
 
-From a clean checkout with Docker and the pinned read-only edx-platform checkout at `~/src/edx-platform`, run the complete public-image suite with one command:
+From a clean checkout with Docker, run the complete suite with one command:
 
 ```sh
 make test
 ```
 
-`make test` runs Python 3.11 tests, builds and checks wheels/sdists, installs each artifact in its own fresh `python:3.11-slim` container with the reference XBlock absent, resolves dependencies against the pinned `base.txt`, and then runs Playwright Chromium DOM tests. It uses no custom image build, MongoDB, MySQL, or full edx-platform installation. Distribution checks alone are available as:
+`make test` runs Python 3.11 tests, builds and checks wheels/sdists, verifies their dependency metadata, installs each artifact in its own fresh Python 3.11 environment with the reference XBlock absent, and then runs Playwright Chromium DOM tests. It uses no edx-platform checkout, MongoDB, MySQL, or full edx-platform installation. Focused targets run one layer at a time:
 
 ```sh
-make test-distribution
+make test-unit          # Python tests only: no browser, no built-artifact installs
+make test-distribution  # wheel/sdist metadata and isolated install checks
+make test-browser       # Playwright Chromium tests
+make shell              # interactive shell in the test image
 ```
 
-Set `EDX_PLATFORM_SOURCE` if the read-only checkout is elsewhere. `EDX_PLATFORM_SHA` defaults to the target commit above; do not change it for this compatibility claim. Test dependencies are declared by the `test` extra and locked in `uv.lock`; all containerized Python dependency installation and resolution uses uv. Both application and Playwright tests run in Python 3.11 virtual environments selected by `.python-version`.
+Test dependencies are declared by the `test` extra and locked in `uv.lock`; all containerized Python dependency installation uses uv. Both application and Playwright tests run in Python 3.11 virtual environments selected by `.python-version`.
 
-Application tests use SQLite, fake providers, and adapters whose interfaces are checked against the pinned LMS source. Distribution checks build fresh isolated environments and also run installed-artifact smoke checks in fresh containers. No real provider credentials or network calls are used.
+All container orchestration lives in `docker-compose.yml`; the `tests` and `browser` services build local test-only images from the pinned public base images. Docker caches system packages and locked Python dependencies in image layers, so subsequent runs reinstall only the current plugin instead of the full toolchain. The build output is quiet and the only per-run install line is that plugin. Downloads use the persistent `openedx-ai-assistant-uv-cache` Docker volume (`make uv-cache` creates it; `UV_LINK_MODE=copy` avoids hardlink warnings between that volume and the container filesystem). Artifacts are built once per run. Delete the two local `openedx-ai-assistant-*-test` images when intentionally rebuilding the complete toolchain from scratch.
+
+Application tests use SQLite, fake providers, and lightweight LMS adapter fakes. Distribution checks build fresh isolated environments and also run installed-artifact smoke checks in fresh containers. No real provider credentials or network calls are used.
 
 ## Manual real-LMS verification
 

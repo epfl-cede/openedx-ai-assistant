@@ -1,0 +1,17 @@
+ARG UV_IMAGE=ghcr.io/astral-sh/uv:python3.11-bookworm-slim@sha256:4f5d923c9dcea037f57bda425dd209f3ec643da2f0b74227f68d09dab0b3bb36
+ARG PLAYWRIGHT_IMAGE=mcr.microsoft.com/playwright/python:v1.51.0-noble@sha256:885e4d785085ec83d4dbfcd36c0870e076d926fc76bd52c7e424545782e98e73
+FROM ${UV_IMAGE} AS uv
+FROM ${PLAYWRIGHT_IMAGE}
+
+COPY --from=uv /usr/local/bin/uv /usr/local/bin/uvx /usr/local/bin/
+
+ENV UV_PROJECT_ENVIRONMENT=/opt/openedx-ai-assistant-venv \
+    UV_CACHE_DIR=/opt/uv-cache \
+    UV_LINK_MODE=copy \
+    UV_NO_PROGRESS=1
+
+WORKDIR /workspace
+COPY .python-version pyproject.toml uv.lock ./
+RUN uv sync --frozen --extra test --no-install-project \
+    && uv pip install --python /opt/openedx-ai-assistant-venv/bin/python playwright==1.51.0
+

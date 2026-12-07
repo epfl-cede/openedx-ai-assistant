@@ -1,0 +1,16 @@
+ARG UV_IMAGE=ghcr.io/astral-sh/uv:python3.11-bookworm-slim@sha256:4f5d923c9dcea037f57bda425dd209f3ec643da2f0b74227f68d09dab0b3bb36
+FROM ${UV_IMAGE}
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git pkg-config libmariadb-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV UV_PROJECT_ENVIRONMENT=/opt/openedx-ai-assistant-venv \
+    UV_CACHE_DIR=/opt/uv-cache \
+    UV_LINK_MODE=copy \
+    UV_NO_PROGRESS=1
+
+WORKDIR /workspace
+COPY .python-version pyproject.toml uv.lock ./
+RUN uv sync --frozen --extra test --no-install-project
+

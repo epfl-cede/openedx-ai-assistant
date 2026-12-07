@@ -1,0 +1,33 @@
+name: openedx-ai-assistant
+
+x-test-volumes: &test-volumes
+  - .:/workspace
+  - uv-cache:/opt/uv-cache
+
+services:
+  tests:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.test
+    image: openedx-ai-assistant-test:latest
+    working_dir: /workspace
+    volumes: *test-volumes
+    command: >
+      sh -ec 'uv sync --frozen --extra test &&
+      uv run --frozen --no-sync pytest -q tests --ignore=tests/browser &&
+      uv run --frozen --no-sync python manage.py makemigrations
+      openedx_ai_assistant --check --dry-run'
+
+  browser:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.playwright
+    image: openedx-ai-assistant-playwright-test:latest
+    working_dir: /workspace
+    volumes: *test-volumes
+    command: /opt/openedx-ai-assistant-venv/bin/python -m pytest -q tests/browser
+
+volumes:
+  uv-cache:
+    name: openedx-ai-assistant-uv-cache
+    external: true
