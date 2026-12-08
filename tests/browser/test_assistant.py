@@ -399,6 +399,33 @@ def test_tex_math_is_typeset_and_code_remains_literal(page):
     assert page.ui_errors == []
 
 
+def test_parenthesized_tex_math_is_typeset(page):
+    load(
+        page,
+        [
+            {
+                "role": "assistant",
+                "content": (
+                    r"Topology in \(\mathbb{R}^n\)."
+                    "\n\n"
+                    r"\[\int_0^1 x^2\,dx = \frac{1}{3}\]"
+                    "\n\n"
+                    r"`\(not_math\)`"
+                ),
+            }
+        ],
+    )
+
+    messages = page.locator(".ai-assistant-message.assistant")
+    expect(messages.locator(".katex")).to_have_count(2)
+    expect(messages.locator(".katex-display")).to_have_count(1)
+    expect(messages.locator(".katex-mathml math")).to_have_count(2)
+    expect(messages.locator("code")).to_have_text(r"\(not_math\)")
+    expect(messages.locator("code .katex")).to_have_count(0)
+    expect(messages).not_to_contain_text(r"\(\mathbb{R}^n\)")
+    assert page.ui_errors == []
+
+
 def test_student_html_and_assistant_markdown_are_safely_rendered(page):
     student = '<img src=x onerror="window.studentInjected=true">Student <b>text</b>'
     assistant = (

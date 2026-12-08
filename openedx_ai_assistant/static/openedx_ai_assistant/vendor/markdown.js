@@ -32,7 +32,7 @@
   }
 
   function inline(parent, text) {
-    var token = /(\$\$([^$\n]+)\$\$|\$([^\s$](?:[^$\n]*[^\s$])?)\$(?!\d))|\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*|`([^`]+)`|\*([^*\n]+)\*/g;
+    var token = /(\$\$([^$\n]+)\$\$|\$([^\s$](?:[^$\n]*[^\s$])?)\$(?!\d)|\\\(([^\n]+?)\\\))|\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*|`([^`]+)`|\*([^*\n]+)\*/g;
     var cursor = 0;
     var match;
     while ((match = token.exec(text)) !== null) {
@@ -42,33 +42,33 @@
       if (match[1] !== undefined) {
         math(
           parent,
-          match[2] !== undefined ? match[2] : match[3],
+          match[2] !== undefined ? match[2] : match[3] !== undefined ? match[3] : match[4],
           match[2] !== undefined
         );
-      } else if (match[4] !== undefined) {
-        if (allowedUrl(match[5])) {
+      } else if (match[5] !== undefined) {
+        if (allowedUrl(match[6])) {
           var link = document.createElement("a");
-          link.href = match[5];
-          link.textContent = match[4];
+          link.href = match[6];
+          link.textContent = match[5];
           if (/^https?:/i.test(link.protocol)) {
             link.target = "_blank";
             link.rel = "noopener noreferrer";
           }
           parent.appendChild(link);
         } else {
-          parent.appendChild(document.createTextNode(match[4] + " (" + match[5] + ")"));
+          parent.appendChild(document.createTextNode(match[5] + " (" + match[6] + ")"));
         }
-      } else if (match[6] !== undefined) {
-        var strong = document.createElement("strong");
-        strong.textContent = match[6];
-        parent.appendChild(strong);
       } else if (match[7] !== undefined) {
+        var strong = document.createElement("strong");
+        strong.textContent = match[7];
+        parent.appendChild(strong);
+      } else if (match[8] !== undefined) {
         var code = document.createElement("code");
-        code.textContent = match[7];
+        code.textContent = match[8];
         parent.appendChild(code);
       } else {
         var emphasis = document.createElement("em");
-        emphasis.textContent = match[8];
+        emphasis.textContent = match[9];
         parent.appendChild(emphasis);
       }
       cursor = token.lastIndex;
@@ -83,6 +83,7 @@
     var list = null;
     var code = null;
     var displayMath = null;
+    var displayMathEnd = null;
     var containers = [container];
 
     function currentContainer() {
@@ -125,7 +126,9 @@
         return;
       }
       if (displayMath) {
-        var displayEnd = /^(.*?)\$\$\s*$/.exec(line);
+        var displayEnd = displayMathEnd === "\\]"
+          ? /^(.*?)\\\]\s*$/.exec(line)
+          : /^(.*?)\$\$\s*$/.exec(line);
         if (displayEnd) {
           displayMath.push(displayEnd[1]);
           math(currentContainer(), displayMath.join("\n").trim(), true);
@@ -135,18 +138,24 @@
         }
         return;
       }
-      var singleLineDisplay = /^\s*\$\$(.+?)\$\$\s*$/.exec(line);
+      var singleLineDisplay = /^\s*(?:\$\$(.+?)\$\$|\\\[(.+?)\\\])\s*$/.exec(line);
       if (singleLineDisplay) {
         flushParagraph();
         closeList();
-        math(currentContainer(), singleLineDisplay[1], true);
+        math(
+          currentContainer(),
+          singleLineDisplay[1] !== undefined ? singleLineDisplay[1] : singleLineDisplay[2],
+          true
+        );
         return;
       }
       var displayStart = /^\s*\$\$(.*)$/.exec(line);
-      if (displayStart) {
+      var bracketDisplayStart = /^\s*\\\[(.*)$/.exec(line);
+      if (displayStart || bracketDisplayStart) {
         flushParagraph();
         closeList();
-        displayMath = [displayStart[1]];
+        displayMathEnd = displayStart ? "$$" : "\\]";
+        displayMath = [(displayStart || bracketDisplayStart)[1]];
         return;
       }
       if (/^\s*$/.test(line)) {
@@ -204,7 +213,7 @@
     flushParagraph();
     if (displayMath) {
       var unfinishedMath = document.createElement("pre");
-      unfinishedMath.textContent = "$$\n" + displayMath.join("\n");
+      unfinishedMath.textContent = (displayMathEnd === "\\]" ? "\\[\n" : "$$\n") + displayMath.join("\n");
       currentContainer().appendChild(unfinishedMath);
     }
     if (code) {
