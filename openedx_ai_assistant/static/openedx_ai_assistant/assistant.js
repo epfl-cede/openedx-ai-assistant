@@ -55,6 +55,7 @@
       article.appendChild(body);
       conversation.appendChild(article);
       messageCount += 1;
+      return article;
     }
 
     function pruneHistory() {
@@ -93,7 +94,7 @@
       pending = value;
       send.disabled = value;
       reset.disabled = value;
-      question.readOnly = value;
+      question.disabled = value;
       form.setAttribute("aria-busy", String(value));
       conversation.setAttribute("aria-busy", String(value));
       status.textContent = text || "";
@@ -127,27 +128,31 @@
         return;
       }
       error.textContent = "";
-      question.value = value;
+      var empty = conversation.querySelector(".ai-assistant-empty");
+      if (empty) { empty.remove(); }
+      var pendingQuestion = message("user", value);
+      question.value = "";
       busy(true, "AI Assistant is answering…");
+      conversation.scrollTop = conversation.scrollHeight;
       request(root.dataset.askUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ question: value })
       }).then(function (payload) {
-        var empty = conversation.querySelector(".ai-assistant-empty");
-        if (empty) { empty.remove(); }
-        message("user", payload.question);
         message("assistant", payload.answer);
         pruneHistory();
         updateHistoryWarning();
-        question.value = "";
         status.textContent = "Answer received.";
         conversation.scrollTop = conversation.scrollHeight;
       }).catch(function (failure) {
+        pendingQuestion.remove();
+        messageCount -= 1;
+        if (!conversation.children.length) { emptyState(); }
         question.value = value;
         error.textContent = failure.message;
       }).finally(function () {
         busy(false, question.value ? "" : status.textContent);
+        question.focus();
       });
     }
 
@@ -171,11 +176,11 @@
         replaceHistory([]);
         question.value = "";
         status.textContent = "New conversation started.";
-        question.focus();
       }).catch(function (failure) {
         error.textContent = failure.message;
       }).finally(function () {
         busy(false, status.textContent);
+        question.focus();
       });
     });
 

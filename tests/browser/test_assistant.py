@@ -104,34 +104,72 @@ def test_history_send_failure_reload_and_reset_using_shipped_assets(page):
     )
     assert page.locator(".ai-assistant-empty").count() == 0
 
-    page.route(
-        "**" + ASK_URL,
-        lambda route: route.fulfill(
-            json={"question": "New question", "answer": "A useful answer"}
-        ),
-    )
+    def succeed(route):
+        time.sleep(1)
+        route.fulfill(json={"question": "New question", "answer": "A useful answer"})
+
+    page.route("**" + ASK_URL, succeed)
     question = page.get_by_label("Ask AI Assistant")
     question.fill("New question")
-    page.get_by_role("button", name="Send").click()
+    during_success = question.evaluate("""element => {
+      element.form.requestSubmit();
+      const root = element.closest('.ai-assistant');
+      return {
+        messages: root.querySelectorAll('.ai-assistant-message').length,
+        lastMessage: root.querySelector('.ai-assistant-message:last-child .ai-assistant-message-body').textContent,
+        questionValue: element.value,
+        questionDisabled: element.disabled,
+        sendDisabled: root.querySelector('.ai-assistant-send').disabled
+      };
+    }""")
+    assert during_success == {
+        "messages": 3,
+        "lastMessage": "New question",
+        "questionValue": "",
+        "questionDisabled": True,
+        "sendDisabled": True,
+    }
     expect(page.locator(".ai-assistant-message")).to_have_count(4)
     expect(page.get_by_text("A useful answer", exact=True)).to_be_visible()
     expect(question).to_have_value("")
+    expect(question).to_be_enabled()
+    expect(question).to_be_focused()
 
     page.unroute("**" + ASK_URL)
-    page.route(
-        "**" + ASK_URL,
-        lambda route: route.fulfill(
+
+    def fail(route):
+        time.sleep(1)
+        route.fulfill(
             status=502,
             json={
                 "error": "connection",
                 "message": "The assistant is temporarily unavailable.",
             },
-        ),
-    )
+        )
+
+    page.route("**" + ASK_URL, fail)
     question.fill("Question to retry")
-    page.get_by_role("button", name="Send").click()
+    during_failure = question.evaluate("""element => {
+      element.form.requestSubmit();
+      const root = element.closest('.ai-assistant');
+      return {
+        messages: root.querySelectorAll('.ai-assistant-message').length,
+        lastMessage: root.querySelector('.ai-assistant-message:last-child .ai-assistant-message-body').textContent,
+        questionValue: element.value,
+        questionDisabled: element.disabled
+      };
+    }""")
+    assert during_failure == {
+        "messages": 5,
+        "lastMessage": "Question to retry",
+        "questionValue": "",
+        "questionDisabled": True,
+    }
     expect(page.get_by_role("alert")).to_contain_text("temporarily unavailable")
     expect(question).to_have_value("Question to retry")
+    expect(question).to_be_enabled()
+    expect(question).to_be_focused()
+    expect(page.get_by_text("Question to retry", exact=True)).to_have_count(0)
     expect(page.locator(".ai-assistant-message")).to_have_count(4)
 
     page.once("dialog", lambda dialog: dialog.dismiss())
@@ -279,13 +317,17 @@ def test_keyboard_loading_one_flight_and_csrf(page):
       return {
         sendDisabled: root.querySelector('.ai-assistant-send').disabled,
         resetDisabled: root.querySelector('.ai-assistant-new').disabled,
-        readOnly: element.readOnly,
+        questionDisabled: element.disabled,
+        questionValue: element.value,
+        messages: root.querySelectorAll('.ai-assistant-message').length,
         status: root.querySelector('.ai-assistant-status').textContent
       };
     }""")
     assert during_request["sendDisabled"] is True
     assert during_request["resetDisabled"] is True
-    assert during_request["readOnly"] is True
+    assert during_request["questionDisabled"] is True
+    assert during_request["questionValue"] == ""
+    assert during_request["messages"] == 1
     assert "answering" in during_request["status"]
     question.evaluate(
         "element => element.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true, cancelable: true}))"
