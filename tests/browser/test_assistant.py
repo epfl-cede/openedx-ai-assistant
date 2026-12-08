@@ -379,6 +379,7 @@ def test_tex_math_is_typeset_and_code_remains_literal(page):
                 "content": (
                     inline
                     + "\n\nPrice: $5 and $10."
+                    + "\n\nInline $$a^2+b^2=c^2$$."
                     + "\n\n"
                     + display
                     + "\n\n`$not_math$`"
@@ -388,9 +389,9 @@ def test_tex_math_is_typeset_and_code_remains_literal(page):
     )
 
     messages = page.locator(".ai-assistant-message.assistant")
-    expect(messages.locator(".katex")).to_have_count(3)
-    expect(messages.locator(".katex-display")).to_have_count(1)
-    expect(messages.locator(".katex-mathml math")).to_have_count(3)
+    expect(messages.locator(".katex")).to_have_count(4)
+    expect(messages.locator(".katex-display")).to_have_count(2)
+    expect(messages.locator(".katex-mathml math")).to_have_count(4)
     expect(messages.locator("em")).to_have_count(0)
     expect(messages.locator("code")).to_have_text("$not_math$")
     expect(messages.locator("code .katex")).to_have_count(0)

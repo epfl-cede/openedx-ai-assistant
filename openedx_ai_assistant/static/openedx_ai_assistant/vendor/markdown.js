@@ -31,44 +31,64 @@
     parent.appendChild(element);
   }
 
+  function normalizeInlineToken(match) {
+    var groups = match.groups;
+    if (groups.displayMath !== undefined) {
+      return { type: "math", source: groups.displayMathSource, displayMode: true };
+    }
+    if (groups.dollarMath !== undefined) {
+      return { type: "math", source: groups.dollarMathSource, displayMode: false };
+    }
+    if (groups.parenthesizedMath !== undefined) {
+      return { type: "math", source: groups.parenthesizedMathSource, displayMode: false };
+    }
+    if (groups.link !== undefined) {
+      return { type: "link", label: groups.linkLabel, url: groups.linkUrl };
+    }
+    if (groups.strong !== undefined) {
+      return { type: "strong", text: groups.strongText };
+    }
+    if (groups.codeSpan !== undefined) {
+      return { type: "code", text: groups.codeSpanText };
+    }
+    return { type: "emphasis", text: groups.emphasisText };
+  }
+
   function inline(parent, text) {
-    var token = /(\$\$([^$\n]+)\$\$|\$([^\s$](?:[^$\n]*[^\s$])?)\$(?!\d)|\\\(([^\n]+?)\\\))|\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*|`([^`]+)`|\*([^*\n]+)\*/g;
+    var token = /(?<displayMath>\$\$(?<displayMathSource>[^$\n]+)\$\$)|(?<dollarMath>\$(?<dollarMathSource>[^\s$](?:[^$\n]*[^\s$])?)\$(?!\d))|(?<parenthesizedMath>\\\((?<parenthesizedMathSource>[^\n]+?)\\\))|(?<link>\[(?<linkLabel>[^\]]+)\]\((?<linkUrl>[^)\s]+)\))|(?<strong>\*\*(?<strongText>[^*]+)\*\*)|(?<codeSpan>`(?<codeSpanText>[^`]+)`)|(?<emphasis>\*(?<emphasisText>[^*\n]+)\*)/g;
     var cursor = 0;
     var match;
     while ((match = token.exec(text)) !== null) {
       if (match.index > cursor) {
         parent.appendChild(document.createTextNode(text.slice(cursor, match.index)));
       }
-      if (match[1] !== undefined) {
-        math(
-          parent,
-          match[2] !== undefined ? match[2] : match[3] !== undefined ? match[3] : match[4],
-          match[2] !== undefined
-        );
-      } else if (match[5] !== undefined) {
-        if (allowedUrl(match[6])) {
+      var inlineToken = normalizeInlineToken(match);
+      if (inlineToken.type === "math") {
+        math(parent, inlineToken.source, inlineToken.displayMode);
+      } else if (inlineToken.type === "link") {
+        if (allowedUrl(inlineToken.url)) {
           var link = document.createElement("a");
-          link.href = match[6];
-          link.textContent = match[5];
+          link.href = inlineToken.url;
+          link.textContent = inlineToken.label;
           if (/^https?:/i.test(link.protocol)) {
             link.target = "_blank";
             link.rel = "noopener noreferrer";
           }
           parent.appendChild(link);
         } else {
-          parent.appendChild(document.createTextNode(match[5] + " (" + match[6] + ")"));
+          parent.appendChild(document.createTextNode(inlineToken.label + " (" + inlineToken.url + ")"));
         }
-      } else if (match[7] !== undefined) {
+      } else if (inlineToken.type === "strong") {
         var strong = document.createElement("strong");
-        strong.textContent = match[7];
+        strong.textContent = inlineToken.text;
         parent.appendChild(strong);
-      } else if (match[8] !== undefined) {
+      } else if (inlineToken.type === "code") {
         var code = document.createElement("code");
-        code.textContent = match[8];
+        code.textContent = inlineToken.text;
         parent.appendChild(code);
       } else {
         var emphasis = document.createElement("em");
-        emphasis.textContent = match[9];
+        emphasis.textContent = inlineToken.text;
         parent.appendChild(emphasis);
       }
       cursor = token.lastIndex;
