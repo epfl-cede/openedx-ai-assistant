@@ -10,6 +10,8 @@ class AIAssistantFragmentView:
     """Reauthorize and render only public course display information."""
 
     def render_to_fragment(self, request, course_id, **kwargs):
+        if not request.user.is_authenticated:
+            raise lms.course_home_redirect(course_id)
         course = lms.get_authorized_course(request.user, course_id)
         result = configuration.resolve_course_config(course.id)
         if result.status is not configuration.ConfigStatus.CONFIGURED:

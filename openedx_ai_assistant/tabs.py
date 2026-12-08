@@ -20,6 +20,12 @@ class AIAssistantTab(lms.fragment_tab_base(), lms.enrolled_tab_base()):
     @classmethod
     def is_enabled(cls, course, user=None):
         """Require learner access plus usable settings; never break the LMS."""
+        if (
+            user is None or not user.is_authenticated
+        ) and lms.is_direct_course_tab_request(cls.type):
+            # The generic LMS view must resolve the tab before its fragment can
+            # redirect an anonymous visitor to course home.
+            return True
         if not super().is_enabled(course, user):
             return False
         try:

@@ -10,6 +10,56 @@ from django.core.exceptions import PermissionDenied
 from openedx_ai_assistant import lms
 
 
+@pytest.mark.parametrize(
+    "url_name,requested_tab,expected",
+    [
+        ("course_tab_view", "ai_assistant", True),
+        ("course_tab_view", "discussion", False),
+        ("course_home", "ai_assistant", False),
+    ],
+)
+def test_direct_course_tab_request_detection(
+    monkeypatch, url_name, requested_tab, expected
+):
+    crum_module = ModuleType("crum")
+    request = SimpleNamespace(
+        resolver_match=SimpleNamespace(
+            url_name=url_name,
+            kwargs={"tab_type": requested_tab},
+        )
+    )
+    crum_module.get_current_request = lambda: request
+    monkeypatch.setitem(sys.modules, "crum", crum_module)
+
+    assert lms.is_direct_course_tab_request("ai_assistant") is expected
+
+
+def test_course_home_redirect_uses_the_lms_course_home_url(monkeypatch):
+    exceptions_module = ModuleType("lms.djangoapps.courseware.exceptions")
+    experience_module = ModuleType("openedx.features.course_experience")
+
+    class CourseAccessRedirect(Exception):
+        def __init__(self, url):
+            super().__init__(url)
+            self.url = url
+
+    exceptions_module.CourseAccessRedirect = CourseAccessRedirect
+    experience_module.course_home_url = lambda course_key: (
+        f"/learning/course/{course_key}/home"
+    )
+    monkeypatch.setitem(
+        sys.modules, "lms.djangoapps.courseware.exceptions", exceptions_module
+    )
+    monkeypatch.setitem(
+        sys.modules, "openedx.features.course_experience", experience_module
+    )
+
+    redirect = lms.course_home_redirect("course-v1:Example+Course+2026")
+
+    assert isinstance(redirect, CourseAccessRedirect)
+    assert redirect.url == "/learning/course/course-v1:Example+Course+2026/home"
+
+
 def test_course_access_redirect_is_translated_to_denied(monkeypatch):
     """Enrollment denial uses CourseAccessRedirect in the pinned LMS."""
     courses_module = ModuleType("lms.djangoapps.courseware.courses")

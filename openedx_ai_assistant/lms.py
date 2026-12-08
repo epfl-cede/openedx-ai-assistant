@@ -72,6 +72,30 @@ def fragment_tab_base():
     return TabFragmentViewMixin
 
 
+def is_direct_course_tab_request(tab_type):
+    """Return whether the current request targets this generic course tab."""
+    try:
+        from crum import get_current_request
+    except ImportError:
+        return False
+
+    request = get_current_request()
+    match = getattr(request, "resolver_match", None)
+    return bool(
+        match
+        and match.url_name == "course_tab_view"
+        and match.kwargs.get("tab_type") == tab_type
+    )
+
+
+def course_home_redirect(course_key):
+    """Return the LMS redirect exception for a course's home page."""
+    from lms.djangoapps.courseware.exceptions import CourseAccessRedirect
+    from openedx.features.course_experience import course_home_url
+
+    return CourseAccessRedirect(course_home_url(course_key))
+
+
 def is_enrolled_or_staff(user, course):
     """Apply EnrolledTab's authenticated enrollment/staff decision."""
     if not user or not user.is_authenticated:
@@ -87,7 +111,7 @@ def is_enrolled_or_staff(user, course):
 
 
 def get_authorized_course(user, course_key):
-    """Load a course or normalize an LMS enrollment redirect to denial."""
+    """Load an authorized course, translating access redirects for JSON APIs."""
     from lms.djangoapps.courseware.courses import get_course_with_access
     from lms.djangoapps.courseware.exceptions import CourseAccessRedirect
 

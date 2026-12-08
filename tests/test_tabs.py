@@ -107,12 +107,38 @@ def test_anonymous_and_unenrolled_users_do_not_get_an_enabled_tab(
     monkeypatch, enabled_lms, course
 ):
     monkeypatch.setattr(lms, "is_enrolled_or_staff", lambda user, requested: False)
+    monkeypatch.setattr(lms, "is_direct_course_tab_request", lambda tab_type: False)
 
     assert not AIAssistantTab.is_enabled(course, None)
     assert not AIAssistantTab.is_enabled(
         course, SimpleNamespace(is_authenticated=False)
     )
     assert not AIAssistantTab.is_enabled(course, SimpleNamespace(is_authenticated=True))
+
+
+def test_anonymous_direct_course_tab_redirects_to_course_home(
+    monkeypatch, enabled_lms, course
+):
+    class Redirect(Exception):
+        pass
+
+    home_url = "/learning/course/course-v1:Example+Course+2026/home"
+    anonymous = SimpleNamespace(is_authenticated=False)
+    request = SimpleNamespace(user=anonymous)
+    monkeypatch.setattr(
+        lms,
+        "is_direct_course_tab_request",
+        lambda tab_type: tab_type == AIAssistantTab.type,
+    )
+    monkeypatch.setattr(
+        lms, "course_home_redirect", lambda course_key: Redirect(home_url)
+    )
+
+    assert AIAssistantTab.is_enabled(course, anonymous)
+    with pytest.raises(Redirect) as redirect:
+        AIAssistantFragmentView().render_to_fragment(request, COURSE_KEY)
+
+    assert str(redirect.value) == home_url
 
 
 @pytest.mark.parametrize("role", ["staff", "instructor"])
