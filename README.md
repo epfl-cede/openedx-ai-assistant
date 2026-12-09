@@ -48,7 +48,7 @@ The same pinned `base.txt` declares `openai==0.28.1`. **This is an intentional p
 
 ## Course-team configuration
 
-In Studio, open the course's **Advanced Settings** and set the `ai_assistant` value. A complete copyable value, shown with illustrative non-secret values, is:
+Course staff configure the assistant through the course's **Advanced Settings**, field Other Course Settings. Studio shows that field only when FEATURES['ENABLE_OTHER_COURSE_SETTINGS'] is True in the Studio (CMS) settings. Set the `ai_assistant` value. A complete copyable value, shown with illustrative non-secret values, is:
 
 ```json
 {
