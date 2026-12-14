@@ -30,13 +30,15 @@ class AIAssistantTab(lms.fragment_tab_base(), lms.enrolled_tab_base()):
             return False
         try:
             result = configuration.resolve_course_config(course.id)
+            if result.status is not configuration.ConfigStatus.CONFIGURED:
+                return False
+            return configuration.user_can_access(result.config, user, course)
         except Exception:
-            # Tab enablement must be total: a resolver/modulestore failure hides
-            # the tab instead of failing the platform page or API request.
+            # Tab enablement must be total: a resolver/modulestore/access failure
+            # hides the tab instead of failing the platform page or API request.
             logger.warning(
-                "AI Assistant configuration failed for course %s",
+                "AI Assistant availability check failed for course %s",
                 getattr(course, "id", ""),
                 exc_info=True,
             )
             return False
-        return result.status is configuration.ConfigStatus.CONFIGURED

@@ -30,6 +30,7 @@ class CourseConfig:
     max_tokens: int = DEFAULT_MAX_TOKENS
     context_text: str = DEFAULT_CONTEXT_TEXT
     include_course_overview: bool = True
+    staff_only: bool = True
 
 
 @dataclass(frozen=True)
@@ -47,6 +48,11 @@ def _error(course_key, status, field=None):
             field,
         )
     return ConfigResult(status=status, field=field)
+
+
+def user_can_access(config, user, course):
+    """Apply the configured rollout policy after normal course authorization."""
+    return not config.staff_only or lms.is_staff_or_course_team(user, course)
 
 
 def _valid_http_url(value):
@@ -107,6 +113,10 @@ def resolve_course_config(course_key):
     if not isinstance(include_course_overview, bool):
         return _error(course_key, ConfigStatus.MALFORMED, "include_course_overview")
 
+    staff_only = section.get("staff_only", True)
+    if not isinstance(staff_only, bool):
+        return _error(course_key, ConfigStatus.MALFORMED, "staff_only")
+
     return ConfigResult(
         status=ConfigStatus.CONFIGURED,
         config=CourseConfig(
@@ -116,5 +126,6 @@ def resolve_course_config(course_key):
             max_tokens=max_tokens,
             context_text=context_text,
             include_course_overview=include_course_overview,
+            staff_only=staff_only,
         ),
     )

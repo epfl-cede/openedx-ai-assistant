@@ -86,6 +86,43 @@ def test_course_access_redirect_is_translated_to_denied(monkeypatch):
         lms.get_authorized_course(SimpleNamespace(), object())
 
 
+@pytest.mark.parametrize(
+    "attributes",
+    [
+        {"is_staff": True, "is_superuser": False},
+        {"is_staff": False, "is_superuser": True},
+    ],
+)
+def test_global_staff_and_superusers_satisfy_staff_only_access(attributes):
+    user = SimpleNamespace(is_authenticated=True, **attributes)
+
+    assert lms.is_staff_or_course_team(user, SimpleNamespace(id="course-key"))
+
+
+@pytest.mark.parametrize("course_staff", [True, False])
+def test_course_team_access_uses_lms_staff_permission(monkeypatch, course_staff):
+    access_module = ModuleType("lms.djangoapps.courseware.access")
+    calls = []
+
+    def has_access(user, action, course, course_key):
+        calls.append((user, action, course, course_key))
+        return course_staff
+
+    access_module.has_access = has_access
+    monkeypatch.setitem(sys.modules, "lms.djangoapps.courseware.access", access_module)
+    user = SimpleNamespace(is_authenticated=True, is_staff=False, is_superuser=False)
+    course = SimpleNamespace(id="course-key")
+
+    assert lms.is_staff_or_course_team(user, course) is course_staff
+    assert calls == [(user, "staff", course, "course-key")]
+
+
+def test_anonymous_user_never_satisfies_staff_only_access():
+    user = SimpleNamespace(is_authenticated=False, is_staff=True, is_superuser=True)
+
+    assert not lms.is_staff_or_course_team(user, SimpleNamespace(id="course-key"))
+
+
 def test_public_course_structure_excludes_staff_only_blocks(monkeypatch):
     public_subsection = SimpleNamespace(
         display_name="Public subsection", visible_to_staff_only=False

@@ -96,10 +96,24 @@ def course_home_redirect(course_key):
     return CourseAccessRedirect(course_home_url(course_key))
 
 
+def is_staff_or_course_team(user, course):
+    """Return whether the user is global staff, a superuser, or course staff."""
+    if not user or not user.is_authenticated:
+        return False
+    if getattr(user, "is_staff", False) or getattr(user, "is_superuser", False):
+        return True
+
+    from lms.djangoapps.courseware.access import has_access
+
+    return bool(has_access(user, "staff", course, course.id))
+
+
 def is_enrolled_or_staff(user, course):
     """Apply EnrolledTab's authenticated enrollment/staff decision."""
     if not user or not user.is_authenticated:
         return False
+    if getattr(user, "is_staff", False) or getattr(user, "is_superuser", False):
+        return True
 
     from common.djangoapps.student.models import CourseEnrollment
     from lms.djangoapps.courseware.access import has_access

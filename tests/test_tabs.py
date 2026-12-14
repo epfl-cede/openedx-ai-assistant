@@ -16,6 +16,7 @@ COURSE_KEY = "course-v1:Example+Course+2026"
 VALID_SECTION = {
     "base_url": "https://gateway.example.com/v1",
     "model_name": "provider-model-id",
+    "staff_only": False,
 }
 
 
@@ -148,6 +149,44 @@ def test_course_staff_and_instructor_keep_access(enabled_lms, course, role):
     assert AIAssistantTab.is_enabled(course, user)
 
 
+@pytest.mark.parametrize("role", ["global-staff", "superuser", "staff", "instructor"])
+def test_staff_only_tab_and_fragment_allow_privileged_users(
+    monkeypatch, enabled_lms, course, role
+):
+    user = SimpleNamespace(is_authenticated=True, username=role)
+    course.other_course_settings["ai_assistant"]["staff_only"] = True
+    monkeypatch.setattr(
+        lms,
+        "is_staff_or_course_team",
+        lambda candidate, requested: candidate is user,
+    )
+
+    assert AIAssistantTab.is_enabled(course, user)
+    fragment = AIAssistantFragmentView().render_to_fragment(
+        SimpleNamespace(user=user), COURSE_KEY
+    )
+    assert "AI Assistant" in fragment.content
+
+
+@pytest.mark.parametrize("staff_only", [True, None])
+def test_staff_only_tab_and_fragment_deny_enrolled_learners(
+    monkeypatch, enabled_lms, course, learner, staff_only
+):
+    section = dict(VALID_SECTION)
+    if staff_only is None:
+        del section["staff_only"]
+    else:
+        section["staff_only"] = staff_only
+    course.other_course_settings["ai_assistant"] = section
+    monkeypatch.setattr(lms, "is_staff_or_course_team", lambda user, requested: False)
+
+    assert not AIAssistantTab.is_enabled(course, learner)
+    with pytest.raises(PermissionDenied):
+        AIAssistantFragmentView().render_to_fragment(
+            SimpleNamespace(user=learner), COURSE_KEY
+        )
+
+
 @pytest.mark.parametrize(
     "section",
     [
@@ -221,6 +260,7 @@ def test_fragment_escapes_public_names_and_exposes_no_configuration(
                 "api_key": secret_values[0],
                 "model_name": secret_values[1],
                 "context_text": secret_values[3],
+                "staff_only": False,
             }
         },
     )

@@ -18,6 +18,7 @@ COURSE_B = "course-v1:Example+Two+2026"
 VALID_SECTION = {
     "base_url": "https://gateway.example.com/v1",
     "model_name": "provider-model",
+    "staff_only": False,
 }
 
 
@@ -65,7 +66,14 @@ def courses():
 
 @pytest.fixture
 def authorized_lms(monkeypatch, learner, other_learner, courses):
-    allowed = {learner.username, other_learner.username, "staff", "instructor"}
+    allowed = {
+        learner.username,
+        other_learner.username,
+        "staff",
+        "instructor",
+        "global-staff",
+        "superuser",
+    }
 
     def get_authorized_course(user, course_key):
         if user.username not in allowed:
@@ -75,6 +83,13 @@ def authorized_lms(monkeypatch, learner, other_learner, courses):
         return courses[course_key]
 
     monkeypatch.setattr(lms, "get_authorized_course", get_authorized_course)
+    monkeypatch.setattr(
+        lms,
+        "is_staff_or_course_team",
+        lambda user, course: (
+            user.username in {"staff", "instructor", "global-staff", "superuser"}
+        ),
+    )
     monkeypatch.setattr(
         lms,
         "get_course_block",
@@ -146,6 +161,42 @@ def test_unenrolled_and_public_course_visibility_do_not_authorize_requests(
 
 @pytest.mark.parametrize("role", ["staff", "instructor"])
 def test_course_staff_and_instructor_can_use_http_api(role, authorized_lms):
+    user = get_user_model().objects.create_user(username=role)
+    client = Client()
+    client.force_login(user)
+
+    assert client.get(endpoint(COURSE_A, "history")).status_code == 200
+
+
+@pytest.mark.parametrize("action", ["history", "ask", "reset"])
+def test_staff_only_rejects_enrolled_learners_on_every_api_route(
+    action, learner, authorized_lms, courses, monkeypatch
+):
+    courses[COURSE_A].other_course_settings["ai_assistant"]["staff_only"] = True
+    provider = FakeProvider()
+    install_provider(monkeypatch, provider)
+    client = Client()
+    client.force_login(learner)
+
+    if action == "history":
+        response = client.get(endpoint(COURSE_A, action))
+    else:
+        response = client.post(
+            endpoint(COURSE_A, action),
+            '{"question":"should not reach provider"}',
+            content_type="application/json",
+        )
+
+    assert response.status_code == 403
+    assert response.json()["error"] == "access_denied"
+    assert provider.calls == []
+
+
+@pytest.mark.parametrize("role", ["global-staff", "superuser", "staff", "instructor"])
+def test_staff_only_allows_global_staff_superusers_and_course_team(
+    role, authorized_lms, courses
+):
+    courses[COURSE_A].other_course_settings["ai_assistant"]["staff_only"] = True
     user = get_user_model().objects.create_user(username=role)
     client = Client()
     client.force_login(user)

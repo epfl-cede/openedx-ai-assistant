@@ -44,7 +44,7 @@ The same pinned `base.txt` declares `openai==0.28.1`. **This is an intentional p
    python manage.py lms collectstatic --noinput
    ```
 
-5. Restart the LMS using the site's normal process supervisor. Configure the course as described below. The tab appears only for authenticated enrolled learners and course staff/instructors when the configuration is valid and has nonblank `base_url` and `model_name` values. Public-course visibility is not sufficient.
+5. Restart the LMS using the site's normal process supervisor. Configure the course as described below. The tab appears only for authenticated enrolled learners and course staff/instructors when the configuration is valid and has nonblank `base_url` and `model_name` values. Public-course visibility is not sufficient. The default `staff_only` rollout additionally limits the assistant to global staff, superusers, and course staff/instructors.
 
 ## Course-team configuration
 
@@ -58,7 +58,8 @@ Course staff configure the assistant through the course's **Advanced Settings**,
     "model_name": "provider-model-id",
     "max_tokens": 500,
     "context_text": "You are a helpful teaching assistant. Provide concise, factual answers.",
-    "include_course_overview": true
+    "include_course_overview": true,
+    "staff_only": true
   }
 }
 ```
@@ -73,6 +74,9 @@ Store real keys only in this server-side course setting through the site's autho
 | `max_tokens` | Optional integer (not boolean), default `500`, range `1..4000`. |
 | `context_text` | Optional string, stripped, default `You are a helpful teaching assistant. Provide concise, factual answers.`; maximum 4000 characters. |
 | `include_course_overview` | Optional boolean, default `true`. Includes bounded public course name, organization, chapter, and subsection names in the system prompt. |
+| `staff_only` | Optional boolean, default `true`. When `true`, only global staff, superusers, and course staff/instructors can see or use the assistant. Set to `false` to open it to every authenticated enrolled learner who otherwise has course access. |
+
+For the initial limited rollout, leave `staff_only` omitted or set it to `true`. After validation, change it to `false` in the course's Advanced Settings to enable the assistant for everybody with normal learner access. This flag does not grant access to anonymous or unenrolled users.
 
 Unknown keys are ignored. A missing section/value or whitespace-only required value makes the configuration **incomplete**. Wrong types, an invalid URL, an out-of-range token count, or overlong context make it **malformed**. In either case the tab is hidden and direct API requests return a learner-safe configuration error. Correct the indicated Advanced Setting and save the course; values are never silently clamped. There is no public-OpenAI, environment-variable, SiteConfiguration, Django-settings, or XBlock-unit fallback.
 
@@ -80,7 +84,7 @@ Learners can send a question with Enter, insert a newline with Shift+Enter, relo
 
 ## Security and request limits
 
-- The generic page and all history, ask, and reset routes independently enforce authentication plus enrollment or staff access and course configuration. POST requests retain Django CSRF protection.
+- The generic page and all history, ask, and reset routes independently enforce authentication plus enrollment or staff access, course configuration, and the `staff_only` rollout policy. POST requests retain Django CSRF protection.
 - Only the server reads provider configuration. Credentials, provider URLs, raw provider responses, exception details, and settings JSON are excluded from HTML, JavaScript, client errors, and application log messages used here.
 - Moderation precedes completion. The provider timeout is 30 seconds, automatic retries are disabled (`max_retries=0`), and completion tokens are bounded by `max_tokens`. A gateway's disabled moderation endpoint (403) fails open; flagged prompts and all other moderation/provider failures return stable safe errors. No fabricated assistant reply is stored after failure.
 - A stripped question must contain 1–4000 characters; oversized input is rejected, not truncated. Assistant replies are deterministically truncated to at most 16000 characters before storage.
@@ -150,8 +154,8 @@ Automated tests do not run a live LMS. **A real-LMS deployment check has not run
 
 1. Confirm the installed app and `ai_assistant` tab entry points are discovered, migration state is applied, and static files load without RequireJS console errors.
 2. As course staff, save valid Advanced Settings. Confirm exactly one AI Assistant tab appears beside native tabs and that no unit or MFE change is needed.
-3. As an enrolled learner, open the generic course-tab URL, ask and answer follow-ups, reload to verify history, and confirm/cancel New conversation behavior. Verify keyboard labels/status announcements and a narrow viewport.
-4. Verify anonymous and unenrolled users cannot directly load the page or history/ask/reset routes, including for a public course. Verify staff/instructor access and isolation between two learners and two courses.
+3. With `staff_only: true`, verify an enrolled learner cannot see the tab or directly load the page or history/ask/reset routes, while global staff, a superuser, course staff, and an instructor can. Then set `staff_only: false`; as an enrolled learner, open the generic course-tab URL, ask and answer follow-ups, reload to verify history, and confirm/cancel New conversation behavior. Verify keyboard labels/status announcements and a narrow viewport.
+4. Verify anonymous and unenrolled users cannot directly load the page or history/ask/reset routes in either rollout mode, including for a public course. Verify staff/instructor access and isolation between two learners and two courses.
 5. Exercise incomplete and malformed settings, empty/placeholder-key gateway authentication, provider authentication/timeout/rate-limit/connection/malformed failures, moderation blocking, and a disabled moderation endpoint. Inspect client responses and logs for secrets, provider URLs, raw responses, and settings JSON.
 6. Confirm overview prompts contain only expected public course information and that any separately installed legacy XBlock retains its own behavior.
 7. Practice the code/dependency rollback and, only on a disposable backup-protected environment, migration reversal.

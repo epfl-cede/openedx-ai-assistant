@@ -16,6 +16,8 @@ class AIAssistantFragmentView:
         result = configuration.resolve_course_config(course.id)
         if result.status is not configuration.ConfigStatus.CONFIGURED:
             raise PermissionDenied("AI Assistant is not configured for this course.")
+        if not configuration.user_can_access(result.config, request.user, course):
+            raise PermissionDenied("You do not have access to this AI Assistant.")
 
         overview = lms.get_public_course_overview(course.id)
         endpoint_urls = {

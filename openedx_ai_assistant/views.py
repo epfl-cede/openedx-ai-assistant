@@ -45,6 +45,8 @@ def _authorized(view):
             return _error("access_denied")
         if resolved.status is not configuration.ConfigStatus.CONFIGURED:
             return _error("not_configured")
+        if not configuration.user_can_access(resolved.config, request.user, course):
+            return _error("access_denied")
         return view(request, course.id)
 
     return wrapped

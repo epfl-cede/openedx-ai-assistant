@@ -30,6 +30,7 @@ def test_course_section_is_validated_without_unit_settings(monkeypatch):
         "max_tokens": 750,
         "context_text": "  Answer course questions.  ",
         "include_course_overview": False,
+        "staff_only": False,
     }
     monkeypatch.setattr(
         configuration.lms,
@@ -48,6 +49,7 @@ def test_course_section_is_validated_without_unit_settings(monkeypatch):
     assert result.config.max_tokens == 750
     assert result.config.context_text == "Answer course questions."
     assert result.config.include_course_overview is False
+    assert result.config.staff_only is False
 
 
 def test_defaults_and_unknown_keys(monkeypatch):
@@ -69,6 +71,7 @@ def test_defaults_and_unknown_keys(monkeypatch):
             max_tokens=500,
             context_text="",
             include_course_overview=True,
+            staff_only=True,
         ),
     )
 
@@ -164,6 +167,10 @@ def test_non_string_required_values_are_malformed(
         ("include_course_overview", 0),
         ("include_course_overview", "true"),
         ("include_course_overview", None),
+        ("staff_only", 1),
+        ("staff_only", 0),
+        ("staff_only", "true"),
+        ("staff_only", None),
     ],
 )
 def test_wrong_type_or_out_of_range_optional_values_are_malformed(
